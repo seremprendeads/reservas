@@ -90,6 +90,9 @@ Deno.serve(async (req: Request) => {
       if (!product || !product.is_active) {
         return jsonError(`El producto "${item.product_name}" ya no está disponible`, 400);
       }
+      if (!Number.isInteger(item.quantity) || item.quantity <= 0) {
+        return jsonError(`Cantidad inválida para "${product.name}"`, 400);
+      }
       if (product.stock < item.quantity) {
         return jsonError(`No hay stock suficiente de "${product.name}"`, 400);
       }
