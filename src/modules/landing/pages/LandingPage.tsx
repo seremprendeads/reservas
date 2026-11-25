@@ -585,8 +585,6 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
         <MarketingPopup
           popup={s.popup}
           theme={theme}
-          headingStyle={headingStyle}
-          bodyStyle={bodyStyle}
         />
       )}
 

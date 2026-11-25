@@ -194,9 +194,9 @@ export const DEFAULT_SECTIONS: LandingSections = {
   },
   popup: {
     enabled: false,
-    title: '¡Oferta especial!',
-    subtitle: 'No te pierdas nuestras promociones',
-    description: 'Describí tu oferta o promoción especial para atraer más clientes.',
+    title: '',
+    subtitle: '',
+    description: '',
     button_text: 'Ver oferta',
     button_url: '#contacto',
     image_url: null,
