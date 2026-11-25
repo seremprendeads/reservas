@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { authenticateToken, createServiceClient, jsonSuccess, jsonError, jsonUnauthorized, jsonAccessDenied, checkBioAccess, corsHeaders } from "../_shared/auth.ts";
+import { authenticateToken, createServiceClient, jsonSuccess, jsonError, jsonUnauthorized, jsonAccessDenied, checkBioAccess, AccessCheckError, corsHeaders } from "../_shared/auth.ts";
 
 // ============================================================================
 // Respuesta de error "legible" para el frontend.
@@ -184,6 +184,9 @@ Deno.serve(async (req: Request) => {
     return jsonSuccess();
   } catch (err) {
     console.error("admin-update-bio error:", err);
+    if (err instanceof AccessCheckError) {
+      return jsonError("Error interno", 500);
+    }
     const { error, reason } = mensajeDeError(err);
     return jsonFail(error, reason);
   }

@@ -1,6 +1,6 @@
 import { serve } from 'https://deno.land/std@0.208.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { corsHeaders, authenticateToken } from '../_shared/auth.ts';
+import { corsHeaders, authenticateToken, checkBioAccess, jsonAccessDenied } from '../_shared/auth.ts';
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -14,6 +14,11 @@ serve(async (req) => {
         status: 401,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
+    }
+
+    const access = await checkBioAccess(auth.businessId);
+    if (!access.allowed) {
+      return jsonAccessDenied(access.message, access.reason);
     }
 
     const supabase = createClient(

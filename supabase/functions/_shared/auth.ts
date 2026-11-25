@@ -28,6 +28,13 @@ export type AccessStatus =
   | { allowed: true }
   | { allowed: false; reason: "suspended" | "trial_expired" | "business_not_found" | "free_plan"; message: string };
 
+export class AccessCheckError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "AccessCheckError";
+  }
+}
+
 // Módulos que incluye cada plan. Debe coincidir con PLAN_MODULES en
 // src/modules/subscription/lib/constants.ts y con business_has_module() en la DB.
 //   free / bio_pro / starter → bio
@@ -53,11 +60,16 @@ const PLAN_MODULES: Record<string, string[]> = {
 // Sin ese parámetro el comportamiento es el de siempre (cualquier plan pago pasa).
 export async function checkBusinessAccess(businessId: string, modulo?: string): Promise<AccessStatus> {
   const supabase = createServiceClient();
-  const { data: biz } = await supabase
+  const { data: biz, error: bizError } = await supabase
     .from("businesses")
     .select("is_active, is_trial, trial_ends_at, plan")
     .eq("id", businessId)
     .maybeSingle();
+
+  if (bizError) {
+    console.error("[checkBusinessAccess] businesses query error:", bizError);
+    throw new AccessCheckError("No se pudo verificar el acceso del negocio");
+  }
 
   if (!biz) {
     return { allowed: false, reason: "business_not_found", message: "Negocio no encontrado" };
@@ -302,11 +314,16 @@ export function jsonUnauthorized() {
 // ============================================================================
 export async function checkBioAccess(businessId: string): Promise<AccessStatus> {
   const supabase = createServiceClient();
-  const { data: biz } = await supabase
+  const { data: biz, error: bizError } = await supabase
     .from("businesses")
     .select("is_active")
     .eq("id", businessId)
     .maybeSingle();
+
+  if (bizError) {
+    console.error("[checkBioAccess] businesses query error:", bizError);
+    throw new AccessCheckError("No se pudo verificar el estado del negocio");
+  }
 
   if (!biz) {
     return { allowed: false, reason: "business_not_found", message: "Negocio no encontrado" };

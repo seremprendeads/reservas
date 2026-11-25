@@ -12,9 +12,9 @@ import {
 // Genera una contraseña temporal legible (sin caracteres ambiguos)
 function generateTempPassword(): string {
   const chars = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
-  return Array.from({ length: 10 }, () =>
-    chars[Math.floor(Math.random() * chars.length)]
-  ).join("");
+  const pool = new Uint32Array(10);
+  crypto.getRandomValues(pool);
+  return Array.from(pool, (n) => chars[n % chars.length]).join("");
 }
 
 function slugify(text: string): string {

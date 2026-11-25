@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { authenticateToken, createServiceClient, jsonSuccess, jsonError, jsonUnauthorized, corsHeaders } from "../_shared/auth.ts";
+import { authenticateToken, createServiceClient, jsonSuccess, jsonError, corsHeaders, checkBioAccess, jsonAccessDenied } from "../_shared/auth.ts";
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
@@ -13,6 +13,11 @@ Deno.serve(async (req: Request) => {
       return jsonError(`Auth failed: ${auth.error}`, 401);
     }
     console.log("[admin-save-bio] Auth OK, business:", auth.businessId);
+
+    const access = await checkBioAccess(auth.businessId);
+    if (!access.allowed) {
+      return jsonAccessDenied(access.message, access.reason);
+    }
 
     const body = await req.json().catch((e: unknown) => {
       console.error("[admin-save-bio] Body parse error:", String(e));
@@ -54,11 +59,21 @@ Deno.serve(async (req: Request) => {
         .limit(1)
         .maybeSingle();
 
-      let safeFields = fields;
+      const protectedFields = new Set([
+        "id",
+        "business_id",
+        "admin_email",
+        "created_at",
+        "updated_at",
+      ]);
+
+      let safeFields = Object.fromEntries(
+        Object.entries(fields).filter(([k]) => !protectedFields.has(k))
+      );
       if (existing) {
         const existingCols = new Set(Object.keys(existing));
         safeFields = Object.fromEntries(
-          Object.entries(fields).filter(([k]) => existingCols.has(k))
+          Object.entries(safeFields).filter(([k]) => existingCols.has(k))
         );
       }
 

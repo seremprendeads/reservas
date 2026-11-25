@@ -1,6 +1,6 @@
 import { serve } from 'https://deno.land/std@0.208.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { authenticateToken, corsHeaders } from '../_shared/auth.ts';
+import { authenticateToken, corsHeaders, checkBioAccess, jsonAccessDenied } from '../_shared/auth.ts';
 import { jsonError, jsonResponse } from '../_shared/gemini.ts';
 
 serve(async (req) => {
@@ -12,6 +12,11 @@ serve(async (req) => {
     const auth = await authenticateToken(req);
     if (auth.error) {
       return jsonError(auth.error, 401);
+    }
+
+    const access = await checkBioAccess(auth.businessId);
+    if (!access.allowed) {
+      return jsonAccessDenied(access.message, access.reason);
     }
 
     const supabase = createClient(

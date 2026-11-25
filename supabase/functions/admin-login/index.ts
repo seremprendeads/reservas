@@ -5,6 +5,7 @@ import {
   jsonSuccess,
   jsonError,
   jsonUnauthorized,
+  jsonAccessDenied,
   corsHeaders,
   checkRateLimit,
 } from "../_shared/auth.ts";
@@ -56,11 +57,24 @@ Deno.serve(async (req: Request) => {
     const supabase = createServiceClient();
 
     // Check trial status
-    const { data: biz } = await supabase
+    const { data: biz, error: bizError } = await supabase
       .from("businesses")
-      .select("trial_ends_at, is_trial, plan")
+      .select("is_active, trial_ends_at, is_trial, plan")
       .eq("id", auth.businessId)
       .maybeSingle();
+
+    if (bizError) {
+      console.error("admin-login business lookup error:", bizError);
+      return jsonError("Error interno", 500);
+    }
+
+    if (!biz) {
+      return jsonAccessDenied("No se encontró el negocio asociado. Contactá soporte.", "business_not_found");
+    }
+
+    if (!biz.is_active) {
+      return jsonAccessDenied("Cuenta suspendida. Contactá soporte.", "suspended");
+    }
 
     const trialExpired =
       biz?.is_trial &&

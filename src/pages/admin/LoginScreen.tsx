@@ -7,6 +7,25 @@ import { Input } from '../../components/ui/input';
 import { Card, CardContent } from '../../components/ui/card';
 import { Alert, AlertDescription } from '../../components/ui/alert';
 
+type FunctionErrorInfo = {
+  reason: string | null;
+  status: number | null;
+};
+
+async function getFunctionErrorInfo(error: unknown): Promise<FunctionErrorInfo> {
+  const context = (error as { context?: Response } | null)?.context;
+  if (!context) return { reason: null, status: null };
+  try {
+    const payload = (await context.clone().json()) as { reason?: unknown };
+    return {
+      reason: typeof payload.reason === 'string' ? payload.reason : null,
+      status: context.status,
+    };
+  } catch {
+    return { reason: null, status: context.status };
+  }
+}
+
 export function LoginScreen({ onLogin }: { onLogin: (email: string, token: string) => void }) {
   const [mode, setMode] = useState<'login' | 'forgot'>('login');
   const [email, setEmail] = useState('');
@@ -26,8 +45,12 @@ export function LoginScreen({ onLogin }: { onLogin: (email: string, token: strin
         body: { email: cleanEmail, password },
       });
       if (fnError || !data?.success) {
-        if (data?.reason === 'suspended') {
+        const errorInfo = await getFunctionErrorInfo(fnError);
+        const reason = data?.reason ?? errorInfo.reason;
+        if (reason === 'suspended') {
           setError('Tu cuenta está suspendida. Contactá a BiowebLink para más información.');
+        } else if (errorInfo.status !== null && errorInfo.status >= 500) {
+          setError('Error interno. Intentá nuevamente.');
         } else {
           setError('Email o contraseña incorrectos');
         }
