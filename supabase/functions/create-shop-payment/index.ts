@@ -143,12 +143,18 @@ Deno.serve(async (req: Request) => {
         .select("id");
       if (aprobado && aprobado.length > 0) {
         for (const item of orderItems) {
-          const { error: stockError } = await supabase.rpc("decrement_stock", {
+          const { data: ok, error: stockError } = await supabase.rpc("decrement_stock", {
             p_product_id: item.product_id,
             p_quantity: item.quantity,
             p_reference: order_id,
           });
-          if (stockError) console.error("No se pudo descontar stock:", item.product_id, stockError);
+          if (stockError || !ok) {
+            console.error(
+              "No se pudo descontar stock:",
+              item.product_id,
+              stockError || "decrement_stock devolvio false"
+            );
+          }
         }
         if (promo) await supabase.rpc("increment_promo_use", { p_promo_id: promo.id });
       }

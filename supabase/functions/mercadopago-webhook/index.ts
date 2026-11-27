@@ -96,9 +96,13 @@ function montoCoincide(esperado: unknown, pagado: unknown): boolean {
   return Math.round(a * 100) === Math.round(b * 100);
 }
 
-// Avisa al duenio que llego un pago por un monto distinto al esperado. Usa el
-// mismo canal (ntfy) que la confirmacion, para que se vea sin entrar al panel.
-async function alertarMonto(businessId: string, mensaje: string): Promise<void> {
+// Avisa al duenio por el mismo canal (ntfy) que la confirmacion, para que se
+// vea sin entrar al panel. Se usa para montos distintos y para items invalidos.
+async function alertarMonto(
+  businessId: string,
+  mensaje: string,
+  titulo = "ALERTA: pago con monto distinto"
+): Promise<void> {
   if (Deno.env.get("NTFY_ENABLED") !== "true") return;
   const topic = Deno.env.get(`NTFY_TOPIC_${businessId.replace(/-/g, "_")}`)
     || Deno.env.get("NTFY_TOPIC");
@@ -107,7 +111,7 @@ async function alertarMonto(businessId: string, mensaje: string): Promise<void> 
     await fetch(`https://ntfy.sh/${topic}`, {
       method: "POST",
       headers: {
-        "Title": "ALERTA: pago con monto distinto",
+        "Title": titulo,
         "Priority": "urgent",
         "Tags": "warning,money_with_wings",
         "Content-Type": "text/plain",
@@ -362,6 +366,67 @@ async function procesarPedidoTienda(
     return new Response("Amount mismatch", { status: 200 });
   }
 
+  // Revalidar los items antes de marcar el pedido como pagado. El pago ya esta
+  // aprobado en Mercado Pago, pero si esta consulta falla preferimos que MP
+  // reintente (idempotencia) antes que dejar un pedido pagado sin stock.
+  const { data: items, error: itemsError } = await supabase
+    .from("shop_order_items")
+    .select("product_id, quantity")
+    .eq("order_id", orderId);
+
+  if (itemsError) throw itemsError;
+
+  const itemList = (items ?? []) as { product_id: string; quantity: number }[];
+  const productIds = itemList.map((item) => item.product_id);
+  const productosDelNegocio = new Set<string>();
+
+  if (productIds.length > 0) {
+    const { data: products, error: productsError } = await supabase
+      .from("shop_products")
+      .select("id")
+      .eq("business_id", businessId)
+      .in("id", productIds);
+
+    if (productsError) throw productsError;
+    for (const product of products ?? []) productosDelNegocio.add(product.id);
+  }
+
+  // Segunda barrera: la migracion 20261127000000 ya bloquea en la base los
+  // items de otro negocio, las cantidades <= 0 y los inserts posteriores a la
+  // preferencia. Esto cubre bases donde esa migracion todavia no se aplico.
+  const itemsValidos: { product_id: string; quantity: number }[] = [];
+  const itemsInvalidos: string[] = [];
+
+  for (const item of itemList) {
+    if (!Number.isInteger(item.quantity) || item.quantity <= 0) {
+      console.error("Item con cantidad invalida:", orderId, item.product_id, item.quantity);
+      itemsInvalidos.push(
+        `cantidad invalida (${item.quantity}) para el producto ${item.product_id}`
+      );
+      continue;
+    }
+
+    if (!productosDelNegocio.has(item.product_id)) {
+      console.error("Item con producto ajeno o inexistente:", orderId, item.product_id);
+      itemsInvalidos.push(`producto ajeno o inexistente (${item.product_id})`);
+      continue;
+    }
+
+    itemsValidos.push(item);
+  }
+
+  // Un solo item invalido alcanza para abortar: no se aprueba el pedido ni se
+  // descuenta stock de ningun item. El pago ya esta aprobado en Mercado Pago,
+  // asi que el pedido queda pendiente y se alerta para revision manual.
+  if (itemsInvalidos.length > 0) {
+    await alertarMonto(
+      businessId,
+      `Pedido ${orderId}: se detectaron items invalidos y NO se marco pagado ni se desconto stock. Detalle: ${itemsInvalidos.join("; ")}`,
+      "ALERTA: pedido con items invalidos"
+    );
+    return new Response("Invalid items", { status: 200 });
+  }
+
   const { data: aprobado, error: updateError } = await supabase
     .from("shop_orders")
     .update({ payment_status: "approved", payment_id: paymentId })
@@ -382,12 +447,7 @@ async function procesarPedidoTienda(
     await supabase.rpc("increment_promo_use", { p_promo_id: promoPedido });
   }
 
-  const { data: items } = await supabase
-    .from("shop_order_items")
-    .select("product_id, quantity")
-    .eq("order_id", orderId);
-
-  for (const item of items || []) {
+  for (const item of itemsValidos) {
     const { data: ok, error: stockError } = await supabase.rpc("decrement_stock", {
       p_product_id: item.product_id,
       p_quantity: item.quantity,
@@ -397,7 +457,11 @@ async function procesarPedidoTienda(
       // El pago ya esta aprobado — esto solo deja el stock desactualizado
       // (ej: se vendio de mas por otro canal mientras tanto). Se loguea para
       // revisar a mano, no se revierte el pago.
-      console.error("No se pudo descontar stock:", item.product_id, stockError);
+      console.error(
+        "No se pudo descontar stock:",
+        item.product_id,
+        stockError || "decrement_stock devolvio false"
+      );
     }
   }
 
