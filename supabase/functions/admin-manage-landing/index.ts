@@ -9,6 +9,7 @@ import {
   checkBusinessAccess,
   corsHeaders,
 } from "../_shared/auth.ts";
+import { resolveLandingSlug } from "../_shared/slug.ts";
 
 // ============================================================================
 // admin-manage-landing
@@ -38,7 +39,6 @@ interface Payload {
   template?: string;
   visible_sections?: string[];
   logo_url?: string | null;
-  slug?: string;
 }
 
 Deno.serve(async (req: Request) => {
@@ -83,11 +83,31 @@ Deno.serve(async (req: Request) => {
     }
 
     // ── Guardar o publicar ──────────────────────────────────────────────────
-    const { data: business } = await supabase
+    const { data: business, error: businessError } = await supabase
       .from("businesses")
       .select("slug")
       .eq("id", businessId)
       .maybeSingle();
+
+    if (businessError) throw businessError;
+
+    const slugResult = resolveLandingSlug(business?.slug || "");
+    if (!slugResult.ok) {
+      return jsonError(slugResult.error, slugResult.status);
+    }
+
+    const { data: slugConflict, error: slugConflictError } = await supabase
+      .from("landing_pages")
+      .select("id")
+      .eq("slug", slugResult.slug)
+      .neq("business_id", businessId)
+      .limit(1)
+      .maybeSingle();
+
+    if (slugConflictError) throw slugConflictError;
+    if (slugConflict) {
+      return jsonError("Ese slug ya está en uso por otra landing. Elegí otro.", 409);
+    }
 
     const campos = {
       sections: body.sections ?? {},
@@ -95,7 +115,7 @@ Deno.serve(async (req: Request) => {
       template: body.template ?? "creative",
       visible_sections: body.visible_sections ?? [],
       logo_url: body.logo_url || null,
-      slug: body.slug || business?.slug || "",
+      slug: slugResult.slug,
       updated_at: new Date().toISOString(),
     };
 
@@ -117,14 +137,24 @@ Deno.serve(async (req: Request) => {
         .update(campos)
         .eq("id", landingId)
         .eq("business_id", businessId);
-      if (error) throw error;
+      if (error) {
+        if (error.code === "23505") {
+          return jsonError("Ese slug ya está en uso por otra landing. Elegí otro.", 409);
+        }
+        throw error;
+      }
     } else {
       const { data, error } = await supabase
         .from("landing_pages")
         .insert({ ...campos, business_id: businessId, status: "draft" })
         .select("id")
         .single();
-      if (error) throw error;
+      if (error) {
+        if (error.code === "23505") {
+          return jsonError("Ese slug ya está en uso por otra landing. Elegí otro.", 409);
+        }
+        throw error;
+      }
       landingId = data.id;
     }
 

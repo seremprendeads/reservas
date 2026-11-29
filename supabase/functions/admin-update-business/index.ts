@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { authenticateToken, createServiceClient, jsonSuccess, jsonError, jsonUnauthorized, jsonAccessDenied, checkBusinessAccess, corsHeaders } from "../_shared/auth.ts";
+import { resolveBusinessSlug } from "../_shared/slug.ts";
 
 function slugify(name: string): string {
   return name
@@ -42,15 +43,59 @@ Deno.serve(async (req: Request) => {
 
     const supabase = createServiceClient();
 
-    const { data: existing } = await supabase
+    const { data: currentBusiness, error: currentError } = await supabase
+      .from("businesses")
+      .select("slug")
+      .eq("id", auth.businessId)
+      .maybeSingle();
+
+    if (currentError) throw currentError;
+    if (!currentBusiness) {
+      return jsonError("Negocio no encontrado", 404);
+    }
+
+    const slugResult = resolveBusinessSlug(currentBusiness.slug, slug);
+    if (!slugResult.ok) {
+      return jsonError(slugResult.error, slugResult.status);
+    }
+
+    const { data: existing, error: existingError } = await supabase
       .from("businesses")
       .select("id")
       .eq("slug", slug)
       .neq("id", auth.businessId)
       .maybeSingle();
 
+    if (existingError) throw existingError;
     if (existing) {
       return jsonError("Ese nombre de URL ya está en uso. Elegí otro.", 409);
+    }
+
+    const { data: landingConflict, error: landingConflictError } = await supabase
+      .from("landing_pages")
+      .select("id")
+      .eq("slug", slug)
+      .neq("business_id", auth.businessId)
+      .limit(1)
+      .maybeSingle();
+
+    if (landingConflictError) throw landingConflictError;
+    if (landingConflict) {
+      return jsonError("Ese nombre de URL ya está en uso por una landing. Elegí otro.", 409);
+    }
+
+    if (slug !== currentBusiness.slug) {
+      const { data: existingLanding, error: existingLandingError } = await supabase
+        .from("landing_pages")
+        .select("id")
+        .eq("business_id", auth.businessId)
+        .limit(1)
+        .maybeSingle();
+
+      if (existingLandingError) throw existingLandingError;
+      if (existingLanding) {
+        return jsonError("No se puede cambiar el slug porque el negocio ya tiene una landing asociada.", 409);
+      }
     }
 
     const { error } = await supabase
@@ -62,7 +107,12 @@ Deno.serve(async (req: Request) => {
       })
       .eq("id", auth.businessId);
 
-    if (error) throw error;
+    if (error) {
+      if (error.code === "23505") {
+        return jsonError("Ese nombre de URL ya está en uso. Elegí otro.", 409);
+      }
+      throw error;
+    }
 
     return jsonSuccess({ slug });
   } catch (err) {

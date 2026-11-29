@@ -25,7 +25,6 @@ interface UseLandingCrudResult {
   setTemplate: React.Dispatch<React.SetStateAction<LandingTemplate>>;
   setVisibleSections: React.Dispatch<React.SetStateAction<string[]>>;
   setLogoUrl: React.Dispatch<React.SetStateAction<string>>;
-  setSlug: React.Dispatch<React.SetStateAction<string>>;
   setSaveMessage: React.Dispatch<React.SetStateAction<{ type: 'success' | 'error'; text: string } | null>>;
   updateSection: (key: string, value: unknown) => void;
   updateTheme: (key: string, value: string) => void;
@@ -64,7 +63,6 @@ export function useLandingCrud({ business }: UseLandingCrudOptions): UseLandingC
         setSections(mergeSections(loadedSections));
         setTheme({ ...DEFAULT_THEME, ...(data.theme as unknown as LandingTheme) });
         setTemplate((data.template as LandingTemplate) || 'creative');
-        setSlug(data.slug || '');
         setLogoUrl(data.logo_url || '');
         if (data.visible_sections) {
           // Se respeta tal cual lo guardado: antes se volvian a agregar todas
@@ -72,9 +70,8 @@ export function useLandingCrud({ business }: UseLandingCrudOptions): UseLandingC
           // Tienda) no se podia guardar porque al recargar reaparecia marcada.
           setVisibleSections(data.visible_sections as string[]);
         }
-      } else {
-        setSlug(business.slug || 'mi-landing');
       }
+      setSlug(business.slug || '');
     } finally {
       setLoading(false);
     }
@@ -111,7 +108,6 @@ export function useLandingCrud({ business }: UseLandingCrudOptions): UseLandingC
         sections, theme, template,
         visible_sections: visibleSections,
         logo_url: logoUrl || null,
-        slug: slug || business.slug,
       });
 
       if (error || !res?.success) {
@@ -129,7 +125,7 @@ export function useLandingCrud({ business }: UseLandingCrudOptions): UseLandingC
     } finally {
       setSaving(false);
     }
-  }, [business?.id, business?.slug, landing, sections, theme, template, visibleSections, logoUrl, slug, loadLanding]);
+  }, [business?.id, sections, theme, template, visibleSections, logoUrl, loadLanding]);
 
   const handlePublish = useCallback(async () => {
     if (!business?.id) return;
@@ -141,7 +137,6 @@ export function useLandingCrud({ business }: UseLandingCrudOptions): UseLandingC
         sections, theme, template,
         visible_sections: visibleSections,
         logo_url: logoUrl || null,
-        slug: slug || business.slug,
       });
 
       if (error || !res?.success) {
@@ -157,7 +152,7 @@ export function useLandingCrud({ business }: UseLandingCrudOptions): UseLandingC
     } finally {
       setSaving(false);
     }
-  }, [business?.id, business?.slug, landing?.id, sections, theme, template, visibleSections, logoUrl, slug, loadLanding]);
+  }, [business?.id, sections, theme, template, visibleSections, logoUrl, loadLanding]);
 
   return {
     landing,
@@ -175,7 +170,6 @@ export function useLandingCrud({ business }: UseLandingCrudOptions): UseLandingC
     setTemplate,
     setVisibleSections,
     setLogoUrl,
-    setSlug,
     setSaveMessage,
     updateSection,
     updateTheme,

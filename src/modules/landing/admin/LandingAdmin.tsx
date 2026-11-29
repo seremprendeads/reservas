@@ -41,7 +41,7 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
   const {
     landing, sections, theme, template, visibleSections, logoUrl, slug,
     loading, saving, saveMessage,
-    setSections, setTheme, setTemplate, setVisibleSections, setLogoUrl, setSlug, setSaveMessage,
+    setSections, setTheme, setTemplate, setVisibleSections, setLogoUrl, setSaveMessage,
     updateSection, updateTheme, toggleVisibleSection, handleSave,
   } = useLandingCrud({ business });
 
@@ -138,7 +138,7 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
               <CardContent key={activeTab} className="space-y-5 pt-5">
                 {activeTab === 'general' && (
                   <GeneralTab
-                    slug={slug} setSlug={setSlug}
+                    slug={slug}
                     visibleSections={visibleSections} toggleVisibleSection={toggleVisibleSection}
                     theme={theme} updateTheme={updateTheme}
                   />

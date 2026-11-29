@@ -8,6 +8,7 @@ import {
   corsHeaders,
   checkRateLimit,
 } from "../_shared/auth.ts";
+import { isReservedSlug } from "../_shared/slug.ts";
 
 // Genera una contraseña temporal legible (sin caracteres ambiguos)
 function generateTempPassword(): string {
@@ -108,6 +109,10 @@ Deno.serve(async (req: Request) => {
       return jsonError("El slug del negocio debe tener al menos 3 caracteres", 400);
     }
 
+    if (isReservedSlug(cleanSlug)) {
+      return jsonError("Ese slug está reservado. Elegí otro.", 409);
+    }
+
     const supabase = createServiceClient();
 
     // Verificar que el email no esté ya registrado
@@ -133,6 +138,18 @@ Deno.serve(async (req: Request) => {
         `El slug "${cleanSlug}" ya está en uso. Probá con un slug diferente.`,
         400
       );
+    }
+
+    const { data: existingLanding, error: existingLandingError } = await supabase
+      .from("landing_pages")
+      .select("id")
+      .eq("slug", cleanSlug)
+      .limit(1)
+      .maybeSingle();
+
+    if (existingLandingError) throw existingLandingError;
+    if (existingLanding) {
+      return jsonError("Ese nombre de URL ya está en uso por una landing. Elegí otro.", 409);
     }
 
     // 1. Crear el negocio (el trigger set_trial_end_date asigna 16 días automáticamente)

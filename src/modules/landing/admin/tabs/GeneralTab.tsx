@@ -8,18 +8,18 @@ import { Sparkles } from 'lucide-react';
 import type { LandingTheme } from '../../types';
 
 interface GeneralTabProps {
-  slug: string; setSlug: (v: string) => void;
+  slug: string;
   visibleSections: string[]; toggleVisibleSection: (k: string) => void;
   theme: LandingTheme; updateTheme: (k: string, v: string) => void;
 }
 
-export function GeneralTab({ slug, setSlug, visibleSections, toggleVisibleSection, theme, updateTheme }: GeneralTabProps) {
+export function GeneralTab({ slug, visibleSections, toggleVisibleSection, theme, updateTheme }: GeneralTabProps) {
   return (
     <div className="space-y-7">
       <div>
         <label className="text-sm font-medium text-foreground">Slug de la landing</label>
-        <Input value={slug} onChange={e => setSlug(e.target.value)} placeholder="mi-landing" className="mt-1.5 h-12 rounded-xl" />
-        <p className="text-xs text-muted-foreground mt-1">URL: /{slug || '...'}</p>
+        <Input value={slug} readOnly placeholder="mi-landing" className="mt-1.5 h-12 rounded-xl bg-muted/50" />
+        <p className="text-xs text-muted-foreground mt-1">Se toma del slug del negocio. URL: /landing/{slug || '...'}</p>
       </div>
 
       <SectionColorField

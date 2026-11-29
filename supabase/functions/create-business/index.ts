@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { authenticateToken, createServiceClient, jsonSuccess, jsonError, jsonUnauthorized, corsHeaders } from "../_shared/auth.ts";
+import { isReservedSlug } from "../_shared/slug.ts";
 
 function slugify(text: string): string {
   return text
@@ -47,6 +48,10 @@ Deno.serve(async (req: Request) => {
       return jsonError("El slug debe tener al menos 3 caracteres", 400);
     }
 
+    if (isReservedSlug(cleanSlug)) {
+      return jsonError("Ese slug está reservado. Elegí otro.", 409);
+    }
+
     const { data: existingSlug } = await supabase
       .from("businesses")
       .select("id")
@@ -55,6 +60,18 @@ Deno.serve(async (req: Request) => {
 
     if (existingSlug) {
       return jsonError("Ese nombre de URL ya está en uso", 400);
+    }
+
+    const { data: existingLanding, error: existingLandingError } = await supabase
+      .from("landing_pages")
+      .select("id")
+      .eq("slug", cleanSlug)
+      .limit(1)
+      .maybeSingle();
+
+    if (existingLandingError) throw existingLandingError;
+    if (existingLanding) {
+      return jsonError("Ese nombre de URL ya está en uso por una landing. Elegí otro.", 409);
     }
 
     const { data: business, error: bizError } = await supabase
