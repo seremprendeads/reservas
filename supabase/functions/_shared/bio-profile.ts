@@ -24,6 +24,7 @@ export const BIO_PROFILE_ALLOWED_FIELDS = [
   "bg_gradient_from",
   "bg_gradient_to",
   "bg_image_url",
+  "bg_position",
   "bg_opacity",
   "bg_overlay_color",
   "button_style",

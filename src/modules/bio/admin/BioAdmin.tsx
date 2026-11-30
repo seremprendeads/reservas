@@ -11,6 +11,7 @@ import { useBusiness } from '../../../contexts/BusinessContext';
 import { BioProfile, BioLink, BioStats, DEFAULT_PROMO_LABEL, isPromoIcon, promoLabelFromIcon, promoIconForLabel } from '../types';
 import { BIO_BUTTON_STYLES, BIO_BG_PRESETS } from '../config';
 import { authInvoke } from '../../../pages/admin/helpers';
+import { ImagePositionField } from '../../landing/admin/components/ImagePositionField';
 import { allThemes } from '../../../themes';
 import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
@@ -159,7 +160,7 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
           primary_color: '#059669', title_color: null, description_color: null,
           bg_type: 'solid', bg_solid_color: '#ffffff',
           bg_gradient_from: '#f0fdf4', bg_gradient_to: '#dcfce7', bg_image_url: null,
-          bg_opacity: 0, bg_overlay_color: '#000000',
+          bg_position: '50% 50%', bg_opacity: 0, bg_overlay_color: '#000000',
           button_style: 'rounded', button_shadow: true, is_active: true,
           created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
         };
@@ -203,7 +204,7 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
       slug: p.slug, name: p.name, description: p.description, primary_color: p.primary_color,
       title_color: p.title_color, description_color: p.description_color,
       bg_type: p.bg_type, bg_solid_color: p.bg_solid_color, bg_gradient_from: p.bg_gradient_from,
-      bg_gradient_to: p.bg_gradient_to, bg_image_url: p.bg_image_url, bg_opacity: p.bg_opacity, bg_overlay_color: p.bg_overlay_color,
+      bg_gradient_to: p.bg_gradient_to, bg_image_url: p.bg_image_url, bg_position: p.bg_position || '50% 50%', bg_opacity: p.bg_opacity, bg_overlay_color: p.bg_overlay_color,
       button_style: p.button_style, button_shadow: p.button_shadow, avatar_url: p.avatar_url,
       whatsapp: p.whatsapp, email: p.email, website: p.website, city: p.city,
       social_instagram: p.social_instagram, social_tiktok: p.social_tiktok, social_youtube: p.social_youtube,
@@ -214,7 +215,7 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
       slug: p.slug, name: p.name, description: p.description, primary_color: p.primary_color,
       title_color: p.title_color, description_color: p.description_color,
       bg_type: p.bg_type, bg_solid_color: p.bg_solid_color, bg_gradient_from: p.bg_gradient_from,
-      bg_gradient_to: p.bg_gradient_to, bg_image_url: p.bg_image_url, bg_opacity: p.bg_opacity, bg_overlay_color: p.bg_overlay_color,
+      bg_gradient_to: p.bg_gradient_to, bg_image_url: p.bg_image_url, bg_position: p.bg_position || '50% 50%', bg_opacity: p.bg_opacity, bg_overlay_color: p.bg_overlay_color,
       button_style: p.button_style, button_shadow: p.button_shadow, avatar_url: p.avatar_url,
       whatsapp: p.whatsapp, email: p.email, website: p.website, city: p.city,
       social_instagram: p.social_instagram, social_tiktok: p.social_tiktok, social_youtube: p.social_youtube,
@@ -342,6 +343,7 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
         blob.type === 'image/webp' ? 'image/webp' : 'image/jpeg',
       );
       handleFieldChange('bg_image_url', publicUrl);
+      handleFieldChange('bg_position', '50% 50%');
       saveDraft();
     } catch (err) {
       console.error('BG upload error:', err);
@@ -968,6 +970,7 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                     handleFieldChange('bg_solid_color', '#ffffff');
                     handleFieldChange('bg_gradient_from', '#f0fdf4');
                     handleFieldChange('bg_gradient_to', '#dcfce7');
+                    handleFieldChange('bg_position', '50% 50%');
                     handleFieldChange('bg_opacity', 0);
                     handleFieldChange('button_style', 'rounded');
                     handleFieldChange('button_shadow', true);
@@ -1129,7 +1132,8 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                       onChange={e => { const f = e.target.files?.[0]; if (f) uploadBgImage(f); }} />
                     {profile.bg_image_url ? (
                       <div className="relative group rounded-xl overflow-hidden">
-                        <img src={profile.bg_image_url} alt="Fondo" className="w-full h-32 object-cover" />
+                        <img src={profile.bg_image_url} alt="Fondo" className="w-full h-32 object-cover"
+                          style={{ objectPosition: profile.bg_position || '50% 50%' }} />
                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                           <Button variant="secondary" size="sm" onClick={() => bgInputRef.current?.click()} disabled={uploading} className="gap-1">
                             {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />} Cambiar
@@ -1146,6 +1150,15 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                         <p className="text-sm text-muted-foreground mt-1">Subir imagen de fondo</p>
                         <p className="text-xs text-muted-foreground/70">JPG, PNG o WebP</p>
                       </button>
+                    )}
+                    {profile.bg_image_url && (
+                      <div className="rounded-xl border bg-muted/20 p-3">
+                        <ImagePositionField
+                          imageUrl={profile.bg_image_url}
+                          value={profile.bg_position}
+                          onChange={value => { handleFieldChange('bg_position', value); debouncedSave(); }}
+                        />
+                      </div>
                     )}
                   </div>
                 )}
@@ -1327,7 +1340,7 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                   background: profile?.bg_type === 'gradient'
                     ? `linear-gradient(135deg, ${profile.bg_gradient_from}, ${profile.bg_gradient_to})`
                     : profile?.bg_type === 'image' && profile.bg_image_url
-                    ? `url(${profile.bg_image_url}) center/cover`
+                    ? `url(${profile.bg_image_url}) ${profile.bg_position || '50% 50%'}/cover`
                     : profile?.bg_solid_color || '#ffffff',
                   minHeight: '500px',
                 }}>

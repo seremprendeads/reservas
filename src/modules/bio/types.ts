@@ -25,6 +25,7 @@ export type BioProfile = {
   bg_gradient_from: string;
   bg_gradient_to: string;
   bg_image_url: string | null;
+  bg_position: string;
   bg_opacity: number;
   bg_overlay_color: string;
   button_style: 'rounded' | 'pill' | 'square';

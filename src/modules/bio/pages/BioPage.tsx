@@ -151,12 +151,12 @@ const socialLinks = [
   return (
     <div className="min-h-screen relative" style={bgStyle}>
       {showBgImage && (
-        /* Foto a pantalla completa (móvil y PC), nítida y centrada */
+        /* Foto a pantalla completa (móvil y PC), nítida y con encuadre configurable */
         <div
           className="fixed inset-0 z-0"
           style={{
             backgroundImage: `url(${profile.bg_image_url})`,
-            backgroundPosition: 'center',
+            backgroundPosition: profile.bg_position || '50% 50%',
             backgroundSize: 'cover',
             backgroundRepeat: 'no-repeat',
           }}
