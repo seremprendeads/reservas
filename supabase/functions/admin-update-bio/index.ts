@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { authenticateToken, createServiceClient, jsonSuccess, jsonError, jsonUnauthorized, jsonAccessDenied, checkBioAccess, AccessCheckError, corsHeaders } from "../_shared/auth.ts";
+import { pickAllowedBioProfileFields, resolveBioSlug } from "../_shared/bio-profile.ts";
 
 // ============================================================================
 // Respuesta de error "legible" para el frontend.
@@ -102,30 +103,49 @@ Deno.serve(async (req: Request) => {
       // Sin el allowlist, editar la Apariencia de la bio NUNCA persistia el
       // color de la capa de overlay: el panel la guardaba en silencio como no
       // tocada. Corresponde con la seccion de "Fondo" de la Bio (modo imagen).
-      const allowed = [
-        'slug','name','description','avatar_url','city','whatsapp','email','website',
-        'social_instagram','social_tiktok','social_facebook','social_youtube',
-        'social_twitter','social_linkedin','social_icon_color',
-        'primary_color','title_color','description_color',
-        'bg_type','bg_solid_color','bg_gradient_from','bg_gradient_to',
-        'bg_image_url','bg_opacity','bg_overlay_color','button_style','button_shadow',
-      ];
-      const safe: Record<string, unknown> = { updated_at: new Date().toISOString() };
-      for (const k of allowed) {
-        if (k in profile) safe[k] = profile[k];
-      }
+      const safe = {
+        ...pickAllowedBioProfileFields(profile),
+        updated_at: new Date().toISOString(),
+      };
       const { error } = await supabase
         .from("bio_profiles")
         .update(safe)
         .eq("business_id", auth.businessId);
       if (error) throw error;
     } else if (action === 'create_profile') {
+      const safeFields = pickAllowedBioProfileFields(profile);
+      const slugResult = resolveBioSlug(safeFields.slug);
+      if (!slugResult.ok) {
+        return jsonFail(slugResult.error, slugResult.status === 409 ? "slug_taken" : "error");
+      }
+
+      const { data: slugConflict, error: slugConflictError } = await supabase
+        .from("bio_profiles")
+        .select("id")
+        .eq("slug", slugResult.slug)
+        .limit(1)
+        .maybeSingle();
+      if (slugConflictError) throw slugConflictError;
+      if (slugConflict) {
+        return jsonFail("Ese enlace de bio ya está en uso. Elegí otro.", "slug_taken");
+      }
+
       const { data, error } = await supabase
         .from("bio_profiles")
-        .insert({ ...profile, business_id: auth.businessId, admin_email: auth.admin.email })
+        .insert({
+          ...safeFields,
+          slug: slugResult.slug,
+          business_id: auth.businessId,
+          admin_email: auth.admin.email,
+        })
         .select()
         .single();
-      if (error) throw error;
+      if (error) {
+        if (error.code === "23505") {
+          return jsonFail("Ese enlace de bio ya está en uso. Elegí otro.", "slug_taken");
+        }
+        throw error;
+      }
       return jsonSuccess({ profile: data });
     } else if (action === 'save_links' && links) {
       for (const l of links) {

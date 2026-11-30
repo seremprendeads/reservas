@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { authenticateToken, createServiceClient, jsonSuccess, jsonError, corsHeaders, checkBioAccess, jsonAccessDenied } from "../_shared/auth.ts";
+import { pickAllowedBioProfileFields, resolveBioSlug } from "../_shared/bio-profile.ts";
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
@@ -89,25 +90,41 @@ Deno.serve(async (req: Request) => {
 
     if (body.action === "create_profile") {
       const { fields } = body;
-      if (!fields) return jsonError("Missing fields", 400);
+      if (!fields || typeof fields !== "object" || Array.isArray(fields)) {
+        return jsonError("Missing fields", 400);
+      }
 
-      const existingFields: Record<string, unknown> = {};
-      const { data: probe } = await supabase.from("bio_profiles").select("*").limit(1).maybeSingle();
-      if (probe) {
-        const existingCols = new Set(Object.keys(probe));
-        for (const [k, v] of Object.entries(fields)) {
-          if (existingCols.has(k)) existingFields[k] = v;
-        }
-      } else {
-        Object.assign(existingFields, fields);
+      const safeFields = pickAllowedBioProfileFields(fields);
+      const slugResult = resolveBioSlug(safeFields.slug);
+      if (!slugResult.ok) return jsonError(slugResult.error, slugResult.status);
+
+      const { data: slugConflict, error: slugConflictError } = await supabase
+        .from("bio_profiles")
+        .select("id")
+        .eq("slug", slugResult.slug)
+        .limit(1)
+        .maybeSingle();
+      if (slugConflictError) throw slugConflictError;
+      if (slugConflict) {
+        return jsonError("Ese enlace de bio ya está en uso. Elegí otro.", 409);
       }
 
       const { data, error } = await supabase
         .from("bio_profiles")
-        .insert({ ...existingFields, business_id: auth.businessId })
+        .insert({
+          ...safeFields,
+          slug: slugResult.slug,
+          business_id: auth.businessId,
+          admin_email: auth.admin.email,
+        })
         .select()
         .single();
-      if (error) return jsonError(`DB error: ${error.message}`);
+      if (error) {
+        if (error.code === "23505") {
+          return jsonError("Ese enlace de bio ya está en uso. Elegí otro.", 409);
+        }
+        return jsonError(`DB error: ${error.message}`);
+      }
 
       return jsonSuccess({ profile: data });
     }
