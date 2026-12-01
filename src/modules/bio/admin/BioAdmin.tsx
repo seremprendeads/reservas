@@ -11,6 +11,7 @@ import { useBusiness } from '../../../contexts/BusinessContext';
 import { BioProfile, BioLink, BioStats, BioTextStyles, DEFAULT_PROMO_LABEL, isPromoIcon, promoLabelFromIcon, promoIconForLabel } from '../types';
 import { BIO_BUTTON_STYLES, BIO_BG_PRESETS } from '../config';
 import { authInvoke } from '../../../pages/admin/helpers';
+import { PLAN_CARDS, linkDePlan } from '../../subscription/lib/plans';
 import { ImagePositionField } from '../../landing/admin/components/ImagePositionField';
 import { BioTextStyleFields } from './components/BioTextStyleFields';
 import { getBioTextStyle } from '../text-styles';
@@ -26,6 +27,7 @@ import {
 type Tab = 'profile' | 'links' | 'promos' | 'appearance' | 'stats' | 'qr';
 
 const ICON_MAP: Record<string, string> = {};
+const BIO_PRO_LINK = linkDePlan(PLAN_CARDS.find(p => p.key === 'bio_pro') ?? PLAN_CARDS[0]);
 
 function getButtonRadius(style: string) {
   if (style === 'pill') return 'rounded-full';
@@ -63,10 +65,12 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
   const previewTextStyles = isPro ? profile?.text_styles : null;
   const displayBgType = isPro ? profile?.bg_type : (profile?.bg_type === 'image' ? 'solid' : profile?.bg_type);
   const [links, setLinks] = useState<BioLink[]>([]);
+  const activeLinkCount = links.filter(l => !isPromoIcon(l.icon) && l.is_active).length;
   const [stats, setStats] = useState<BioStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [showAddLink, setShowAddLink] = useState(false);
+  const [showLinkLimit, setShowLinkLimit] = useState(false);
   const [editingLink, setEditingLink] = useState<BioLink | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -484,6 +488,11 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
   };
 
   const addLink = async (title: string, url: string, icon: string) => {
+    if (!isPro && activeLinkCount >= 3) {
+      setShowAddLink(false);
+      setShowLinkLimit(true);
+      return;
+    }
     const p = await ensureProfile();
     const { data: result, error } = await authInvoke('admin-update-bio', {
       action: 'add_link',
@@ -521,6 +530,10 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
   };
 
   const toggleLink = async (id: string, isActive: boolean) => {
+    if (!isPro && isActive && activeLinkCount >= 3) {
+      setShowLinkLimit(true);
+      return;
+    }
     const { data: result, error } = await authInvoke('admin-update-bio', { action: 'update_link', linkId: id, link: { is_active: isActive } });
     const fallo = falloDe(result, error);
     if (fallo) {
@@ -793,7 +806,10 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
               <CardContent className="p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-medium">Enlaces ({regularLinks.length})</p>
-                  <Button size="sm" onClick={() => setShowAddLink(true)} className="gap-1"><Plus className="w-3.5 h-3.5" />Agregar</Button>
+                  <Button size="sm" onClick={() => {
+                    if (!isPro && activeLinkCount >= 3) { setShowLinkLimit(true); return; }
+                    setShowAddLink(true);
+                  }} className="gap-1"><Plus className="w-3.5 h-3.5" />Agregar</Button>
                 </div>
                 {regularLinks.length === 0 ? (
                   <div className="py-10 text-center">
@@ -1435,6 +1451,26 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
           </div>
         </div>
       </div>
+
+      <Dialog open={showLinkLimit} onOpenChange={setShowLinkLimit}>
+        <DialogContent className="max-w-md rounded-2xl">
+          <DialogHeader>
+            <DialogTitle>Límite de enlaces alcanzado</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2 text-sm text-muted-foreground">
+            <p>Tu plan actual permite hasta 3 enlaces activos.</p>
+            <p>Pasá a <strong className="text-foreground">Bio Pro</strong> para tener enlaces ilimitados y desbloquear todas las funciones premium de tu Bio.</p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowLinkLimit(false)}>Ahora no</Button>
+            <Button asChild>
+              <a href={BIO_PRO_LINK} target="_blank" rel="noopener noreferrer" onClick={() => setShowLinkLimit(false)}>
+                Quiero Bio Pro
+              </a>
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Add Link Dialog */}
       <AddLinkDialog open={showAddLink} onClose={() => setShowAddLink(false)} onAdd={addLink} />
