@@ -19,7 +19,15 @@ const STORAGE_KEY = 'reservas_cart';
 function loadCart(): CartItem[] {
   try {
     const data = localStorage.getItem(STORAGE_KEY);
-    return data ? JSON.parse(data) : [];
+    if (!data) return [];
+    const parsed = JSON.parse(data);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.flatMap((item: Partial<CartItem>) => {
+      if (!item?.product?.id) return [];
+      const stock = Math.max(1, Number(item.product.stock) || 1);
+      const quantity = Math.min(Math.max(1, Math.floor(Number(item.quantity) || 1)), stock);
+      return [{ product: item.product, quantity, selected_size: item.selected_size ?? null }];
+    });
   } catch { return []; }
 }
 
@@ -50,14 +58,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const removeItem = (productId: string, size: string | null = null) => {
-    setItems(prev => prev.filter(i => !(i.product.id === productId && i.selected_size === size)));
+    const key = cartKey(productId, size);
+    setItems(prev => prev.filter(i => cartKey(i.product.id, i.selected_size) !== key));
   };
 
   const updateQuantity = (productId: string, quantity: number, size: string | null = null) => {
     if (quantity <= 0) { removeItem(productId, size); return; }
+    const key = cartKey(productId, size);
     setItems(prev =>
       prev.map(i =>
-        i.product.id === productId && i.selected_size === size ? { ...i, quantity } : i
+        cartKey(i.product.id, i.selected_size) === key ? { ...i, quantity } : i
       )
     );
   };
