@@ -4,6 +4,7 @@ import { CartItem, Product } from '../types';
 interface CartContextValue {
   items: CartItem[];
   addItem: (product: Product, quantity?: number, size?: string | null) => void;
+  setItem: (product: Product, quantity?: number, size?: string | null) => void;
   removeItem: (productId: string, size?: string | null) => void;
   updateQuantity: (productId: string, quantity: number, size?: string | null) => void;
   clearCart: () => void;
@@ -22,12 +23,17 @@ function loadCart(): CartItem[] {
     if (!data) return [];
     const parsed = JSON.parse(data);
     if (!Array.isArray(parsed)) return [];
-    return parsed.flatMap((item: Partial<CartItem>) => {
-      if (!item?.product?.id) return [];
+    const byKey = new Map<string, CartItem>();
+    for (const item of parsed as Partial<CartItem>[]) {
+      if (!item?.product?.id) continue;
+      const size = item.selected_size ?? null;
+      const key = cartKey(item.product.id, size);
+      if (byKey.has(key)) continue;
       const stock = Math.max(1, Number(item.product.stock) || 1);
       const quantity = Math.min(Math.max(1, Math.floor(Number(item.quantity) || 1)), stock);
-      return [{ product: item.product, quantity, selected_size: item.selected_size ?? null }];
-    });
+      byKey.set(key, { product: item.product, quantity, selected_size: size });
+    }
+    return [...byKey.values()];
   } catch { return []; }
 }
 
@@ -57,6 +63,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const setItem = (product: Product, quantity = 1, size: string | null = null) => {
+    const key = cartKey(product.id, size);
+    const nextQuantity = Math.min(Math.max(1, quantity), Math.max(1, product.stock));
+    setItems(prev => {
+      if (!prev.some(i => cartKey(i.product.id, i.selected_size) === key)) {
+        return [...prev, { product, quantity: nextQuantity, selected_size: size }];
+      }
+      return prev.map(i =>
+        cartKey(i.product.id, i.selected_size) === key
+          ? { ...i, product, quantity: nextQuantity }
+          : i
+      );
+    });
+  };
+
   const removeItem = (productId: string, size: string | null = null) => {
     const key = cartKey(productId, size);
     setItems(prev => prev.filter(i => cartKey(i.product.id, i.selected_size) !== key));
@@ -79,7 +100,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const subtotal = items.reduce((sum, i) => sum + i.product.price * i.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ items, addItem, removeItem, updateQuantity, clearCart, itemCount, subtotal, currency }}>
+    <CartContext.Provider value={{ items, addItem, setItem, removeItem, updateQuantity, clearCart, itemCount, subtotal, currency }}>
       {children}
     </CartContext.Provider>
   );

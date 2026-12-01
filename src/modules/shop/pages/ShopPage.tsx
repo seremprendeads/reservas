@@ -52,7 +52,7 @@ function ShopPageContent({ forcedSlug }: { forcedSlug?: string }) {
   const slug = forcedSlug || urlSlug;
   const { business, setBusinessBySlug } = useBusiness();
   const { isModuleEnabled } = useModuleAccess();
-  const { items, addItem, removeItem, updateQuantity, clearCart, itemCount, subtotal, currency } = useCart();
+  const { items, addItem, setItem, removeItem, updateQuantity, clearCart, itemCount, subtotal, currency } = useCart();
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -138,7 +138,7 @@ function ShopPageContent({ forcedSlug }: { forcedSlug?: string }) {
   };
 
   const handleBuyNow = (p: Product, size?: string | null) => {
-    addItem(p, 1, size ?? null);
+    setItem(p, 1, size ?? null);
     setView('cart');
   };
 
@@ -406,7 +406,7 @@ function ShopPageContent({ forcedSlug }: { forcedSlug?: string }) {
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 lg:gap-6">
                 {filtered.map(p => (
-                  <ProductCard key={p.id} product={p} onView={() => openDetail(p)} onAddToCart={() => { addItem(p); showCartToast(p.name); }} />
+                  <ProductCard key={p.id} product={p} onView={() => openDetail(p)} onAddToCart={() => { setItem(p, 1); showCartToast(p.name); }} />
                 ))}
               </div>
             )}
