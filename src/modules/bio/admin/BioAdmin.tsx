@@ -61,6 +61,7 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
   const [tab, setTab] = useState<Tab>('profile');
   const [profile, setProfile] = useState<BioProfile | null>(null);
   const previewTextStyles = isPro ? profile?.text_styles : null;
+  const displayBgType = isPro ? profile?.bg_type : (profile?.bg_type === 'image' ? 'solid' : profile?.bg_type);
   const [links, setLinks] = useState<BioLink[]>([]);
   const [stats, setStats] = useState<BioStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -1073,22 +1074,31 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Fondo</label>
                   <div className="grid grid-cols-3 gap-2">
-                    {(['solid', 'gradient', 'image'] as const).map(type => (
-                      <button key={type} onClick={() => { handleFieldChange('bg_type', type); saveDraft(); }}
-                        className={`p-3 rounded-xl border text-sm font-medium transition-all ${
-                          profile?.bg_type === type ? 'border-primary ring-2 ring-primary/20' : 'border-border/50 hover:border-border'
-                        }`}>
-                        {type === 'solid' ? 'Sólido' : type === 'gradient' ? 'Degradado' : 'Imagen'}
-                      </button>
-                    ))}
+                    {(['solid', 'gradient', 'image'] as const).map(type => {
+                      const locked = type === 'image' && !isPro;
+                      return (
+                        <button key={type} disabled={locked}
+                          onClick={() => { handleFieldChange('bg_type', type); saveDraft(); }}
+                          className={`p-3 rounded-xl border text-sm font-medium transition-all ${
+                            displayBgType === type ? 'border-primary ring-2 ring-primary/20' : 'border-border/50 hover:border-border'
+                          } ${locked ? 'opacity-50 cursor-not-allowed' : ''}`}>
+                          {type === 'solid' ? 'Sólido' : type === 'gradient' ? 'Degradado' : locked ? 'Imagen (Pro)' : 'Imagen'}
+                        </button>
+                      );
+                    })}
                   </div>
+                  {!isPro && (
+                    <p className="text-xs text-amber-700 dark:text-amber-300">
+                      La imagen de fondo y el encuadre están disponibles en Bio Pro.
+                    </p>
+                  )}
                 </div>
-                {(profile?.bg_type === 'solid' || profile?.bg_type === 'image') && (
+                {(displayBgType === 'solid' || displayBgType === 'image') && (
                   <div className="space-y-2">
                     <label className="text-sm font-medium">
-                      {profile?.bg_type === 'image' ? 'Color base' : 'Color de fondo'}
+                      {displayBgType === 'image' ? 'Color base' : 'Color de fondo'}
                     </label>
-                    {profile?.bg_type === 'image' && (
+                    {profile && displayBgType === 'image' && (
                       <p className="text-xs text-muted-foreground">
                         Se ve detrás de la imagen mientras carga. Recomendado subir la foto horizontal (3:2), con el sujeto centrado y en la parte de arriba.
                       </p>
@@ -1103,7 +1113,7 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                     </div>
                   </div>
                 )}
-                {profile?.bg_type === 'gradient' && (
+                {profile && displayBgType === 'gradient' && (
                   <div className="space-y-3">
                     <label className="text-sm font-medium">Degradado</label>
                     <div className="grid grid-cols-3 gap-2">
@@ -1139,7 +1149,7 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                     </div>
                   </div>
                 )}
-                {profile?.bg_type === 'image' && (
+                {profile && displayBgType === 'image' && (
                   <div className="space-y-2">
                     <label className="text-sm font-medium">Imagen de fondo</label>
                     <p className="text-xs text-muted-foreground">
@@ -1179,58 +1189,66 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                     )}
                   </div>
                 )}
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Capa de color sobre el fondo</label>
-                  <div className="flex items-center gap-3">
-                    <input type="color"
-                      value={profile?.bg_overlay_color || '#000000'}
-                      onChange={e => { handleFieldChange('bg_overlay_color', e.target.value); debouncedSave(); }}
-                      className="h-10 w-10 rounded-lg border cursor-pointer" />
-                    <Button variant="outline" size="sm"
-                      onClick={() => { handleFieldChange('bg_overlay_color', '#000000'); debouncedSave(); }}>
-                      Negro
-                    </Button>
-                    <Button variant="outline" size="sm"
-                      onClick={() => { handleFieldChange('bg_overlay_color', '#ffffff'); debouncedSave(); }}>
-                      Blanco
-                    </Button>
-                  </div>
-                  <label className="text-sm font-medium block pt-2">Intensidad</label>
-                  <div className="flex items-center gap-3">
-                    {/* Sin appearance-none: en Chrome eso borraba el control
-                        deslizante y quedaba una barra que no se podia arrastrar. */}
-                    <input type="range" min={0} max={100}
-                      value={profile?.bg_opacity ?? 0}
-                      onChange={e => { handleFieldChange('bg_opacity', parseInt(e.target.value)); debouncedSave(); }}
-                      className="flex-1 cursor-pointer accent-primary" />
-                    <span className="text-sm font-mono text-muted-foreground w-10 text-right">{profile?.bg_opacity ?? 0}%</span>
-                  </div>
-                  <p className="text-xs text-muted-foreground">En 0% se ve el fondo limpio. Subí la intensidad para teñirlo y que el texto se lea mejor.</p>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Estilo de botones</label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {BIO_BUTTON_STYLES.map(s => (
-                      <button key={s.value} onClick={() => { handleFieldChange('button_style', s.value); saveDraft(); }}
-                        className={`p-3 border text-sm font-medium transition-all ${
-                          profile?.button_style === s.value ? 'border-primary ring-2 ring-primary/20 bg-primary/5' : 'border-border/50 hover:border-border'
-                        }`}
-                        style={{ borderRadius: s.value === 'pill' ? '9999px' : s.value === 'square' ? '8px' : '12px' }}>
-                        {s.label}
+                {isPro ? (
+                  <>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Capa de color sobre el fondo</label>
+                      <div className="flex items-center gap-3">
+                        <input type="color"
+                          value={profile?.bg_overlay_color || '#000000'}
+                          onChange={e => { handleFieldChange('bg_overlay_color', e.target.value); debouncedSave(); }}
+                          className="h-10 w-10 rounded-lg border cursor-pointer" />
+                        <Button variant="outline" size="sm"
+                          onClick={() => { handleFieldChange('bg_overlay_color', '#000000'); debouncedSave(); }}>
+                          Negro
+                        </Button>
+                        <Button variant="outline" size="sm"
+                          onClick={() => { handleFieldChange('bg_overlay_color', '#ffffff'); debouncedSave(); }}>
+                          Blanco
+                        </Button>
+                      </div>
+                      <label className="text-sm font-medium block pt-2">Intensidad</label>
+                      <div className="flex items-center gap-3">
+                        {/* Sin appearance-none: en Chrome eso borraba el control
+                            deslizante y quedaba una barra que no se podia arrastrar. */}
+                        <input type="range" min={0} max={100}
+                          value={profile?.bg_opacity ?? 0}
+                          onChange={e => { handleFieldChange('bg_opacity', parseInt(e.target.value)); debouncedSave(); }}
+                          className="flex-1 cursor-pointer accent-primary" />
+                        <span className="text-sm font-mono text-muted-foreground w-10 text-right">{profile?.bg_opacity ?? 0}%</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground">En 0% se ve el fondo limpio. Subí la intensidad para teñirlo y que el texto se lea mejor.</p>
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Estilo de botones</label>
+                      <div className="grid grid-cols-3 gap-2">
+                        {BIO_BUTTON_STYLES.map(s => (
+                          <button key={s.value} onClick={() => { handleFieldChange('button_style', s.value); saveDraft(); }}
+                            className={`p-3 border text-sm font-medium transition-all ${
+                              profile?.button_style === s.value ? 'border-primary ring-2 ring-primary/20 bg-primary/5' : 'border-border/50 hover:border-border'
+                            }`}
+                            style={{ borderRadius: s.value === 'pill' ? '9999px' : s.value === 'square' ? '8px' : '12px' }}>
+                            {s.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium">Sombra en botones</p>
+                        <p className="text-xs text-muted-foreground">Efecto de elevación sutil</p>
+                      </div>
+                      <button onClick={() => { handleFieldChange('button_shadow', !profile?.button_shadow); saveDraft(); }}
+                        className={`relative w-11 h-6 rounded-full transition-colors ${profile?.button_shadow ? 'bg-primary' : 'bg-muted'}`}>
+                        <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${profile?.button_shadow ? 'translate-x-5' : ''}`} />
                       </button>
-                    ))}
+                    </div>
+                  </>
+                ) : (
+                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800/40 dark:bg-amber-950 dark:text-amber-100">
+                    La capa de color sobre el fondo, el estilo y la sombra de botones están disponibles en Bio Pro.
                   </div>
-                </div>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium">Sombra en botones</p>
-                    <p className="text-xs text-muted-foreground">Efecto de elevación sutil</p>
-                  </div>
-                  <button onClick={() => { handleFieldChange('button_shadow', !profile?.button_shadow); saveDraft(); }}
-                    className={`relative w-11 h-6 rounded-full transition-colors ${profile?.button_shadow ? 'bg-primary' : 'bg-muted'}`}>
-                    <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${profile?.button_shadow ? 'translate-x-5' : ''}`} />
-                  </button>
-                </div>
+                )}
                 <Button onClick={saveDraft} disabled={saving} className="w-full gap-1.5">
                   {saving ? <><Loader2 className="w-4 h-4 animate-spin" />Guardando...</>
                     : saved ? <><Check className="w-4 h-4" />Guardado</>
@@ -1356,12 +1374,12 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                   backgroundColor: profile?.bg_solid_color || '#ffffff',
                   background: profile?.bg_type === 'gradient'
                     ? `linear-gradient(135deg, ${profile.bg_gradient_from}, ${profile.bg_gradient_to})`
-                    : profile?.bg_type === 'image' && profile.bg_image_url
+                    : isPro && profile?.bg_type === 'image' && profile.bg_image_url
                     ? `url(${profile.bg_image_url}) ${profile.bg_position || '50% 50%'}/cover`
                     : profile?.bg_solid_color || '#ffffff',
                   minHeight: '500px',
                 }}>
-                  {(profile?.bg_opacity ?? 0) > 0 && (
+                  {isPro && (profile?.bg_opacity ?? 0) > 0 && (
                     <div className="absolute inset-0" style={{ backgroundColor: profile?.bg_overlay_color || '#000000', opacity: (profile?.bg_opacity ?? 0) / 100 }} />
                   )}
                   <div className="relative p-6 flex flex-col items-center text-center space-y-5 pt-10">
@@ -1382,8 +1400,8 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                       {links.filter(l => l.is_active && !isPromoIcon(l.icon)).map(link => (
                         <div key={link.id}
                           className={`w-full px-4 py-3 text-sm font-medium text-center transition-all hover:scale-[1.02] ${
-                            getButtonRadius(profile?.button_style || 'rounded')
-                          } ${profile?.button_shadow ? 'shadow-md hover:shadow-lg' : ''}`}
+                            getButtonRadius(isPro ? profile?.button_style || 'rounded' : 'rounded')
+                          } ${isPro && profile?.button_shadow ? 'shadow-md hover:shadow-lg' : ''}`}
                           style={{
                             background: link.color || profile?.primary_color || '#059669',
                             color: '#ffffff',
@@ -1395,8 +1413,8 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                       {isPro && promoEnabled && promoCode.trim() && promoImage.trim() && (
                         <div
                           className={`w-full px-4 py-3 text-sm font-medium text-center transition-all hover:scale-[1.02] ${
-                            getButtonRadius(profile?.button_style || 'rounded')
-                          } ${profile?.button_shadow ? 'shadow-md hover:shadow-lg' : ''}`}
+                            getButtonRadius(isPro ? profile?.button_style || 'rounded' : 'rounded')
+                          } ${isPro && profile?.button_shadow ? 'shadow-md hover:shadow-lg' : ''}`}
                           style={{ background: profile?.primary_color || '#059669', color: '#ffffff', ...getBioTextStyle(previewTextStyles, 'links') }}>
                           {promoLabel.trim() || DEFAULT_PROMO_LABEL}
                         </div>

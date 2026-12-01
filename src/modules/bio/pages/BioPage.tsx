@@ -111,7 +111,7 @@ export function BioPage() {
     }
   };
 
-  const overlayOpacity = (profile.bg_opacity ?? 0) / 100;
+  const overlayOpacity = isPremium ? (profile.bg_opacity ?? 0) / 100 : 0;
   const overlayColor = profile.bg_overlay_color || '#000000';
 
   // Con la capa fuerte, lo que define la legibilidad es el color de la capa y
@@ -215,8 +215,8 @@ const socialLinks = [
                 style={{
                   background: bgColor,
                   color: '#ffffff',
-                  borderRadius: getButtonRadius(profile.button_style),
-                  boxShadow: profile.button_shadow ? '0 4px 20px rgba(0,0,0,0.15)' : 'none',
+                  borderRadius: getButtonRadius(isPremium ? profile.button_style : 'rounded'),
+                  boxShadow: isPremium && profile.button_shadow ? '0 4px 20px rgba(0,0,0,0.15)' : 'none',
                   animationDelay: `${i * 50}ms`,
                   ...getBioTextStyle(textStyles, 'links'),
                 }}>
@@ -239,8 +239,8 @@ const socialLinks = [
               style={{
                 background: profile.primary_color,
                 color: '#ffffff',
-                borderRadius: getButtonRadius(profile.button_style),
-                boxShadow: profile.button_shadow ? '0 4px 20px rgba(0,0,0,0.15)' : 'none',
+                borderRadius: getButtonRadius(isPremium ? profile.button_style : 'rounded'),
+                boxShadow: isPremium && profile.button_shadow ? '0 4px 20px rgba(0,0,0,0.15)' : 'none',
                 ...getBioTextStyle(textStyles, 'links'),
               }}>
               <Gift className="h-4 w-4" />
