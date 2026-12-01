@@ -1,3 +1,14 @@
+export type BioTextStyleSlot = 'title' | 'description' | 'text' | 'links';
+
+export type BioTextStyle = {
+  fontFamily?: string;
+  fontSize?: number;
+  fontWeight?: string;
+  italic?: boolean;
+};
+
+export type BioTextStyles = Partial<Record<BioTextStyleSlot, BioTextStyle>>;
+
 export type BioProfile = {
   id: string;
   business_id: string;
@@ -20,6 +31,7 @@ export type BioProfile = {
   primary_color: string;
   title_color: string | null;
   description_color: string | null;
+  text_styles: BioTextStyles | null;
   bg_type: 'solid' | 'gradient' | 'image';
   bg_solid_color: string;
   bg_gradient_from: string;

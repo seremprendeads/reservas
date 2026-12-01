@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { Loader2, Gift, ChevronDown, Copy, Check } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
 import { BioProfile, BioLink, isPromoIcon, promoLabelFromIcon } from '../types';
+import { getBioTextStyle } from '../text-styles';
 
 const ICON_MAP: Record<string, string> = {};
 
@@ -190,16 +191,16 @@ const socialLinks = [
         )}
 
         {/* Name */}
-        <h1 className="font-sans text-2xl font-bold tracking-tight" style={profile.title_color ? { color: profile.title_color } : undefined}>{profile.name}</h1>
+        <h1 className="font-sans text-2xl font-bold tracking-tight" style={{ ...(profile.title_color ? { color: profile.title_color } : {}), ...getBioTextStyle(profile.text_styles, 'title') }}>{profile.name}</h1>
 
         {/* Description */}
         {profile.description && (
-          <p className="mt-3 text-base max-w-sm leading-relaxed" style={profile.description_color ? { color: profile.description_color } : { opacity: 0.7 }}>{profile.description}</p>
+          <p className="mt-3 text-base max-w-sm leading-relaxed" style={{ ...(profile.description_color ? { color: profile.description_color } : { opacity: 0.7 }), ...getBioTextStyle(profile.text_styles, 'description') }}>{profile.description}</p>
         )}
 
         {/* City */}
         {profile.city && (
-          <p className="mt-2 text-xs tracking-wide uppercase" style={profile.description_color ? { color: profile.description_color } : { opacity: 0.5 }}>{profile.city}</p>
+          <p className="mt-2 text-xs tracking-wide uppercase" style={{ ...(profile.description_color ? { color: profile.description_color } : { opacity: 0.5 }), ...getBioTextStyle(profile.text_styles, 'text') }}>{profile.city}</p>
         )}
 
         {/* Links */}
@@ -216,6 +217,7 @@ const socialLinks = [
                   borderRadius: getButtonRadius(profile.button_style),
                   boxShadow: profile.button_shadow ? '0 4px 20px rgba(0,0,0,0.15)' : 'none',
                   animationDelay: `${i * 50}ms`,
+                  ...getBioTextStyle(profile.text_styles, 'links'),
                 }}>
                 {link.title}
               </a>
@@ -238,6 +240,7 @@ const socialLinks = [
                 color: '#ffffff',
                 borderRadius: getButtonRadius(profile.button_style),
                 boxShadow: profile.button_shadow ? '0 4px 20px rgba(0,0,0,0.15)' : 'none',
+                ...getBioTextStyle(profile.text_styles, 'links'),
               }}>
               <Gift className="h-4 w-4" />
               {promoLabel}

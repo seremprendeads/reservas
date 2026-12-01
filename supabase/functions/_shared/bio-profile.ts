@@ -19,6 +19,7 @@ export const BIO_PROFILE_ALLOWED_FIELDS = [
   "primary_color",
   "title_color",
   "description_color",
+  "text_styles",
   "bg_type",
   "bg_solid_color",
   "bg_gradient_from",

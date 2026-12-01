@@ -8,10 +8,12 @@ import QRCode from 'qrcode';
 import { supabase } from '../../../lib/supabase';
 import { uploadStorageFile } from '../../../lib/storage-upload';
 import { useBusiness } from '../../../contexts/BusinessContext';
-import { BioProfile, BioLink, BioStats, DEFAULT_PROMO_LABEL, isPromoIcon, promoLabelFromIcon, promoIconForLabel } from '../types';
+import { BioProfile, BioLink, BioStats, BioTextStyles, DEFAULT_PROMO_LABEL, isPromoIcon, promoLabelFromIcon, promoIconForLabel } from '../types';
 import { BIO_BUTTON_STYLES, BIO_BG_PRESETS } from '../config';
 import { authInvoke } from '../../../pages/admin/helpers';
 import { ImagePositionField } from '../../landing/admin/components/ImagePositionField';
+import { BioTextStyleFields } from './components/BioTextStyleFields';
+import { getBioTextStyle } from '../text-styles';
 import { allThemes } from '../../../themes';
 import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
@@ -147,7 +149,7 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
 
   const draftRef = useRef<Partial<BioProfile>>({});
 
-  const handleFieldChange = (key: keyof BioProfile, value: string | boolean | number | null) => {
+  const handleFieldChange = (key: keyof BioProfile, value: string | boolean | number | null | BioTextStyles) => {
     (draftRef.current as Record<string, unknown>)[key] = value;
     setProfile(prev => {
       if (!prev) {
@@ -157,7 +159,7 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
           email: null, website: null, social_instagram: null, social_tiktok: null,
           social_facebook: null, social_youtube: null, social_twitter: null, social_linkedin: null,
           social_icon_color: null,
-          primary_color: '#059669', title_color: null, description_color: null,
+          primary_color: '#059669', title_color: null, description_color: null, text_styles: {},
           bg_type: 'solid', bg_solid_color: '#ffffff',
           bg_gradient_from: '#f0fdf4', bg_gradient_to: '#dcfce7', bg_image_url: null,
           bg_position: '50% 50%', bg_opacity: 0, bg_overlay_color: '#000000',
@@ -202,7 +204,7 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
     if (!p) return;
     const toSave = Object.keys(fields).length > 0 ? {
       slug: p.slug, name: p.name, description: p.description, primary_color: p.primary_color,
-      title_color: p.title_color, description_color: p.description_color,
+      title_color: p.title_color, description_color: p.description_color, text_styles: p.text_styles || {},
       bg_type: p.bg_type, bg_solid_color: p.bg_solid_color, bg_gradient_from: p.bg_gradient_from,
       bg_gradient_to: p.bg_gradient_to, bg_image_url: p.bg_image_url, bg_position: p.bg_position || '50% 50%', bg_opacity: p.bg_opacity, bg_overlay_color: p.bg_overlay_color,
       button_style: p.button_style, button_shadow: p.button_shadow, avatar_url: p.avatar_url,
@@ -213,7 +215,7 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
       ...fields,
     } : {
       slug: p.slug, name: p.name, description: p.description, primary_color: p.primary_color,
-      title_color: p.title_color, description_color: p.description_color,
+      title_color: p.title_color, description_color: p.description_color, text_styles: p.text_styles || {},
       bg_type: p.bg_type, bg_solid_color: p.bg_solid_color, bg_gradient_from: p.bg_gradient_from,
       bg_gradient_to: p.bg_gradient_to, bg_image_url: p.bg_image_url, bg_position: p.bg_position || '50% 50%', bg_opacity: p.bg_opacity, bg_overlay_color: p.bg_overlay_color,
       button_style: p.button_style, button_shadow: p.button_shadow, avatar_url: p.avatar_url,
@@ -1056,6 +1058,11 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                       className="w-32 font-mono text-sm" placeholder="#9ca3af" />
                   </div>
                 </div>
+                <Separator />
+                <BioTextStyleFields
+                  styles={profile?.text_styles || {}}
+                  onChange={next => { handleFieldChange('text_styles', next); debouncedSave(); }}
+                />
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Fondo</label>
                   <div className="grid grid-cols-3 gap-2">
@@ -1360,9 +1367,9 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                       </div>
                     )}
                     <div>
-                      <h3 className="font-sans font-bold text-lg" style={profile?.title_color ? { color: profile.title_color } : undefined}>{profile?.name || 'Tu negocio'}</h3>
-                      {profile?.description && <p className="text-xs mt-1" style={profile?.description_color ? { color: profile.description_color } : { opacity: 0.7 }}>{profile.description}</p>}
-                      {profile?.city && <p className="text-xs mt-1" style={profile?.description_color ? { color: profile.description_color } : { opacity: 0.5 }}>{profile.city}</p>}
+                      <h3 className="font-sans font-bold text-lg" style={{ ...(profile?.title_color ? { color: profile.title_color } : {}), ...getBioTextStyle(profile?.text_styles, 'title') }}>{profile?.name || 'Tu negocio'}</h3>
+                      {profile?.description && <p className="text-xs mt-1" style={{ ...(profile?.description_color ? { color: profile.description_color } : { opacity: 0.7 }), ...getBioTextStyle(profile?.text_styles, 'description') }}>{profile.description}</p>}
+                      {profile?.city && <p className="text-xs mt-1" style={{ ...(profile?.description_color ? { color: profile.description_color } : { opacity: 0.5 }), ...getBioTextStyle(profile?.text_styles, 'text') }}>{profile.city}</p>}
                     </div>
                     <div className="w-full space-y-2.5">
                       {links.filter(l => l.is_active && !isPromoIcon(l.icon)).map(link => (
@@ -1373,6 +1380,7 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                           style={{
                             background: link.color || profile?.primary_color || '#059669',
                             color: '#ffffff',
+                            ...getBioTextStyle(profile?.text_styles, 'links'),
                           }}>
                           {link.title}
                         </div>
@@ -1382,7 +1390,7 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                           className={`w-full px-4 py-3 text-sm font-medium text-center transition-all hover:scale-[1.02] ${
                             getButtonRadius(profile?.button_style || 'rounded')
                           } ${profile?.button_shadow ? 'shadow-md hover:shadow-lg' : ''}`}
-                          style={{ background: profile?.primary_color || '#059669', color: '#ffffff' }}>
+                          style={{ background: profile?.primary_color || '#059669', color: '#ffffff', ...getBioTextStyle(profile?.text_styles, 'links') }}>
                           {promoLabel.trim() || DEFAULT_PROMO_LABEL}
                         </div>
                       )}
