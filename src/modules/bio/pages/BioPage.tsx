@@ -207,7 +207,7 @@ const socialLinks = [
         {/* Links */}
         <div className="w-full mt-8 space-y-4">
           {visibleLinks.map((link, i) => {
-            const bgColor = link.color || profile.primary_color;
+            const bgColor = isPremium ? (link.color || profile.primary_color) : profile.primary_color;
             return (
               <a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer"
                 onClick={() => trackClick(link.id)}

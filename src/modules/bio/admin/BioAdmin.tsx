@@ -1419,7 +1419,7 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                             getButtonRadius(isPro ? profile?.button_style || 'rounded' : 'rounded')
                           } ${isPro && profile?.button_shadow ? 'shadow-md hover:shadow-lg' : ''}`}
                           style={{
-                            background: link.color || profile?.primary_color || '#059669',
+                            background: isPro ? (link.color || profile?.primary_color || '#059669') : (profile?.primary_color || '#059669'),
                             color: '#ffffff',
                             ...getBioTextStyle(previewTextStyles, 'links'),
                           }}>
@@ -1475,7 +1475,7 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
       {/* Add Link Dialog */}
       <AddLinkDialog open={showAddLink} onClose={() => setShowAddLink(false)} onAdd={addLink} />
       {editingLink && (
-        <EditLinkDialog link={editingLink} onClose={() => setEditingLink(null)} onSave={(fields) => updateLink(editingLink.id, fields)} />
+        <EditLinkDialog link={editingLink} isPro={isPro} onClose={() => setEditingLink(null)} onSave={(fields) => updateLink(editingLink.id, fields)} />
       )}
     </div>
   );
@@ -1511,7 +1511,7 @@ function AddLinkDialog({ open, onClose, onAdd }: { open: boolean; onClose: () =>
   );
 }
 
-function EditLinkDialog({ link, onClose, onSave }: { link: BioLink; onClose: () => void; onSave: (fields: Partial<BioLink>) => void }) {
+function EditLinkDialog({ link, isPro, onClose, onSave }: { link: BioLink; isPro: boolean; onClose: () => void; onSave: (fields: Partial<BioLink>) => void }) {
   const [title, setTitle] = useState(link.title);
   const [url, setUrl] = useState(link.url);
   const [icon] = useState(link.icon || 'link');
@@ -1529,18 +1529,24 @@ function EditLinkDialog({ link, onClose, onSave }: { link: BioLink; onClose: () 
             <label className="text-sm font-medium">URL</label>
             <Input value={url} onChange={e => setUrl(e.target.value)} />
           </div>
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Color del botón (opcional)</label>
-            <div className="flex items-center gap-3">
-              <input type="color" value={color || '#059669'} onChange={e => setColor(e.target.value)}
-                className="h-10 w-10 rounded-lg border cursor-pointer" />
-              <Button variant="outline" size="sm" onClick={() => setColor('')}>Usar color principal</Button>
+          {isPro ? (
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Color del botón (opcional)</label>
+              <div className="flex items-center gap-3">
+                <input type="color" value={color || '#059669'} onChange={e => setColor(e.target.value)}
+                  className="h-10 w-10 rounded-lg border cursor-pointer" />
+                <Button variant="outline" size="sm" onClick={() => setColor('')}>Usar color principal</Button>
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800/40 dark:bg-amber-950 dark:text-amber-100">
+              El color personalizado de cada enlace está disponible en Bio Pro. En tu plan actual se usa el color principal de tu Bio.
+            </div>
+          )}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button onClick={() => onSave({ title: title.trim(), url: url.trim(), icon, color: color || null })}>Guardar</Button>
+          <Button onClick={() => onSave({ title: title.trim(), url: url.trim(), icon, color: isPro ? (color || null) : null })}>Guardar</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
