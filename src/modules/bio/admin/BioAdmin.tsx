@@ -1128,6 +1128,9 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                 {profile?.bg_type === 'image' && (
                   <div className="space-y-2">
                     <label className="text-sm font-medium">Imagen de fondo</label>
+                    <p className="text-xs text-muted-foreground">
+                      Recomendado: 1600 × 1600 px (1:1), JPG o WebP de menos de 500 KB. Dejá el sujeto centrado: en PC se recorta arriba/abajo y en móvil a los costados.
+                    </p>
                     <input ref={bgInputRef} type="file" accept="image/*" className="hidden"
                       onChange={e => { const f = e.target.files?.[0]; if (f) uploadBgImage(f); }} />
                     {profile.bg_image_url ? (
