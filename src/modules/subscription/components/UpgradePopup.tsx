@@ -14,8 +14,7 @@ import { PLAN_CARDS, linkDePlan, nivelActual } from '../lib/plans';
 // En prueba y en free se ofrecen los cinco planes: el negocio no tiene ninguno
 // contratado. El catalogo y los enlaces viven en ../lib/plans.ts
 //
-// Estilo: mismo lenguaje visual que la barra del contador (TrialBanner) —
-// degradado naranja → violeta con texto blanco en el encabezado. Las tarjetas
+// Estilo: fondo gris claro con texto oscuro para maximo contraste. Las tarjetas
 // van en blanco solido con texto gris oscuro para maxima legibilidad, boton
 // verde (bg-primary, el mismo del panel), y el color propio de cada plan
 // (p.button) como acento fino arriba.
@@ -81,19 +80,19 @@ export function UpgradePopup({
       aria-label="Planes disponibles"
     >
       <div
-        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-gradient-to-br from-orange-500 via-purple-600 to-violet-600 p-6 shadow-[0_8px_30px_rgba(0,0,0,.35)] sm:p-8"
+        className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-gray-200 bg-gray-100 p-6 shadow-[0_8px_30px_rgba(0,0,0,.25)] sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="font-display text-2xl text-white">{titulo}</h2>
-            <p className="mt-1 text-sm text-white/75">{bajada}</p>
+            <h2 className="font-display text-2xl text-gray-900">{titulo}</h2>
+            <p className="mt-1 text-sm text-gray-600">{bajada}</p>
           </div>
           <button
             type="button"
             onClick={close}
             aria-label="Cerrar"
-            className="-mr-2 -mt-2 shrink-0 rounded-full p-2 text-white/70 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            className="-mr-2 -mt-2 shrink-0 rounded-full p-2 text-gray-500 transition-colors hover:bg-gray-200 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400"
           >
             <X className="h-5 w-5" />
           </button>
@@ -103,18 +102,18 @@ export function UpgradePopup({
           {options.map((p) => (
             <div
               key={p.key}
-              className="flex flex-col overflow-hidden rounded-xl border border-white/30 bg-white shadow-sm"
+              className="flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm"
             >
               <div className="h-1 w-full" style={{ backgroundColor: p.button }} />
               <div className="flex flex-1 flex-col p-4">
                 <p className="text-sm font-semibold leading-snug text-gray-900">{p.name}</p>
-                <p className="mt-1 mb-4 flex-1 text-xs leading-5 text-gray-600">{p.detail}</p>
+                <p className="mt-1 mb-4 flex-1 text-xs leading-5 text-gray-700">{p.detail}</p>
                 <a
                   href={linkDePlan(p)}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={close}
-                  className="inline-flex h-10 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-all duration-200 hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-1 focus-visible:ring-offset-transparent"
+                  className="inline-flex h-10 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-all duration-200 hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-1 focus-visible:ring-offset-transparent"
                 >
                   Lo quiero
                 </a>
@@ -126,7 +125,7 @@ export function UpgradePopup({
         <button
           type="button"
           onClick={close}
-          className="mt-5 w-full rounded-xl border border-white/30 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 shadow-sm transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          className="mt-5 w-full rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-800 shadow-sm transition-colors hover:bg-gray-50 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400"
         >
           {isTrial ? 'Seguir probando' : 'Seguir con mi plan actual'}
         </button>
