@@ -60,6 +60,7 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
   const isPro = trialActive || (!business?.is_trial && !!business?.plan && business.plan !== 'free');
   const [tab, setTab] = useState<Tab>('profile');
   const [profile, setProfile] = useState<BioProfile | null>(null);
+  const previewTextStyles = isPro ? profile?.text_styles : null;
   const [links, setLinks] = useState<BioLink[]>([]);
   const [stats, setStats] = useState<BioStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -1059,10 +1060,16 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                   </div>
                 </div>
                 <Separator />
-                <BioTextStyleFields
-                  styles={profile?.text_styles || {}}
-                  onChange={next => { handleFieldChange('text_styles', next); debouncedSave(); }}
-                />
+                {isPro ? (
+                  <BioTextStyleFields
+                    styles={profile?.text_styles || {}}
+                    onChange={next => { handleFieldChange('text_styles', next); debouncedSave(); }}
+                  />
+                ) : (
+                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800/40 dark:bg-amber-950 dark:text-amber-100">
+                    La tipografía personalizada está disponible en Bio Pro. Mejorá tu plan para usar fuentes, tamaños, negrita y cursiva.
+                  </div>
+                )}
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Fondo</label>
                   <div className="grid grid-cols-3 gap-2">
@@ -1367,9 +1374,9 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                       </div>
                     )}
                     <div>
-                      <h3 className="font-sans font-bold text-lg" style={{ ...(profile?.title_color ? { color: profile.title_color } : {}), ...getBioTextStyle(profile?.text_styles, 'title') }}>{profile?.name || 'Tu negocio'}</h3>
-                      {profile?.description && <p className="text-xs mt-1" style={{ ...(profile?.description_color ? { color: profile.description_color } : { opacity: 0.7 }), ...getBioTextStyle(profile?.text_styles, 'description') }}>{profile.description}</p>}
-                      {profile?.city && <p className="text-xs mt-1" style={{ ...(profile?.description_color ? { color: profile.description_color } : { opacity: 0.5 }), ...getBioTextStyle(profile?.text_styles, 'text') }}>{profile.city}</p>}
+                      <h3 className="font-sans font-bold text-lg" style={{ ...(profile?.title_color ? { color: profile.title_color } : {}), ...getBioTextStyle(previewTextStyles, 'title') }}>{profile?.name || 'Tu negocio'}</h3>
+                      {profile?.description && <p className="text-xs mt-1" style={{ ...(profile?.description_color ? { color: profile.description_color } : { opacity: 0.7 }), ...getBioTextStyle(previewTextStyles, 'description') }}>{profile.description}</p>}
+                      {profile?.city && <p className="text-xs mt-1" style={{ ...(profile?.description_color ? { color: profile.description_color } : { opacity: 0.5 }), ...getBioTextStyle(previewTextStyles, 'text') }}>{profile.city}</p>}
                     </div>
                     <div className="w-full space-y-2.5">
                       {links.filter(l => l.is_active && !isPromoIcon(l.icon)).map(link => (
@@ -1380,7 +1387,7 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                           style={{
                             background: link.color || profile?.primary_color || '#059669',
                             color: '#ffffff',
-                            ...getBioTextStyle(profile?.text_styles, 'links'),
+                            ...getBioTextStyle(previewTextStyles, 'links'),
                           }}>
                           {link.title}
                         </div>
@@ -1390,7 +1397,7 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                           className={`w-full px-4 py-3 text-sm font-medium text-center transition-all hover:scale-[1.02] ${
                             getButtonRadius(profile?.button_style || 'rounded')
                           } ${profile?.button_shadow ? 'shadow-md hover:shadow-lg' : ''}`}
-                          style={{ background: profile?.primary_color || '#059669', color: '#ffffff', ...getBioTextStyle(profile?.text_styles, 'links') }}>
+                          style={{ background: profile?.primary_color || '#059669', color: '#ffffff', ...getBioTextStyle(previewTextStyles, 'links') }}>
                           {promoLabel.trim() || DEFAULT_PROMO_LABEL}
                         </div>
                       )}
