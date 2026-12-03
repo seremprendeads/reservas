@@ -52,8 +52,6 @@ export function MapTab({ sections, updateSection, triggerUpload, uploadingImage,
       <SectionBackgroundFields
         imageUrl={m.background_image}
         fixed={m.background_fixed}
-        dividers={sections.dividers}
-        updateSection={updateSection}
         uploadTarget="map_background"
         triggerUpload={triggerUpload}
         uploadingImage={uploadingImage}

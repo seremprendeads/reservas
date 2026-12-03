@@ -28,7 +28,6 @@ import { PopupTab } from './tabs/PopupTab';
 import { MaintenanceTab } from './tabs/MaintenanceTab';
 import { ShopInviteTab } from './tabs/ShopInviteTab';
 import { SeoMarketingTab } from './tabs/SeoMarketingTab';
-import { DividersTab } from './tabs/DividersTab';
 import { FileJson } from 'lucide-react';
 
 interface Props {
@@ -206,9 +205,6 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                 )}
                 {activeTab === 'design' && (
                   <DesignTab theme={theme} updateTheme={updateTheme} businessId={business?.id || ''} />
-                )}
-                {activeTab === 'dividers' && (
-                  <DividersTab sections={sections} updateSection={updateSection} theme={theme} />
                 )}
                 {activeTab === 'preset_json' && (
                   <div className="space-y-6">

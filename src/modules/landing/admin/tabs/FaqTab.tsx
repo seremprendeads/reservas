@@ -72,8 +72,6 @@ export function FaqTab({ sections, updateSection, triggerUpload, uploadingImage,
       <SectionBackgroundFields
         imageUrl={f.background_image}
         fixed={f.background_fixed}
-        dividers={sections.dividers}
-        updateSection={updateSection}
         uploadTarget="faq_background"
         triggerUpload={triggerUpload}
         uploadingImage={uploadingImage}

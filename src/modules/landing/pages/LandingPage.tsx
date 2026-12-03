@@ -37,7 +37,6 @@ import { MarketingPopup } from '../sections/MarketingPopup';
 import { ShopInviteSection } from '../sections/ShopInviteSection';
 import { ParallaxImage } from '../components/ParallaxImage';
 import { Header } from '../sections/Header';
-import { SectionDivider } from '../components/SectionDivider';
 import { useModuleAccess, ModuleBlockedScreen } from '../../subscription';
 import { LegalFooterLinks } from '../../../components/legal/LegalFooterLinks';
 
@@ -56,11 +55,9 @@ function getIcon(name: string) {
 export function LandingPage({ initialData, isPreview, slug }: { initialData?: LandingPageType; isPreview?: boolean; slug?: string } = {}) {
   const { landing, loading, notFound, s, theme, seo, ts, hasSection, headingStyle, bodyStyle } = useLandingData({ initialData, slug });
   const { isModuleEnabled } = useModuleAccess();
-  // Parallax y separadores son excluyentes: si hay un separador activo, el
-  // fondo fijo no se aplica aunque el interruptor siga guardado en true.
-  const parallaxEnabled = s.dividers?.parallax !== false
-    && !s.dividers?.hero_about?.enabled
-    && !s.dividers?.cta_footer?.enabled;
+  // Por defecto las imágenes de fondo usan efecto parallax; cada sección
+  // puede desactivarlo desde el constructor.
+  const parallaxEnabled = true;
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -312,25 +309,16 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
         </>
       )}
 
-      {/* ─── SEPARADOR HERO → NOSOTROS ─── */}
-      {hasSection('hero') && (
-        <SectionDivider
-          divider={s.dividers?.hero_about}
-          color={theme.divider_hero_about_color || theme.about_bg_color}
-        />
-      )}
-
       {/* ─── ABOUT ─── */}
       {hasSection('about') && s.about.description && (
         <div className="relative overflow-hidden">
-          <ParallaxImage imageUrl={s.about.background_image} overlayColor={s.about.background_overlay_color} overlayOpacity={s.about.background_overlay_opacity} backgroundPosition={s.about.background_position} enabled={(s.about.background_fixed ?? s.dividers?.parallax !== false) && !s.dividers?.hero_about?.enabled && !s.dividers?.cta_footer?.enabled} />
+          <ParallaxImage imageUrl={s.about.background_image} overlayColor={s.about.background_overlay_color} overlayOpacity={s.about.background_overlay_opacity} backgroundPosition={s.about.background_position} enabled={(s.about.background_fixed ?? parallaxEnabled)} />
           <AboutSection
             about={s.about}
             theme={theme}
             ts={ts}
             headingStyle={headingStyle}
             bodyStyle={bodyStyle}
-            showTopBorder={!s.dividers?.hero_about?.enabled}
           />
         </div>
       )}
@@ -338,7 +326,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
       {/* ─── ABOUT TEXT ─── */}
       {hasSection('about_text') && s.about_text && (
         <div className="relative overflow-hidden">
-          <ParallaxImage imageUrl={s.about_text.background_image} overlayColor={s.about_text.background_overlay_color} overlayOpacity={s.about_text.background_overlay_opacity} backgroundPosition={s.about_text.background_position} enabled={(s.about_text.background_fixed ?? s.dividers?.parallax !== false) && !s.dividers?.hero_about?.enabled && !s.dividers?.cta_footer?.enabled} />
+          <ParallaxImage imageUrl={s.about_text.background_image} overlayColor={s.about_text.background_overlay_color} overlayOpacity={s.about_text.background_overlay_opacity} backgroundPosition={s.about_text.background_position} enabled={(s.about_text.background_fixed ?? parallaxEnabled)} />
           <AboutTextSection
             aboutText={s.about_text}
             theme={theme}
@@ -352,7 +340,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
       {/* ─── MAIN SERVICE ─── */}
       {hasSection('main_service') && s.main_service.title && (
         <div className="relative overflow-hidden">
-          <ParallaxImage imageUrl={s.main_service.background_image} overlayColor={s.main_service.background_overlay_color} overlayOpacity={s.main_service.background_overlay_opacity} backgroundPosition={s.main_service.background_position} enabled={(s.main_service.background_fixed ?? s.dividers?.parallax !== false) && !s.dividers?.hero_about?.enabled && !s.dividers?.cta_footer?.enabled} />
+          <ParallaxImage imageUrl={s.main_service.background_image} overlayColor={s.main_service.background_overlay_color} overlayOpacity={s.main_service.background_overlay_opacity} backgroundPosition={s.main_service.background_position} enabled={(s.main_service.background_fixed ?? parallaxEnabled)} />
           <MainServiceSection
             mainService={s.main_service}
             theme={theme}
@@ -367,7 +355,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
       {/* ─── SECONDARY SERVICES ─── */}
       {hasSection('secondary_services') && s.secondary_services.items.length > 0 && (
         <div className="relative overflow-hidden">
-          <ParallaxImage imageUrl={s.secondary_services.background_image} overlayColor={s.secondary_services.background_overlay_color} overlayOpacity={s.secondary_services.background_overlay_opacity} backgroundPosition={s.secondary_services.background_position} enabled={(s.secondary_services.background_fixed ?? s.dividers?.parallax !== false) && !s.dividers?.hero_about?.enabled && !s.dividers?.cta_footer?.enabled} />
+          <ParallaxImage imageUrl={s.secondary_services.background_image} overlayColor={s.secondary_services.background_overlay_color} overlayOpacity={s.secondary_services.background_overlay_opacity} backgroundPosition={s.secondary_services.background_position} enabled={(s.secondary_services.background_fixed ?? parallaxEnabled)} />
           <SecondaryServicesSection
             secondaryServices={s.secondary_services}
             theme={theme}
@@ -382,7 +370,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
       {/* ─── WHY CHOOSE US ─── */}
       {hasSection('why_choose_us') && s.why_choose_us.items.length > 0 && (
         <div className="relative overflow-hidden">
-          <ParallaxImage imageUrl={s.why_choose_us.background_image} overlayColor={s.why_choose_us.background_overlay_color} overlayOpacity={s.why_choose_us.background_overlay_opacity} backgroundPosition={s.why_choose_us.background_position} enabled={(s.why_choose_us.background_fixed ?? s.dividers?.parallax !== false) && !s.dividers?.hero_about?.enabled && !s.dividers?.cta_footer?.enabled} />
+          <ParallaxImage imageUrl={s.why_choose_us.background_image} overlayColor={s.why_choose_us.background_overlay_color} overlayOpacity={s.why_choose_us.background_overlay_opacity} backgroundPosition={s.why_choose_us.background_position} enabled={(s.why_choose_us.background_fixed ?? parallaxEnabled)} />
           <WhyChooseUsSection
             whyChooseUs={s.why_choose_us}
             theme={theme}
@@ -397,7 +385,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
       {/* ─── GALLERY ─── */}
       {hasSection('gallery') && galleryImages.length > 0 && (
         <div className="relative overflow-hidden">
-          <ParallaxImage imageUrl={s.gallery.background_image} overlayColor={s.gallery.background_overlay_color} overlayOpacity={s.gallery.background_overlay_opacity} backgroundPosition={s.gallery.background_position} enabled={(s.gallery.background_fixed ?? s.dividers?.parallax !== false) && !s.dividers?.hero_about?.enabled && !s.dividers?.cta_footer?.enabled} />
+          <ParallaxImage imageUrl={s.gallery.background_image} overlayColor={s.gallery.background_overlay_color} overlayOpacity={s.gallery.background_overlay_opacity} backgroundPosition={s.gallery.background_position} enabled={(s.gallery.background_fixed ?? parallaxEnabled)} />
           <GallerySection
             gallery={s.gallery}
             galleryImages={galleryImages}
@@ -454,7 +442,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
       {/* ─── PLANS ─── */}
       {hasSection('plans') && (
         <div className="relative overflow-hidden">
-          <ParallaxImage imageUrl={s.plans.background_image} overlayColor={s.plans.background_overlay_color} overlayOpacity={s.plans.background_overlay_opacity} backgroundPosition={s.plans.background_position} enabled={(s.plans.background_fixed ?? s.dividers?.parallax !== false) && !s.dividers?.hero_about?.enabled && !s.dividers?.cta_footer?.enabled} />
+          <ParallaxImage imageUrl={s.plans.background_image} overlayColor={s.plans.background_overlay_color} overlayOpacity={s.plans.background_overlay_opacity} backgroundPosition={s.plans.background_position} enabled={(s.plans.background_fixed ?? parallaxEnabled)} />
           <PlansSection
             plans={s.plans}
             whatsapp={s.footer?.whatsapp || ''}
@@ -470,7 +458,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
       {/* ─── TESTIMONIALS ─── */}
       {hasSection('testimonials') && s.testimonials.items.length > 0 && (
         <div className="relative overflow-hidden">
-          <ParallaxImage imageUrl={s.testimonials.background_image} overlayColor={s.testimonials.background_overlay_color} overlayOpacity={s.testimonials.background_overlay_opacity} backgroundPosition={s.testimonials.background_position} enabled={(s.testimonials.background_fixed ?? s.dividers?.parallax !== false) && !s.dividers?.hero_about?.enabled && !s.dividers?.cta_footer?.enabled} />
+          <ParallaxImage imageUrl={s.testimonials.background_image} overlayColor={s.testimonials.background_overlay_color} overlayOpacity={s.testimonials.background_overlay_opacity} backgroundPosition={s.testimonials.background_position} enabled={(s.testimonials.background_fixed ?? parallaxEnabled)} />
           <TestimonialsSection
             testimonials={s.testimonials}
             theme={theme}
@@ -497,7 +485,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
       {/* ─── FAQ ─── */}
       {hasSection('faq') && s.faq.items.length > 0 && (
         <div className="relative overflow-hidden">
-          <ParallaxImage imageUrl={s.faq.background_image} overlayColor={s.faq.background_overlay_color} overlayOpacity={s.faq.background_overlay_opacity} backgroundPosition={s.faq.background_position} enabled={(s.faq.background_fixed ?? s.dividers?.parallax !== false) && !s.dividers?.hero_about?.enabled && !s.dividers?.cta_footer?.enabled} />
+          <ParallaxImage imageUrl={s.faq.background_image} overlayColor={s.faq.background_overlay_color} overlayOpacity={s.faq.background_overlay_opacity} backgroundPosition={s.faq.background_position} enabled={(s.faq.background_fixed ?? parallaxEnabled)} />
           <FaqSection
             faq={s.faq}
             theme={theme}
@@ -511,7 +499,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
       {/* ─── MAP ─── */}
       {hasSection('map') && (s.map.address || s.map.map_url) && (
         <div className="relative overflow-hidden">
-          <ParallaxImage imageUrl={s.map.background_image} overlayColor={s.map.background_overlay_color} overlayOpacity={s.map.background_overlay_opacity} backgroundPosition={s.map.background_position} enabled={(s.map.background_fixed ?? s.dividers?.parallax !== false) && !s.dividers?.hero_about?.enabled && !s.dividers?.cta_footer?.enabled} />
+          <ParallaxImage imageUrl={s.map.background_image} overlayColor={s.map.background_overlay_color} overlayOpacity={s.map.background_overlay_opacity} backgroundPosition={s.map.background_position} enabled={(s.map.background_fixed ?? parallaxEnabled)} />
           <MapSection
             map={s.map}
             theme={theme}
@@ -537,18 +525,10 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
         />
       )}
 
-      {/* ─── SEPARADOR CTA → FOOTER ─── */}
-      {hasSection('footer') && (
-        <SectionDivider
-          divider={s.dividers?.cta_footer}
-          color={theme.divider_cta_footer_color || theme.footer_bg_color}
-        />
-      )}
-
       {/* ─── FOOTER ─── */}
       {hasSection('footer') && (
         <div className="relative overflow-hidden">
-          <ParallaxImage imageUrl={s.footer.background_image} overlayColor={s.footer.background_overlay_color} overlayOpacity={s.footer.background_overlay_opacity} backgroundPosition={s.footer.background_position} enabled={(s.footer.background_fixed ?? s.dividers?.parallax !== false) && !s.dividers?.hero_about?.enabled && !s.dividers?.cta_footer?.enabled} />
+          <ParallaxImage imageUrl={s.footer.background_image} overlayColor={s.footer.background_overlay_color} overlayOpacity={s.footer.background_overlay_opacity} backgroundPosition={s.footer.background_position} enabled={(s.footer.background_fixed ?? parallaxEnabled)} />
           <FooterSection
             footer={s.footer}
             menuItems={s.header.menu_items || []}

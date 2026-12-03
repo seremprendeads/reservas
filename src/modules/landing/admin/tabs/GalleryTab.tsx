@@ -109,8 +109,6 @@ export function GalleryTab({ sections, updateSection, triggerUpload, uploadingIm
       <SectionBackgroundFields
         imageUrl={g.background_image}
         fixed={g.background_fixed}
-        dividers={sections.dividers}
-        updateSection={updateSection}
         uploadTarget="gallery_background"
         triggerUpload={triggerUpload}
         uploadingImage={uploadingImage}

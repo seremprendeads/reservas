@@ -1,5 +1,3 @@
-import type { DividerShapeId } from './lib/dividers';
-
 export type LandingTemplate = 'creative';
 
 export interface LandingPage {
@@ -15,17 +13,6 @@ export interface LandingPage {
   seo: LandingSEO;
   created_at: string;
   updated_at: string;
-}
-
-/**
- * Configuración de un separador entre dos secciones.
- * Los colores NO se guardan acá: se derivan del theme en tiempo de render.
- */
-export interface LandingDivider {
-  enabled: boolean;
-  shape: DividerShapeId;
-  height: number;
-  flip: boolean;
 }
 
 export interface LandingSections {
@@ -376,13 +363,6 @@ export interface LandingSections {
       cdn_enabled: boolean;
     };
   };
-  dividers: {
-    hero_about: LandingDivider;
-    cta_footer: LandingDivider;
-    // Fondo de imagen fijo (efecto parallax) en Banner y Tienda. No se puede
-    // combinar con separadores: si hay alguno activo, el parallax no se aplica.
-    parallax: boolean;
-  };
 }
 
 export interface LandingTheme {
@@ -432,16 +412,12 @@ export interface LandingTheme {
   cta_bg_color: string;
   plans_bg_color: string;
   plans_card_bg_color: string;
-  // Color de cada separador de onda. Vacio = "Auto": el separador toma el
-  // fondo de la seccion de abajo, como antes de existir estos controles.
-  divider_hero_about_color: string;
-  divider_cta_footer_color: string;
 
   // ── Colores de texto por sección ──────────────────────────────────
   // Tres controles por sección: Título (encabezados), Subtítulo (la línea
-  // de entrada) y Texto (cuerpo). Todas opcionales y con la misma semántica
-  // que los separadores: si faltan o están vacías = "Auto", la sección
-  // conserva el color que ya tenía y no se emite ninguna propiedad CSS.
+  // de entrada) y Texto (cuerpo). Todas opcionales: si faltan o están vacías
+  // = "Auto", la sección conserva el color que ya tenía y no se emite ninguna
+  // propiedad CSS.
   header_title_color?: string;
   header_subtitle_color?: string;
   header_text_color?: string;

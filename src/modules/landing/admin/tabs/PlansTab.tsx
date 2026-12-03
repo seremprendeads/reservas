@@ -177,8 +177,6 @@ export function PlansTab({ sections, updateSection, triggerUpload, uploadingImag
       <SectionBackgroundFields
         imageUrl={p.background_image}
         fixed={p.background_fixed}
-        dividers={sections.dividers}
-        updateSection={updateSection}
         uploadTarget="plans_background"
         triggerUpload={triggerUpload}
         uploadingImage={uploadingImage}

@@ -85,8 +85,6 @@ export function AboutTextTab({ sections, updateSection, triggerUpload, uploading
       <SectionBackgroundFields
         imageUrl={at.background_image}
         fixed={at.background_fixed}
-        dividers={sections.dividers}
-        updateSection={updateSection}
         uploadTarget="about_text_background"
         triggerUpload={triggerUpload}
         uploadingImage={uploadingImage}

@@ -125,8 +125,6 @@ export function MainServiceTab({ sections, updateSection, triggerUpload, uploadi
       <SectionBackgroundFields
         imageUrl={ms.background_image}
         fixed={ms.background_fixed}
-        dividers={sections.dividers}
-        updateSection={updateSection}
         uploadTarget="main_service_background"
         triggerUpload={triggerUpload}
         uploadingImage={uploadingImage}

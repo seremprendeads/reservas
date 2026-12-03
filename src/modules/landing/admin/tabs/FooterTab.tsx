@@ -165,8 +165,6 @@ export function FooterTab({ sections, updateSection, triggerUpload, uploadingIma
       <SectionBackgroundFields
         imageUrl={f.background_image}
         fixed={f.background_fixed}
-        dividers={sections.dividers}
-        updateSection={updateSection}
         uploadTarget="footer_background"
         triggerUpload={triggerUpload}
         uploadingImage={uploadingImage}

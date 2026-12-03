@@ -89,8 +89,6 @@ export function CtaTab({ sections, updateSection, triggerUpload, uploadingImage,
       <SectionBackgroundFields
         imageUrl={c.image_url}
         fixed={c.background_fixed}
-        dividers={sections.dividers}
-        updateSection={updateSection}
         hideUpload
         onFixedChange={v => updateSection('cta', { ...c, background_fixed: v })}
         backgroundPosition={c.background_position}

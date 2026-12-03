@@ -129,8 +129,6 @@ export function WhyChooseUsTab({ sections, updateSection, triggerUpload, uploadi
       <SectionBackgroundFields
         imageUrl={w.background_image}
         fixed={w.background_fixed}
-        dividers={sections.dividers}
-        updateSection={updateSection}
         uploadTarget="why_choose_us_background"
         triggerUpload={triggerUpload}
         uploadingImage={uploadingImage}

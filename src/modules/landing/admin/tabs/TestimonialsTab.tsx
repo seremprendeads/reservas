@@ -152,8 +152,6 @@ export function TestimonialsTab({ sections, updateSection, triggerUpload, upload
       <SectionBackgroundFields
         imageUrl={t.background_image}
         fixed={t.background_fixed}
-        dividers={sections.dividers}
-        updateSection={updateSection}
         uploadTarget="testimonials_background"
         triggerUpload={triggerUpload}
         uploadingImage={uploadingImage}

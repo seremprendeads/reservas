@@ -87,8 +87,6 @@ export function AboutTab({ sections, updateSection, triggerUpload, uploadingImag
       <SectionBackgroundFields
         imageUrl={a.background_image}
         fixed={a.background_fixed}
-        dividers={sections.dividers}
-        updateSection={updateSection}
         uploadTarget="about_background"
         triggerUpload={triggerUpload}
         uploadingImage={uploadingImage}

@@ -1,5 +1,4 @@
 import type { LandingTemplate, LandingSections, LandingTheme } from './types';
-import { DEFAULT_DIVIDER_SHAPE, DIVIDER_DEFAULT_HEIGHT } from './lib/dividers';
 
 export const TEMPLATES: { id: LandingTemplate; name: string; description: string; icon: string }[] = [
   { id: 'creative', name: 'Creativa', description: 'Tatuadores, fotógrafos, artistas y diseñadores.', icon: '▲' },
@@ -314,21 +313,6 @@ export const DEFAULT_SECTIONS: LandingSections = {
     logo_description: '',
     frases: '',
   },
-  dividers: {
-    hero_about: {
-      enabled: false,
-      shape: DEFAULT_DIVIDER_SHAPE,
-      height: DIVIDER_DEFAULT_HEIGHT,
-      flip: false,
-    },
-    cta_footer: {
-      enabled: false,
-      shape: DEFAULT_DIVIDER_SHAPE,
-      height: DIVIDER_DEFAULT_HEIGHT,
-      flip: false,
-    },
-    parallax: true,
-  },
 };
 
 /**
@@ -370,11 +354,6 @@ export function mergeSections(loaded: Partial<LandingSections> | null | undefine
     footer: { ...DEFAULT_SECTIONS.footer, ...src.footer },
     plans: { ...DEFAULT_SECTIONS.plans, ...src.plans },
     hero: (src.hero || DEFAULT_SECTIONS.hero) as LandingSections['hero'],
-    dividers: {
-      hero_about: { ...DEFAULT_SECTIONS.dividers.hero_about, ...src.dividers?.hero_about },
-      cta_footer: { ...DEFAULT_SECTIONS.dividers.cta_footer, ...src.dividers?.cta_footer },
-      parallax: src.dividers?.parallax ?? DEFAULT_SECTIONS.dividers.parallax,
-    },
     seo_marketing: {
       ...DEFAULT_SECTIONS.seo_marketing,
       ...src.seo_marketing,
@@ -431,8 +410,6 @@ export const DEFAULT_THEME: LandingTheme = {
   cta_bg_color: '#059669',
   plans_bg_color: '#ffffff',
   plans_card_bg_color: '#fafafa',
-  divider_hero_about_color: '',
-  divider_cta_footer_color: '',
 };
 
 export const TEMPLATE_STYLES: Record<LandingTemplate, {

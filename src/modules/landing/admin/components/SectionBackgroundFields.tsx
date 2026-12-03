@@ -3,13 +3,10 @@ import { Button } from '../../../../components/ui/button';
 import { Separator } from '../../../../components/ui/separator';
 import { Input } from '../../../../components/ui/input';
 import { ImagePositionField } from './ImagePositionField';
-import type { LandingSections } from '../../types';
 
 interface SectionBackgroundFieldsProps {
   imageUrl?: string | null;
   fixed?: boolean;
-  dividers: LandingSections['dividers'];
-  updateSection: (k: string, v: unknown) => void;
   onImageChange?: (url: string | null) => void;
   onChange?: (url: string | null) => void;
   onFixedChange: (fixed: boolean) => void;
@@ -31,8 +28,6 @@ interface SectionBackgroundFieldsProps {
 export function SectionBackgroundFields({
   imageUrl,
   fixed,
-  dividers,
-  updateSection,
   onImageChange,
   onChange,
   onFixedChange,
@@ -49,20 +44,10 @@ export function SectionBackgroundFields({
   onBackgroundPositionChange,
 }: SectionBackgroundFieldsProps) {
   const setImage = onImageChange || onChange;
-  const dividersEnabled = dividers.hero_about.enabled || dividers.cta_footer.enabled;
-  const effectiveFixed = (fixed ?? (dividers.parallax !== false)) && !dividersEnabled;
+  const effectiveFixed = fixed ?? true;
 
   const handleToggleFixed = () => {
-    const next = !effectiveFixed;
-    if (next) {
-      updateSection('dividers', {
-        ...dividers,
-        parallax: true,
-        hero_about: { ...dividers.hero_about, enabled: false },
-        cta_footer: { ...dividers.cta_footer, enabled: false },
-      });
-    }
-    onFixedChange(next);
+    onFixedChange(!effectiveFixed);
   };
 
   return (
@@ -110,7 +95,7 @@ export function SectionBackgroundFields({
             <span className="text-sm font-medium text-foreground">Fondo fijo (efecto parallax)</span>
           </label>
           <p className="mt-2 pl-7 text-[11px] leading-relaxed text-muted-foreground">
-            El fondo fijo y los separadores no se pueden usar juntos. Al activarlo, los separadores se desactivan automáticamente.
+            Activado, la imagen queda fija al hacer scroll (parallax). Desactivado, se desplaza con la página.
           </p>
         </div>
       )}

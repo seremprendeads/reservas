@@ -93,8 +93,6 @@ export function ServicesTab({ sections, updateSection, triggerUpload, uploadingI
       <SectionBackgroundFields
         imageUrl={ss.background_image}
         fixed={ss.background_fixed}
-        dividers={sections.dividers}
-        updateSection={updateSection}
         uploadTarget="secondary_services_background"
         triggerUpload={triggerUpload}
         uploadingImage={uploadingImage}

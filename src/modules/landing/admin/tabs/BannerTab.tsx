@@ -72,8 +72,6 @@ export function BannerTab({ sections, updateSection, triggerUpload, uploadingIma
       <SectionBackgroundFields
         imageUrl={b.image_url}
         fixed={b.background_fixed}
-        dividers={sections.dividers}
-        updateSection={updateSection}
         hideUpload
         onFixedChange={v => updateSection('banner', { ...b, background_fixed: v })}
         backgroundPosition={b.background_position}

@@ -52,8 +52,6 @@ export function HeroTab({ sections, updateSection, triggerUpload, uploadingImage
           uploadingImage={uploadingImage}
           theme={theme}
           updateTheme={updateTheme}
-          dividers={sections.dividers}
-          updateSection={updateSection}
         />
       </div>
     </div>

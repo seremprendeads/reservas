@@ -80,8 +80,6 @@ export function ShopInviteTab({ sections, updateSection, triggerUpload, uploadin
       <SectionBackgroundFields
         imageUrl={si.image_url}
         fixed={si.background_fixed}
-        dividers={sections.dividers}
-        updateSection={updateSection}
         hideUpload
         onFixedChange={v => updateSection('shop_invite', { ...si, background_fixed: v })}
         backgroundPosition={si.background_position}
