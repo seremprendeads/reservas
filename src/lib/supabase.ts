@@ -89,10 +89,8 @@ export type ServicePackFeature = {
 
 export type ServicePack = {
   features?: ServicePackFeature[];
-  total?: string;
   bg_color?: string;
   text_color?: string;
-  button_color?: string;
 };
 
 export type Service = {

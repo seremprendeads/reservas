@@ -94,13 +94,13 @@ export function ServicesManager({ appearanceSlot }: { appearanceSlot?: React.Rea
       return { ...p, features };
     });
   };
-  const setPackField = (field: 'total' | 'bg_color' | 'text_color' | 'button_color', value: string) => {
+  const setPackField = (field: 'bg_color' | 'text_color', value: string) => {
     setPack(p => ({ ...p, [field]: value }));
   };
 
   const save = async () => {
     if (!name.trim() || !price || !business?.id) return;
-    const packPayload = (pack.features?.length || pack.total?.trim())
+    const packPayload = pack.features?.length
       ? { ...pack, features: pack.features || [] }
       : null;
     const { error } = editing
@@ -311,13 +311,7 @@ export function ServicesManager({ appearanceSlot }: { appearanceSlot?: React.Rea
                 )}
               </div>
 
-              <div className="space-y-1">
-                <label className="text-xs text-muted-foreground">Total del pack</label>
-                <Input value={pack.total || ''} onChange={e => setPackField('total', e.target.value)}
-                  placeholder="Ej: $ 64000" className="h-10 rounded-xl" />
-              </div>
-
-              <div className="grid grid-cols-3 gap-3 pt-1">
+              <div className="grid grid-cols-2 gap-3 pt-1">
                 <div className="space-y-1">
                   <label className="text-xs text-muted-foreground">Fondo de la tarjeta</label>
                   <div className="flex items-center gap-2">
@@ -334,15 +328,6 @@ export function ServicesManager({ appearanceSlot }: { appearanceSlot?: React.Rea
                       onChange={e => setPackField('text_color', e.target.value)}
                       className="h-9 w-9 shrink-0 rounded-lg border border-input cursor-pointer" />
                     <span className="text-xs text-muted-foreground font-mono">{pack.text_color || '#545454'}</span>
-                  </div>
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs text-muted-foreground">Botón</label>
-                  <div className="flex items-center gap-2">
-                    <input type="color" value={pack.button_color || '#9d4edd'}
-                      onChange={e => setPackField('button_color', e.target.value)}
-                      className="h-9 w-9 shrink-0 rounded-lg border border-input cursor-pointer" />
-                    <span className="text-xs text-muted-foreground font-mono">{pack.button_color || '#9d4edd'}</span>
                   </div>
                 </div>
               </div>

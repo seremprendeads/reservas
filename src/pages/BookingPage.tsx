@@ -46,7 +46,7 @@ function ServiceCards({ services, onSelect }: { services: Service[]; onSelect: (
           const packBg = pack?.bg_color || CARD.fondo;
           const packText = pack?.text_color || CARD.texto;
           const packTextSoft = pack?.text_color || CARD.textoSuave;
-          const packAccent = pack?.button_color || 'var(--booking-primary)';
+          const packAccent = 'var(--booking-primary)';
           return (
             // La tarjeta esta armada como un ticket: cuerpo arriba, perforacion
             // al medio con muescas a los costados, y talon abajo con el precio.
@@ -88,12 +88,6 @@ function ServiceCards({ services, onSelect }: { services: Service[]; onSelect: (
                       );
                     })}
                   </ul>
-                )}
-                {pack?.total && (
-                  <div className="flex items-center justify-between gap-3 border-t pt-3 mt-4" style={{ borderColor: `${packText}1a` }}>
-                    <span className="text-sm font-medium" style={{ color: packTextSoft }}>Total del pack</span>
-                    <span className="font-display text-lg font-bold tabular-nums" style={{ color: packAccent }}>{pack.total}</span>
-                  </div>
                 )}
               </div>
 
