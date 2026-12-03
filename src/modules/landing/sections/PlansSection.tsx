@@ -39,8 +39,12 @@ export function PlansSection({ plans, whatsapp, theme, ts, headingStyle, bodySty
             const text = plan.text_color || theme.text_color;
             const button = plan.button_color || theme.primary_color;
             return (
-              <div key={i} className={`${ts.cardRadius} ${ts.cardShadow} p-8 flex flex-col transition-all duration-200 hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] hover:-translate-y-0.5`}
+              <div key={i} className={`${ts.cardRadius} ${ts.cardShadow} flex flex-col overflow-hidden transition-all duration-200 hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] hover:-translate-y-0.5`}
                 style={{ backgroundColor: bg }}>
+                {plan.image_url && (
+                  <img src={plan.image_url} alt={plan.name} className="block w-full h-auto" />
+                )}
+                <div className="p-8 flex flex-col flex-1">
                 <h3 style={{ ...headingStyle, fontWeight: 700, color: button, fontSize: fontSize(theme.plans_title_size), ...textStyleExtras(theme, 'plans_title') }} className="text-xl mb-3">
                   {plan.name}
                 </h3>
@@ -76,6 +80,7 @@ export function PlansSection({ plans, whatsapp, theme, ts, headingStyle, bodySty
                     {plan.button_text || 'Reservar'}
                   </a>
                 )}
+                </div>
               </div>
             );
           })}

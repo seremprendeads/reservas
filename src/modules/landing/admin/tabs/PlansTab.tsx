@@ -32,7 +32,7 @@ export function PlansTab({ sections, updateSection, triggerUpload, uploadingImag
   const removeItem = (i: number) => {
     updateSection('plans', { ...p, items: p.items.filter((_, idx) => idx !== i) });
   };
-  const updateItem = (i: number, field: string, value: string) => {
+  const updateItem = (i: number, field: string, value: unknown) => {
     const items = [...p.items];
     items[i] = { ...items[i], [field]: value };
     updateSection('plans', { ...p, items });
@@ -95,6 +95,27 @@ export function PlansTab({ sections, updateSection, triggerUpload, uploadingImag
           <Input value={item.name} onChange={e => updateItem(i, 'name', e.target.value)} placeholder="Nombre del plan (ej: Paquete Premium)" className="h-12 rounded-xl" />
           <textarea value={item.detail} onChange={e => updateItem(i, 'detail', e.target.value)} placeholder="Detalle o descripción corta (opcional)" rows={2}
             className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all duration-200" />
+
+          <div>
+            <label className="text-sm font-medium text-foreground mb-2 block">Imagen de la tarjeta (opcional)</label>
+            <div className="mb-2 rounded-xl border bg-muted/20 p-3 text-[11px] leading-relaxed text-muted-foreground space-y-1">
+              <p><span className="font-medium text-foreground">Medida recomendada:</span> 1200 × 800 px (horizontal). JPG o WebP.</p>
+              <p>Se muestra arriba de la tarjeta, a todo el ancho.</p>
+            </div>
+            <div className="flex items-center gap-4">
+              <Button variant="outline" size="sm" onClick={() => triggerUpload(`plan_image_${i}`)} disabled={!!uploadingImage}>
+                {uploadingImage === `plan_image_${i}` ? 'Subiendo...' : item.image_url ? 'Cambiar' : 'Subir imagen'}
+              </Button>
+              {item.image_url && (
+                <>
+                  <img src={item.image_url} alt="" className="h-16 w-24 rounded-lg object-cover border" />
+                  <Button variant="ghost" size="sm" className="text-destructive" onClick={() => updateItem(i, 'image_url', null)}>
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </>
+              )}
+            </div>
+          </div>
 
           <div className="rounded-xl border bg-muted/20 p-3 space-y-3">
             <div className="flex items-center justify-between gap-2">

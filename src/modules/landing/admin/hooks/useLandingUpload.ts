@@ -103,6 +103,14 @@ export function useLandingUpload({ business, setLogoUrl, setSections }: UseLandi
           items[idx] = { ...items[idx], image_url: publicUrl };
           return { ...prev, secondary_services: { ...prev.secondary_services, items } };
         });
+      } else if (target.startsWith('plan_image_')) {
+        const idx = parseInt(target.slice('plan_image_'.length));
+        setSections(prev => {
+          const items = [...prev.plans.items];
+          if (!items[idx]) return prev;
+          items[idx] = { ...items[idx], image_url: publicUrl };
+          return { ...prev, plans: { ...prev.plans, items } };
+        });
       } else if (target.startsWith('testimonial_image_')) {
         const idx = parseInt(target.slice('testimonial_image_'.length));
         setSections(prev => {

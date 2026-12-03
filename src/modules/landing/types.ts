@@ -174,6 +174,8 @@ export interface LandingSections {
     items: {
       name: string;
       detail: string;
+      /** Imagen que se muestra arriba de la tarjeta. */
+      image_url?: string | null;
       bg_color: string;
       text_color: string;
       button_color: string;
