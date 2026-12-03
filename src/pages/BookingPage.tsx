@@ -65,7 +65,7 @@ function ServiceCards({ services, onSelect }: { services: Service[]; onSelect: (
                   {s.name}
                 </h3>
                 {s.description && (
-                  <p className="text-sm mt-1.5 leading-relaxed" style={{ color: CARD.textoSuave }}>
+                  <p className="text-sm mt-1.5 leading-relaxed whitespace-pre-line" style={{ color: CARD.textoSuave }}>
                     {s.description}
                   </p>
                 )}

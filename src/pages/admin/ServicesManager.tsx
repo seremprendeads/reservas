@@ -200,7 +200,7 @@ export function ServicesManager({ appearanceSlot }: { appearanceSlot?: React.Rea
                       <span className="font-medium text-sm sm:text-base">{s.name}</span>
                       {!s.is_active && <Badge variant="secondary" className="text-[10px] sm:text-xs">Inactivo</Badge>}
                     </div>
-                    {s.description && <p className="text-xs sm:text-sm text-muted-foreground truncate">{s.description}</p>}
+                    {s.description && <p className="text-xs sm:text-sm text-muted-foreground whitespace-pre-line">{s.description}</p>}
                     <p className="text-xs sm:text-sm font-medium text-primary">
                       ${s.price.toLocaleString('es-AR')}
                     </p>
@@ -243,7 +243,14 @@ export function ServicesManager({ appearanceSlot }: { appearanceSlot?: React.Rea
             </div>
             <div className="space-y-3">
               <label className="text-sm font-medium">Descripción (opcional)</label>
-              <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ej: Corte y peinado completo" className="h-10 rounded-xl" />
+              <textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder={'Ej: Corte y peinado completo\n\nTambién podés armar una lista:\nMasaje relajante $ 20000\nFacial express $ 12000'}
+                rows={5}
+                className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring resize-y"
+              />
+              <p className="text-xs text-muted-foreground">Usá Enter para separar renglones o armar una lista.</p>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-3">
