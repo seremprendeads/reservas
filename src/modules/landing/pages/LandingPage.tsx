@@ -527,7 +527,8 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
           ts={ts}
           headingStyle={headingStyle}
           bodyStyle={bodyStyle}
-          handleSmoothScroll={handleSmoothScroll}
+          whatsapp={s.footer?.whatsapp || ''}
+          reservasUrl={reservasUrl}
           parallax={(s.cta.background_fixed ?? parallaxEnabled)}
         />
       )}

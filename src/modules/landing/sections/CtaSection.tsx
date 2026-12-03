@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import type { LandingSections, LandingTheme } from '../types';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
+import { whatsappLinkFor } from '../lib/landing-utils';
 import { ParallaxImage } from '../components/ParallaxImage';
 
 type TemplateStyles = { sectionSpacing: string; buttonRadius: string };
@@ -14,12 +15,19 @@ interface CtaSectionProps {
   ts: TemplateStyles;
   headingStyle: React.CSSProperties;
   bodyStyle: React.CSSProperties;
-  handleSmoothScroll: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+  whatsapp: string;
+  reservasUrl?: string | null;
   parallax?: boolean;
 }
 
-export function CtaSection({ cta, logoUrl, logoShape, theme, ts, headingStyle, bodyStyle, handleSmoothScroll, parallax }: CtaSectionProps) {
+export function CtaSection({ cta, logoUrl, logoShape, theme, ts, headingStyle, bodyStyle, whatsapp, reservasUrl, parallax }: CtaSectionProps) {
   const buttonBackground = theme.cta_button_bg || `linear-gradient(135deg, ${theme.button_color}, ${theme.secondary_color})`;
+  // El botón "Reservar" lleva a la página de reservas si el negocio tiene el
+  // módulo habilitado; si no, (o si la acción es "Solicitar información")
+  // abre WhatsApp con el mensaje correspondiente.
+  const message = cta.button_action === 'info' ? 'Hola! Quiero recibir información' : 'Hola! Quiero reservar un turno';
+  const whatsappHref = whatsapp ? whatsappLinkFor(whatsapp, message) : '';
+  const href = cta.button_action === 'booking' ? (reservasUrl || whatsappHref) : whatsappHref;
 
   return (
     <section id="contacto" className={`${ts.sectionSpacing} px-5 sm:px-8 lg:px-12 relative overflow-hidden`}
@@ -47,7 +55,7 @@ export function CtaSection({ cta, logoUrl, logoShape, theme, ts, headingStyle, b
         <p style={{ ...bodyStyle, color: theme.cta_text_color || 'rgba(255,255,255,0.7)', fontSize: fontSize(theme.cta_text_size), ...textStyleExtras(theme, 'cta_text') }} className="text-base sm:text-lg mb-10 leading-relaxed">
           {cta.description}
         </p>
-        <a href="#contacto" onClick={handleSmoothScroll}
+        <a href={href || undefined}
           className={`relative inline-flex items-center px-10 py-5 ${theme.button_border_radius} font-medium text-lg text-white transition-all duration-200 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98]`}
           style={{
             background: buttonBackground,

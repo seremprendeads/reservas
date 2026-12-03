@@ -10,6 +10,15 @@ export function normalizeImages(imgs: unknown[]): GalleryImage[] {
   ) as GalleryImage[];
 }
 
+// Mismo formato que FloatingWhatsApp.tsx: si el numero no arranca con el
+// codigo de Argentina (54) se lo agrega, para que el negocio pueda cargarlo
+// como lo tenga guardado (con o sin 54 adelante).
+export function whatsappLinkFor(phone: string, message: string): string {
+  const clean = phone.replace(/[\s\-()+]/g, '');
+  const withCountry = clean.startsWith('54') ? clean : `54${clean}`;
+  return `https://wa.me/${withCountry}?text=${encodeURIComponent(message)}`;
+}
+
 // El negocio pega en "Scripts personalizados" (SEO/Marketing) el snippet que
 // le da un proveedor de tracking — normalmente un <script>...</script>. Antes
 // esto se insertaba con wrapper.innerHTML = html, lo que en realidad NO

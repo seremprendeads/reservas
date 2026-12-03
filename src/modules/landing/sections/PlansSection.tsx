@@ -2,6 +2,7 @@ import type { LandingSections, LandingTheme } from '../types';
 import type { TEMPLATE_STYLES } from '../config';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
+import { whatsappLinkFor } from '../lib/landing-utils';
 
 type TemplateStyles = typeof TEMPLATE_STYLES['creative'];
 
@@ -14,15 +15,6 @@ interface PlansSectionProps {
   headingStyle: React.CSSProperties;
   bodyStyle: React.CSSProperties;
   getIcon: (name: string) => React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
-}
-
-// Mismo formato que FloatingWhatsApp.tsx: si no arranca con el código de
-// Argentina (54) se lo agrega, para que el negocio pueda cargar el número
-// como lo tenga guardado (con o sin 54 adelante).
-function whatsappLinkFor(phone: string, message: string): string {
-  const clean = phone.replace(/[\s\-()+]/g, '');
-  const withCountry = clean.startsWith('54') ? clean : `54${clean}`;
-  return `https://wa.me/${withCountry}?text=${encodeURIComponent(message)}`;
 }
 
 export function PlansSection({ plans, whatsapp, reservasUrl, theme, ts, headingStyle, bodyStyle, getIcon }: PlansSectionProps) {
