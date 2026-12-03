@@ -8,6 +8,7 @@ type TemplateStyles = typeof TEMPLATE_STYLES['creative'];
 interface PlansSectionProps {
   plans: LandingSections['plans'];
   whatsapp: string;
+  reservasUrl?: string | null;
   theme: LandingTheme;
   ts: TemplateStyles;
   headingStyle: React.CSSProperties;
@@ -24,7 +25,7 @@ function whatsappLinkFor(phone: string, message: string): string {
   return `https://wa.me/${withCountry}?text=${encodeURIComponent(message)}`;
 }
 
-export function PlansSection({ plans, whatsapp, theme, ts, headingStyle, bodyStyle, getIcon }: PlansSectionProps) {
+export function PlansSection({ plans, whatsapp, reservasUrl, theme, ts, headingStyle, bodyStyle, getIcon }: PlansSectionProps) {
   if (!plans.items.length) return null;
 
   return (
@@ -38,6 +39,7 @@ export function PlansSection({ plans, whatsapp, theme, ts, headingStyle, bodySty
             const bg = plan.bg_color || theme.plans_card_bg_color;
             const text = plan.text_color || theme.text_color;
             const button = plan.button_color || theme.primary_color;
+            const href = reservasUrl || (whatsapp ? whatsappLinkFor(whatsapp, `Hola! Quiero reservar el plan "${plan.name}"`) : '');
             return (
               <div key={i} className={`${ts.cardRadius} ${ts.cardShadow} flex flex-col overflow-hidden transition-all duration-200 hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] hover:-translate-y-0.5`}
                 style={{ backgroundColor: bg }}>
@@ -73,8 +75,8 @@ export function PlansSection({ plans, whatsapp, theme, ts, headingStyle, bodySty
                     <span style={{ ...headingStyle, color: button, fontWeight: 700, fontSize: fontSize(theme.plans_title_size) }}>{plan.total}</span>
                   </div>
                 )}
-                {whatsapp && (
-                  <a href={whatsappLinkFor(whatsapp, `Hola! Quiero reservar el plan "${plan.name}"`)} target="_blank" rel="noopener noreferrer"
+                {href && (
+                  <a href={href} target="_blank" rel="noopener noreferrer"
                     className={`inline-flex items-center justify-center px-6 py-3 ${theme.button_border_radius} font-medium text-sm text-white transition-all duration-200 hover:shadow-lg hover:scale-[1.02] active:scale-[0.98]`}
                     style={{ backgroundColor: button }}>
                     {plan.button_text || 'Reservar'}
