@@ -22,12 +22,12 @@ interface CtaSectionProps {
 
 export function CtaSection({ cta, logoUrl, logoShape, theme, ts, headingStyle, bodyStyle, whatsapp, reservasUrl, parallax }: CtaSectionProps) {
   const buttonBackground = theme.cta_button_bg || `linear-gradient(135deg, ${theme.button_color}, ${theme.secondary_color})`;
-  // El botón "Reservar" lleva a la página de reservas si el negocio tiene el
-  // módulo habilitado; si no, (o si la acción es "Solicitar información")
-  // abre WhatsApp con el mensaje correspondiente.
+  // El botón lleva a la página de reservas si el negocio tiene el módulo
+  // habilitado (sin importar la acción elegida); si no, abre WhatsApp con el
+  // mensaje de reserva o de información según la acción configurada.
   const message = cta.button_action === 'info' ? 'Hola! Quiero recibir información' : 'Hola! Quiero reservar un turno';
   const whatsappHref = whatsapp ? whatsappLinkFor(whatsapp, message) : '';
-  const href = cta.button_action === 'booking' ? (reservasUrl || whatsappHref) : whatsappHref;
+  const href = reservasUrl || whatsappHref;
 
   return (
     <section id="contacto" className={`${ts.sectionSpacing} px-5 sm:px-8 lg:px-12 relative overflow-hidden`}
