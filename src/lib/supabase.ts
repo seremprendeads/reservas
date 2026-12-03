@@ -81,6 +81,20 @@ export type BlockedDate = {
   reason: string | null;
 };
 
+export type ServicePackFeature = {
+  icon: string;
+  text: string;
+  price?: string;
+};
+
+export type ServicePack = {
+  features?: ServicePackFeature[];
+  total?: string;
+  bg_color?: string;
+  text_color?: string;
+  button_color?: string;
+};
+
 export type Service = {
   id: string;
   business_id: string;
@@ -92,6 +106,7 @@ export type Service = {
   image_url: string | null;
   is_active: boolean;
   sort_order: number;
+  pack?: ServicePack | null;
   created_at: string;
 };
 

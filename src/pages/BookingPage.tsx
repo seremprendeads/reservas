@@ -7,6 +7,7 @@ import { Confirmation } from '../components/Confirmation';
 import { BookingProvider, useBooking } from '../contexts/BookingContext';
 import { MapPin, Check, Store, Clock, XCircle } from 'lucide-react';
 import { supabase, Branding, Service } from '../lib/supabase';
+import { getLucideIcon } from '../lib/lucide-icon-map';
 import { useBusiness } from '../contexts/BusinessContext';
 import { useModuleAccess, ModuleBlockedScreen } from '../modules/subscription';
 import { LegalFooterLinks } from '../components/legal/LegalFooterLinks';
@@ -41,6 +42,11 @@ function ServiceCards({ services, onSelect }: { services: Service[]; onSelect: (
         {services.map((s) => {
           const isSelected = bookingData.service?.id === s.id;
           const duracion = formatDuration(s.duration_minutes);
+          const pack = s.pack;
+          const packBg = pack?.bg_color || CARD.fondo;
+          const packText = pack?.text_color || CARD.texto;
+          const packTextSoft = pack?.text_color || CARD.textoSuave;
+          const packAccent = pack?.button_color || 'var(--booking-primary)';
           return (
             // La tarjeta esta armada como un ticket: cuerpo arriba, perforacion
             // al medio con muescas a los costados, y talon abajo con el precio.
@@ -49,7 +55,7 @@ function ServiceCards({ services, onSelect }: { services: Service[]; onSelect: (
                 isSingle ? 'w-full sm:max-w-md' : 'w-full'
               }`}
               style={{
-                backgroundColor: CARD.fondo,
+                backgroundColor: packBg,
                 borderColor: isSelected ? 'var(--booking-primary)' : CARD.borde,
                 boxShadow: isSelected ? '0 0 0 1px var(--booking-primary)' : 'none',
               }}>
@@ -61,13 +67,33 @@ function ServiceCards({ services, onSelect }: { services: Service[]; onSelect: (
               )}
 
               <div className="px-5 pt-5 pb-4 flex flex-col flex-1">
-                <h3 className="font-display font-bold text-lg leading-snug" style={{ color: CARD.texto }}>
+                <h3 className="font-display font-bold text-lg leading-snug" style={{ color: packText }}>
                   {s.name}
                 </h3>
                 {s.description && (
-                  <p className="text-sm mt-1.5 leading-relaxed whitespace-pre-line" style={{ color: CARD.textoSuave }}>
+                  <p className="text-sm mt-1.5 leading-relaxed whitespace-pre-line" style={{ color: packTextSoft, opacity: 0.85 }}>
                     {s.description}
                   </p>
+                )}
+                {!!pack?.features?.length && (
+                  <ul className="space-y-2.5 mt-4">
+                    {pack.features.map((feature, fi) => {
+                      const Icon = getLucideIcon(feature.icon);
+                      return (
+                        <li key={fi} className="flex items-center gap-3 text-sm" style={{ color: packTextSoft }}>
+                          <Icon className="h-4 w-4 shrink-0" style={{ color: packAccent }} />
+                          <span className="flex-1 leading-snug">{feature.text}</span>
+                          {feature.price && <span className="shrink-0 font-medium whitespace-nowrap">{feature.price}</span>}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                {pack?.total && (
+                  <div className="flex items-center justify-between gap-3 border-t pt-3 mt-4" style={{ borderColor: `${packText}1a` }}>
+                    <span className="text-sm font-medium" style={{ color: packTextSoft }}>Total del pack</span>
+                    <span className="font-display text-lg font-bold tabular-nums" style={{ color: packAccent }}>{pack.total}</span>
+                  </div>
                 )}
               </div>
 

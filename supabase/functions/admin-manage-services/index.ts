@@ -17,7 +17,7 @@ Deno.serve(async (req: Request) => {
       return jsonAccessDenied(access.message, "reason" in access ? access.reason : undefined);
     }
 
-    const { action, service_id, name, description, price, currency, image_url, is_active } = await req.json();
+    const { action, service_id, name, description, price, currency, image_url, is_active, pack } = await req.json();
 
     const supabase = createServiceClient();
 
@@ -34,6 +34,7 @@ Deno.serve(async (req: Request) => {
           price: parseFloat(price),
           currency: currency || "ARS",
           image_url: image_url || null,
+          pack: pack ?? null,
         });
       if (error) throw error;
     } else if (action === "update") {
@@ -48,6 +49,7 @@ Deno.serve(async (req: Request) => {
           price: price !== undefined ? parseFloat(price) : undefined,
           currency,
           image_url: image_url !== undefined ? image_url : undefined,
+          pack: pack !== undefined ? pack : undefined,
         })
         .eq("id", service_id)
         .eq("business_id", auth.businessId);
