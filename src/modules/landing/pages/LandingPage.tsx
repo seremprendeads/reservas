@@ -484,7 +484,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
           ts={ts}
           headingStyle={headingStyle}
           bodyStyle={bodyStyle}
-          shopUrl={`/tienda/${landing.slug}`}
+          shopUrl={isModuleEnabled('shop') ? `/tienda/${landing.slug}` : null}
           parallax={(s.shop_invite.background_fixed ?? parallaxEnabled)}
         />
       )}

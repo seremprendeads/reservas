@@ -11,7 +11,7 @@ interface ShopInviteSectionProps {
   ts: TemplateStyles;
   headingStyle: React.CSSProperties;
   bodyStyle: React.CSSProperties;
-  shopUrl: string;
+  shopUrl: string | null;
   parallax?: boolean;
 }
 
@@ -43,7 +43,7 @@ export function ShopInviteSection({ shopInvite, theme, ts, headingStyle, bodySty
         )}
         {shopInvite.button_text && (
           <a
-            href={shopUrl}
+            href={shopUrl || undefined}
             className={`inline-flex items-center gap-2 mt-8 px-8 py-4 text-sm font-black uppercase tracking-wider text-white transition-all duration-200 hover:scale-[1.03] hover:shadow-xl active:scale-[0.98] ${ts.buttonRadius}`}
             style={{
               backgroundColor: theme.shop_invite_button_bg || theme.button_color || theme.primary_color,
