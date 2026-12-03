@@ -54,15 +54,16 @@ function getIcon(name: string) {
 
 export function LandingPage({ initialData, isPreview, slug }: { initialData?: LandingPageType; isPreview?: boolean; slug?: string } = {}) {
   const { landing, loading, notFound, s, theme, seo, ts, hasSection, headingStyle, bodyStyle } = useLandingData({ initialData, slug });
-  const { isModuleEnabled, plan } = useModuleAccess();
+  const { isModuleEnabled } = useModuleAccess();
   // Por defecto las imágenes de fondo usan efecto parallax; cada sección
   // puede desactivarlo desde el constructor.
   const parallaxEnabled = true;
   // Los botones de Planes del sitio web mandan a la página de reservas del
-  // negocio solo si su plan incluye reservas y sitio web juntos (niveles 5, 6
-  // y 7 del catálogo). En el resto de los casos siguen abriendo WhatsApp.
-  const planesConReservas = ['bio_reservas_web', 'bio_web_shop', 'enterprise'];
-  const reservasUrl = landing && planesConReservas.includes(plan) ? `/reservas/${landing.slug}` : null;
+  // negocio cuando su plan incluye reservas + sitio web (los módulos están
+  // habilitados). En el resto de los casos siguen abriendo WhatsApp.
+  const reservasUrl = landing && isModuleEnabled('reservas') && isModuleEnabled('landing')
+    ? `/reservas/${landing.slug}`
+    : null;
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
