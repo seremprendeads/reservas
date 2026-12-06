@@ -19,7 +19,7 @@ export const LUCIDE_ICON_NAMES = [
   'Diamond', 'Triangle', 'Circle', 'Square', 'Hexagon', 'Pentagon',
 ];
 
-export type AdminTab = 'general' | 'menu' | 'hero' | 'about' | 'about_text' | 'main_service' | 'services' | 'why' | 'gallery' | 'banner' | 'shop_invite' | 'testimonials' | 'faq' | 'cta' | 'plans' | 'map' | 'popup' | 'maintenance' | 'seo_marketing' | 'footer' | 'design' | 'preset_json';
+export type AdminTab = 'general' | 'menu' | 'hero' | 'about' | 'about_text' | 'main_service' | 'services' | 'why' | 'gallery' | 'banner' | 'shop_invite' | 'testimonials' | 'faq' | 'cta' | 'plans' | 'map' | 'maintenance' | 'seo_marketing' | 'footer' | 'design' | 'preset_json';
 
 export const ADMIN_TABS: { id: AdminTab; label: string; icon: typeof Sparkles }[] = [
   { id: 'general', label: 'General', icon: Settings },
@@ -38,7 +38,6 @@ export const ADMIN_TABS: { id: AdminTab; label: string; icon: typeof Sparkles }[
   { id: 'cta', label: 'CTA', icon: MousePointerClick },
   { id: 'plans', label: 'Planes', icon: CreditCard },
   { id: 'map', label: 'Mapa', icon: MapPin },
-  { id: 'popup', label: 'Popup Marketing', icon: Megaphone },
   { id: 'maintenance', label: 'En Construcción / Mantenimiento', icon: Construction },
   { id: 'seo_marketing', label: 'SEO Marketing', icon: Search },
   { id: 'footer', label: 'Footer', icon: Phone },

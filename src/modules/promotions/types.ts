@@ -18,6 +18,7 @@ export type Promotion = {
   ends_at: string | null;
   is_active: boolean;
   show_in_bio: boolean;
+  show_in_popup: boolean;
   bio_label: string | null;
   created_at: string;
 };

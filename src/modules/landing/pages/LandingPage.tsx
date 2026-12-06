@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import {
-  ChevronDown, ChevronRight, MapPin, Phone, Mail,
-  Instagram, Facebook, ExternalLink, ArrowRight, Loader2,
+  MapPin, Phone, Mail,
+  Instagram, Facebook, ExternalLink, Loader2,
   Star, Wrench, Palette, Zap, Shield, Clock, Heart, Award,
   CheckCircle, Globe, Users, TrendingUp, Target, Smile, Coffee,
   BookOpen, Camera, Music, Scissors, Dumbbell, Leaf, Sun, Moon,
@@ -10,8 +10,9 @@ import {
 } from 'lucide-react';
 import type {
   LandingPage as LandingPageType,
-  LandingTheme,
+  LandingPopupPromotion,
 } from '../types';
+import { supabase } from '../../../lib/supabase';
 import { DEFAULT_THEME } from '../config';
 import { normalizeImages, injectScriptsFromHtml } from '../lib/landing-utils';
 import { fontSize } from '../lib/font-size';
@@ -67,6 +68,26 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [popupPromotion, setPopupPromotion] = useState<LandingPopupPromotion | null>(null);
+
+  // La promo del popup se configura en "Promociones y ofertas". La tabla de
+  // promociones no es pública, así que se pide a la Edge Function.
+  useEffect(() => {
+    const slug = landing?.slug;
+    if (!slug) return;
+    let active = true;
+    supabase.functions
+      .invoke('public-popup-promotion', { body: { business_slug: slug } })
+      .then(({ data }) => {
+        if (!active) return;
+        const promo = (data as { promotion?: LandingPopupPromotion | null } | null)?.promotion ?? null;
+        setPopupPromotion(promo);
+      })
+      .catch(() => {
+        if (active) setPopupPromotion(null);
+      });
+    return () => { active = false; };
+  }, [landing?.slug]);
 
   useEffect(() => {
     if (isPreview) {
@@ -568,12 +589,9 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
         </div>
       )}
 
-      {/* ─── MARKETING POPUP ─── */}
-      {s.popup?.enabled && (
-        <MarketingPopup
-          popup={s.popup}
-          theme={theme}
-        />
+      {/* ─── MARKETING POPUP (promoción elegida en Promociones y ofertas) ─── */}
+      {popupPromotion && (
+        <MarketingPopup promotion={popupPromotion} theme={theme} />
       )}
 
       {/* ─── FLOATING WHATSAPP ─── */}

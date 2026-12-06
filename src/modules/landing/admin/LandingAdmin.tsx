@@ -24,7 +24,6 @@ import { PlansTab } from './tabs/PlansTab';
 import { MapTab } from './tabs/MapTab';
 import { FooterTab } from './tabs/FooterTab';
 import { DesignTab } from './tabs/DesignTab';
-import { PopupTab } from './tabs/PopupTab';
 import { MaintenanceTab } from './tabs/MaintenanceTab';
 import { ShopInviteTab } from './tabs/ShopInviteTab';
 import { SeoMarketingTab } from './tabs/SeoMarketingTab';
@@ -190,9 +189,6 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                 )}
                 {activeTab === 'map' && (
                   <MapTab sections={sections} updateSection={updateSection} triggerUpload={triggerUpload} uploadingImage={uploadingImage} theme={theme} updateTheme={updateTheme} />
-                )}
-                {activeTab === 'popup' && (
-                  <PopupTab sections={sections} updateSection={updateSection} triggerUpload={triggerUpload} uploadingImage={uploadingImage} theme={theme} updateTheme={updateTheme} />
                 )}
                 {activeTab === 'maintenance' && (
                   <MaintenanceTab sections={sections} updateSection={updateSection} triggerUpload={triggerUpload} uploadingImage={uploadingImage} />

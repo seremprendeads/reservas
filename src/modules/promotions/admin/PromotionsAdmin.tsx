@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Plus, Pencil, Trash2, Copy, Check, Loader2, Tag, ImagePlus, X, Link as LinkIcon } from 'lucide-react';
+import { Plus, Pencil, Trash2, Copy, Check, Loader2, Tag, ImagePlus, X, Link as LinkIcon, Globe } from 'lucide-react';
 import { authInvoke, describeFunctionError } from '../../../pages/admin/helpers';
 import { uploadStorageFile } from '../../../lib/storage-upload';
 import { useBusiness } from '../../../contexts/BusinessContext';
@@ -24,6 +24,7 @@ type FormState = {
   ends_date: string;
   is_active: boolean;
   show_in_bio: boolean;
+  show_in_popup: boolean;
   bio_label: string;
 };
 
@@ -31,7 +32,7 @@ const EMPTY: FormState = {
   name: '', code: '', description: '', image_url: '',
   discount_type: 'percent', discount_value: '10', applies_to: 'both',
   min_amount: '', max_uses: '', starts_date: '', ends_date: '',
-  is_active: true, show_in_bio: false, bio_label: '',
+  is_active: true, show_in_bio: false, show_in_popup: false, bio_label: '',
 };
 
 const FIELD = 'h-11 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40';
@@ -56,6 +57,7 @@ function toForm(p: Promotion): FormState {
     ends_date: aFechaLocal(p.ends_at),
     is_active: p.is_active,
     show_in_bio: p.show_in_bio,
+    show_in_popup: p.show_in_popup,
     bio_label: p.bio_label ?? '',
   };
 }
@@ -132,6 +134,10 @@ export function PromotionsAdmin() {
 
   const save = async () => {
     if (!form) return;
+    if (form.show_in_popup && !form.image_url) {
+      setError('Para mostrar la promoción en el popup subí una imagen.');
+      return;
+    }
     setSaving(true);
     setError('');
     const promotion = {
@@ -149,6 +155,7 @@ export function PromotionsAdmin() {
       ends_at: form.ends_date ? new Date(`${form.ends_date}T23:59:59`).toISOString() : null,
       is_active: form.is_active,
       show_in_bio: form.show_in_bio,
+      show_in_popup: form.show_in_popup,
       bio_label: form.bio_label,
     };
     const { data, error: err } = await authInvoke('admin-manage-promotions', { action: 'save', promotion });
@@ -258,8 +265,8 @@ export function PromotionsAdmin() {
         </CardContent></Card>
 
         <Card><CardContent className="space-y-4 p-5">
-          <div className="flex items-center gap-2 font-bold text-foreground"><LinkIcon className="h-4 w-4 text-primary" />Mostrar en la Bio</div>
-          <p className="text-sm text-muted-foreground">Aparece como un botón desplegable en tu Bio con la imagen de la promoción y el código para copiar. Solo una promoción a la vez puede estar en la Bio.</p>
+          <div className="flex items-center gap-2 font-bold text-foreground"><ImagePlus className="h-4 w-4 text-primary" />Imagen de la promoción</div>
+          <p className="text-sm text-muted-foreground">Se usa en la Bio y en el popup del sitio. Podés hacerla en Canva.</p>
 
           <div className="flex items-start gap-4">
             <div className="flex h-28 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-input bg-muted/40">
@@ -274,6 +281,11 @@ export function PromotionsAdmin() {
               {form.image_url && <button type="button" className="block text-xs text-destructive hover:underline" onClick={() => set('image_url', '')}>Quitar imagen</button>}
             </div>
           </div>
+        </CardContent></Card>
+
+        <Card><CardContent className="space-y-4 p-5">
+          <div className="flex items-center gap-2 font-bold text-foreground"><LinkIcon className="h-4 w-4 text-primary" />Mostrar en la Bio</div>
+          <p className="text-sm text-muted-foreground">Aparece como un botón desplegable en tu Bio con la imagen de la promoción y el código para copiar. Solo una promoción a la vez puede estar en la Bio.</p>
 
           <label className="flex cursor-pointer items-center gap-3">
             <input type="checkbox" className="h-5 w-5 accent-primary" checked={form.show_in_bio} onChange={e => set('show_in_bio', e.target.checked)} />
@@ -287,6 +299,19 @@ export function PromotionsAdmin() {
           )}
           {form.show_in_bio && !hasBioProfile && (
             <p className="rounded-xl bg-amber-100 px-3 py-2 text-xs text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">Todavía no creaste tu perfil de Bio. Guardá la promoción y creá el perfil en "Bio links" para que se vea.</p>
+          )}
+        </CardContent></Card>
+
+        <Card><CardContent className="space-y-4 p-5">
+          <div className="flex items-center gap-2 font-bold text-foreground"><Globe className="h-4 w-4 text-primary" />Mostrar en el popup del sitio</div>
+          <p className="text-sm text-muted-foreground">Aparece como popup en tu sitio web con la imagen de la promoción y el código para copiar (sin botón de compra). Solo una promoción a la vez puede estar en el popup.</p>
+
+          <label className="flex cursor-pointer items-center gap-3">
+            <input type="checkbox" className="h-5 w-5 accent-primary" checked={form.show_in_popup} onChange={e => set('show_in_popup', e.target.checked)} />
+            <span className="text-sm font-medium text-foreground">Mostrar esta promoción en el popup</span>
+          </label>
+          {form.show_in_popup && !form.image_url && (
+            <p className="rounded-xl bg-amber-100 px-3 py-2 text-xs text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">Subí una imagen de la promoción para poder mostrarla en el popup.</p>
           )}
         </CardContent></Card>
 
@@ -309,7 +334,7 @@ export function PromotionsAdmin() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold text-foreground">Promociones y ofertas</h2>
-          <p className="text-sm text-muted-foreground">Creá códigos de descuento que tus clientes pegan en la Tienda o al pagar una reserva.</p>
+          <p className="text-sm text-muted-foreground">Creá códigos de descuento que tus clientes pegan en la Tienda o al pagar una reserva. También podés mostrarlos en tu Bio y en el popup del sitio.</p>
         </div>
         <Button onClick={() => { setForm({ ...EMPTY }); setError(''); }}><Plus className="mr-1 h-4 w-4" />Nueva promoción</Button>
       </div>
@@ -340,6 +365,7 @@ export function PromotionsAdmin() {
                       <Badge variant="default">{discountLabel(p)}</Badge>
                       <Badge variant="secondary">{APPLIES_LABEL[p.applies_to]}</Badge>
                       {p.show_in_bio && <Badge variant="info">En Bio</Badge>}
+                      {p.show_in_popup && <Badge variant="info">En popup</Badge>}
                       {vencida && <Badge variant="destructive">Vencida</Badge>}
                       {agotada && <Badge variant="warning">Sin usos</Badge>}
                     </div>

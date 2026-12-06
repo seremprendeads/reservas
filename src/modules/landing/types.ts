@@ -15,6 +15,20 @@ export interface LandingPage {
   updated_at: string;
 }
 
+/**
+ * Promoción que el negocio marcó para mostrarse en el popup del sitio.
+ * La trae `public-popup-promotion`; solo contiene lo que ve el visitante.
+ */
+export interface LandingPopupPromotion {
+  id: string;
+  name: string;
+  description: string | null;
+  code: string;
+  image_url: string;
+  discount_type?: string;
+  discount_value?: number;
+}
+
 export interface LandingSections {
   header: {
     menu_items: { label: string; href: string }[];

@@ -157,6 +157,8 @@ Deno.serve(async (req: Request) => {
         if (image_url && !esUrl(image_url)) return jsonError("Imagen inválida", 400);
         const show_in_bio = !!p.show_in_bio;
         if (show_in_bio && !image_url) return jsonError("Para mostrarla en la Bio subí una imagen de la promoción", 400);
+        const show_in_popup = !!p.show_in_popup;
+        if (show_in_popup && !image_url) return jsonError("Para mostrarla en el popup subí una imagen de la promoción", 400);
 
         const campos = {
           name,
@@ -172,6 +174,7 @@ Deno.serve(async (req: Request) => {
           ends_at,
           is_active: p.is_active !== false,
           show_in_bio,
+          show_in_popup,
           bio_label: String(p.bio_label ?? "").trim().slice(0, 60) || null,
           updated_at: new Date().toISOString(),
         };
@@ -208,6 +211,16 @@ Deno.serve(async (req: Request) => {
           await bioApagar(supabase, businessId);
           bio_sync = "off";
         }
+
+        // Solo una promoción puede estar en el popup del sitio a la vez.
+        if (show_in_popup && saved.is_active) {
+          await supabase
+            .from("promotions")
+            .update({ show_in_popup: false })
+            .eq("business_id", businessId)
+            .neq("id", saved.id);
+        }
+
         return jsonSuccess({ success: true, promotion: saved, bio_sync });
       }
 
@@ -223,6 +236,13 @@ Deno.serve(async (req: Request) => {
         if (data.show_in_bio) {
           if (is_active) await bioEncender(supabase, businessId, data);
           else await bioApagar(supabase, businessId);
+        }
+        if (data.show_in_popup && is_active) {
+          await supabase
+            .from("promotions")
+            .update({ show_in_popup: false })
+            .eq("business_id", businessId)
+            .neq("id", data.id);
         }
         return jsonSuccess({ success: true, promotion: data });
       }
