@@ -501,6 +501,9 @@ export interface LandingTheme {
   popup_title_size?: string;
   popup_subtitle_size?: string;
   popup_text_size?: string;
+  popup_button_bg?: string;
+  popup_button_color?: string;
+  popup_button_size?: string;
   header_cta_bg?: string;
   header_cta_color?: string;
   header_cta_size?: string;

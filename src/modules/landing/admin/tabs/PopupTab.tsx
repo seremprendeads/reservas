@@ -3,14 +3,18 @@ import { Button } from '../../../../components/ui/button';
 import { Input } from '../../../../components/ui/input';
 import { Separator } from '../../../../components/ui/separator';
 import { ImagePositionField } from '../components/ImagePositionField';
-import type { LandingSections } from '../../types';
+import { ButtonStyleFields } from '../components/ButtonStyleFields';
+import { SectionColorField } from '../components/SectionColorField';
+import { DEFAULT_SECTIONS } from '../../config';
+import type { LandingSections, LandingTheme } from '../../types';
 
 interface PopupTabProps {
   sections: LandingSections; updateSection: (k: string, v: unknown) => void;
   triggerUpload: (t: string) => void; uploadingImage: string | null;
+  theme: LandingTheme; updateTheme: (k: string, v: string) => void;
 }
 
-export function PopupTab({ sections, updateSection, triggerUpload, uploadingImage }: PopupTabProps) {
+export function PopupTab({ sections, updateSection, triggerUpload, uploadingImage, theme, updateTheme }: PopupTabProps) {
   const p = sections.popup ?? { enabled: false, title: '', subtitle: '', description: '', button_text: '', button_url: '', image_url: null, overlay_color: '#111827', overlay_opacity: 80 };
   return (
     <div className="space-y-5">
@@ -49,34 +53,23 @@ export function PopupTab({ sections, updateSection, triggerUpload, uploadingImag
           )}
         </div>
       </div>
+      <SectionColorField
+        label="Color de fondo"
+        description="Color de fondo de la tarjeta del popup. Se ve detrás de la imagen y del botón."
+        value={p.overlay_color}
+        fallback={DEFAULT_SECTIONS.popup.overlay_color}
+        onChange={v => updateSection('popup', { ...p, overlay_color: v })}
+      />
       {p.image_url && (
-        <>
-          <div>
-            <label className="text-sm font-medium text-foreground">Color de capa</label>
-            <div className="flex items-center gap-2.5 mt-1.5">
-              <input type="color" value={p.overlay_color}
-                onChange={e => updateSection('popup', { ...p, overlay_color: e.target.value })}
-                className="h-8 w-8 cursor-pointer rounded-xl border bg-transparent p-0.5 shrink-0" />
-              <Input type="text" value={p.overlay_color}
-                onChange={e => updateSection('popup', { ...p, overlay_color: e.target.value })}
-                className="h-9 font-mono text-xs" />
-            </div>
-          </div>
-          <div>
-            <label className="text-sm font-medium text-foreground">Opacidad de capa — {p.overlay_opacity}%</label>
-            <input type="range" min="0" max="100" value={p.overlay_opacity}
-              onChange={e => updateSection('popup', { ...p, overlay_opacity: Number(e.target.value) })}
-              className="w-full mt-1" />
-          </div>
-          <div className="rounded-xl border bg-muted/20 p-3">
-            <ImagePositionField
-              imageUrl={p.image_url}
-              value={p.background_position}
-              onChange={v => updateSection('popup', { ...p, background_position: v })}
-            />
-          </div>
-        </>
+        <div className="rounded-xl border bg-muted/20 p-3">
+          <ImagePositionField
+            imageUrl={p.image_url}
+            value={p.background_position}
+            onChange={v => updateSection('popup', { ...p, background_position: v })}
+          />
+        </div>
       )}
+      <ButtonStyleFields baseKey="popup_button" label="Botón del popup" theme={theme} updateTheme={updateTheme} defaultBg={theme.button_color} />
     </div>
   );
 }

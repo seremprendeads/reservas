@@ -21,12 +21,13 @@ export function ButtonStyleFields({
   const italicKey = `${baseKey}_italic`;
   const transformKey = `${baseKey}_transform`;
 
-  const bg = (theme[bgKey] as string | undefined) || '';
-  const color = (theme[colorKey] as string | undefined) || '';
-  const size = (theme[sizeKey] as string | undefined) || '';
-  const weight = theme[weightKey] || '';
-  const italic = theme[italicKey] || '';
-  const transform = theme[transformKey] || '';
+  const themeValues = theme as unknown as Record<string, string | undefined>;
+  const bg = themeValues[bgKey] || '';
+  const color = themeValues[colorKey] || '';
+  const size = themeValues[sizeKey] || '';
+  const weight = themeValues[weightKey] || '';
+  const italic = themeValues[italicKey] || '';
+  const transform = themeValues[transformKey] || '';
   const isAuto = !bg && !color && !size && !weight && !italic && !transform;
   const effectiveColor = color || defaultColor;
 
