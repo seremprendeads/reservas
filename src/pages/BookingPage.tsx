@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Calendar } from '../components/Calendar';
 import { BookingForm } from '../components/BookingForm';
@@ -191,6 +191,21 @@ function ResultadoPago({ estado, codigo, slug }: { estado: string; codigo: strin
   );
 }
 
+const BRANDING_CACHE_PREFIX = 'reservas_branding_';
+
+function readCachedBranding(slug?: string): Branding | null {
+  if (!slug) return null;
+  try {
+    const raw = localStorage.getItem(`${BRANDING_CACHE_PREFIX}${slug}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object') return parsed as Branding;
+  } catch {
+    // Ignorar cache invalida o llena
+  }
+  return null;
+}
+
 function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
   const { step, setStep, bookingData, setSelectedService } = useBooking();
   const { slug: urlSlug } = useParams<{ slug: string }>();
@@ -202,7 +217,8 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
   const slug = forcedSlug || urlSlug;
   const { business, setBusinessBySlug } = useBusiness();
   const { isModuleEnabled } = useModuleAccess();
-  const [branding, setBranding] = useState<Branding | null>(null);
+  const [branding, setBranding] = useState<Branding | null>(() => readCachedBranding(slug));
+  const [brandingLoaded, setBrandingLoaded] = useState(() => !!readCachedBranding(slug));
   const [services, setServices] = useState<Service[]>([]);
 
   useEffect(() => {
@@ -233,15 +249,40 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
   }, []);
 
   useEffect(() => {
+    const cached = readCachedBranding(slug);
+    setBranding(cached);
+    setBrandingLoaded(!!cached);
+  }, [slug]);
+
+  useEffect(() => {
     if (!business?.id) return;
+    if (slug && business.slug !== slug) return;
+
+    let cancelled = false;
     Promise.all([
       supabase.from('branding').select('*').eq('business_id', business.id).maybeSingle(),
       supabase.from('services').select('*').eq('business_id', business.id).eq('is_active', true).order('sort_order'),
     ]).then(([brandingRes, servicesRes]) => {
-      if (brandingRes.data) setBranding(brandingRes.data as Branding);
+      if (cancelled) return;
+      if (brandingRes.data) {
+        const next = brandingRes.data as Branding;
+        setBranding(next);
+        if (slug) {
+          try {
+            localStorage.setItem(`${BRANDING_CACHE_PREFIX}${slug}`, JSON.stringify(next));
+          } catch {
+            // Sin espacio o modo privado: seguimos sin cache
+          }
+        }
+      }
       if (servicesRes.data) setServices(servicesRes.data);
+      setBrandingLoaded(true);
+    }).catch(() => {
+      if (!cancelled) setBrandingLoaded(true);
     });
-  }, [business?.id]);
+
+    return () => { cancelled = true; };
+  }, [business?.id, business?.slug, slug]);
 
   const b = branding;
   const primaryColor = b?.primary_color || '#059669';
@@ -272,7 +313,7 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
   const overlayColor = b?.overlay_color || b?.background_color || '#111827';
   const showShopButton = b?.shop_config?.general?.show_in_booking !== false;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (b) {
       const root = document.documentElement;
       const primaryLight = primaryColor + '1a';
@@ -306,6 +347,12 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
     return <ResultadoPago estado={estadoPago} codigo={params.get('codigo')} slug={slug} />;
   }
 
+  // Esperar a tener el branding (o su cache) antes de pintar: si se renderiza
+  // antes, aparece la plantilla general y despues salta a los colores elegidos.
+  if (!brandingLoaded) {
+    return <div className="min-h-screen" />;
+  }
+
   const stepIndex = ['services', 'calendar', 'form', 'payment', 'confirmation'];
   const stepLabels = ['Servicio', 'Fecha y hora', 'Tus datos', 'Pago', 'Confirmación'];
 
@@ -314,8 +361,24 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
     setStep('calendar');
   };
 
+  const bookingCssVars = {
+    '--booking-primary': primaryColor,
+    '--booking-primary-hover': primaryHover,
+    '--booking-primary-light': primaryColor + '1a',
+    '--booking-bg': bgColor,
+    '--booking-card-bg': cardBg,
+    '--booking-text': textColor,
+    '--booking-text-muted': mutedColor,
+    '--booking-caption': captionColor,
+    '--booking-main-title': mainTitleColor,
+    '--booking-main-description': mainDescriptionColor,
+    '--booking-border': mutedColor + '33',
+    '--booking-ring': primaryColor,
+    '--booking-input-bg': cardBg,
+  } as React.CSSProperties;
+
   return (
-    <div className="relative min-h-screen flex flex-col" style={{ backgroundColor: bgColor }}>
+    <div className="relative min-h-screen flex flex-col" style={{ ...bookingCssVars, backgroundColor: bgColor }}>
       {/* Fondo global detrás de todo */}
       {bgImageUrl && (
         <div className="fixed inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${bgImageUrl})` }}>
