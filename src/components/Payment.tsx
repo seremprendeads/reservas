@@ -203,8 +203,8 @@ export function Payment() {
           <div className="flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-4 rounded-full bg-booking-primary-light">
             <CreditCard className="w-8 h-8 text-booking-primary" />
           </div>
-          <h2 className="mb-2 text-xl sm:text-2xl font-bold text-gray-800 font-display">Confirmar tu reserva</h2>
-          <p className="text-gray-600">
+          <h2 className="mb-2 text-xl sm:text-2xl font-bold text-booking-main-title font-display">Confirmar tu reserva</h2>
+          <p className="text-booking-main-description">
             Para confirmar tu turno debes completar el pago
           </p>
         </div>

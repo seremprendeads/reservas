@@ -168,6 +168,8 @@ h1, h2, h3 {
 .text-booking-text { color: var(--booking-text); }
 .text-booking-muted { color: var(--booking-text-muted); }
 .text-booking-caption { color: var(--booking-caption); }
+.text-booking-main-title { color: var(--booking-main-title, var(--booking-text)); }
+.text-booking-main-description { color: var(--booking-main-description, var(--booking-caption)); }
 .border-booking-border { border-color: var(--booking-border); }
 .ring-booking-ring { --tw-ring-color: var(--booking-ring); }
 .bg-booking-input { background-color: var(--booking-input-bg); }

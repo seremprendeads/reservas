@@ -214,8 +214,8 @@ export function BookingForm() {
       </button>
 
       <div className="bg-white rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,.05)] p-8">
-        <h2 className="text-2xl font-bold text-gray-800 mb-2 font-display">Tus datos</h2>
-        <p className="text-gray-600 mb-8">
+        <h2 className="text-2xl font-bold text-booking-main-title mb-2 font-display">Tus datos</h2>
+        <p className="text-booking-main-description mb-8">
           Completa tu informacion para confirmar la reserva
         </p>
 

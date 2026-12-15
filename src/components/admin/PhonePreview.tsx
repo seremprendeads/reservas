@@ -3,7 +3,12 @@ import { ExternalLink } from 'lucide-react';
 interface PhonePreviewProps {
   bgColor: string;
   primaryColor: string;
+  headerColor: string;
   headerOpacity: number;
+  headerTitleColor: string;
+  headerDescriptionColor: string;
+  mainTitleColor: string;
+  mainDescriptionColor: string;
   logoUrl: string;
   logoShape?: 'circle' | 'square';
   title: string;
@@ -20,7 +25,12 @@ interface PhonePreviewProps {
 export function PhonePreview({
   bgColor,
   primaryColor,
+  headerColor,
   headerOpacity,
+  headerTitleColor,
+  headerDescriptionColor,
+  mainTitleColor,
+  mainDescriptionColor,
   logoUrl,
   logoShape,
   title,
@@ -57,7 +67,7 @@ export function PhonePreview({
 
               {/* Header */}
               <div style={{
-                backgroundColor: `${primaryColor}${Math.round((headerOpacity / 100) * 255).toString(16).padStart(2, '0')}`,
+                backgroundColor: `${headerColor}${Math.round((headerOpacity / 100) * 255).toString(16).padStart(2, '0')}`,
               }}>
                 <div className="px-4 py-3 flex items-center gap-2.5">
                   {logoUrl ? (
@@ -76,8 +86,8 @@ export function PhonePreview({
                     </div>
                   )}
                   <div className="min-w-0">
-                    <span className="text-xs font-bold block truncate" style={{ color: textColor }}>{title || 'Reserva tu Turno'}</span>
-                    {subtitle && <span className="text-[10px] block truncate" style={{ color: mutedColor }}>{subtitle}</span>}
+                    <span className="text-xs font-bold block truncate" style={{ color: headerTitleColor }}>{title || 'Reserva tu Turno'}</span>
+                    {subtitle && <span className="text-[10px] block truncate" style={{ color: headerDescriptionColor }}>{subtitle}</span>}
                   </div>
                 </div>
               </div>
@@ -115,11 +125,11 @@ export function PhonePreview({
                   {/* Mock calendar */}
                   <div className="rounded-xl p-3" style={{ backgroundColor: cardBgColor }}>
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-[10px] font-bold" style={{ color: textColor }}>Julio 2026</span>
+                      <span className="text-[10px] font-bold" style={{ color: mainTitleColor }}>Julio 2026</span>
                     </div>
                     <div className="grid grid-cols-7 gap-1 text-center">
                       {['L','M','X','J','V','S','D'].map(d => (
-                        <span key={d} className="text-[7px] font-medium" style={{ color: mutedColor }}>{d}</span>
+                        <span key={d} className="text-[7px] font-medium" style={{ color: mainDescriptionColor }}>{d}</span>
                       ))}
                       {Array.from({ length: 14 }).map((_, i) => (
                         <div key={i} className="aspect-square rounded-md flex items-center justify-center"
@@ -138,8 +148,8 @@ export function PhonePreview({
                   <div className="rounded-xl overflow-hidden" style={{ backgroundColor: cardBgColor }}>
                     <div className="h-16 w-full" style={{ background: `linear-gradient(135deg, ${primaryColor}33, ${primaryColor}11)` }} />
                     <div className="p-3 space-y-2">
-                      <p className="text-[11px] font-bold" style={{ color: textColor }}>Corte de pelo</p>
-                      <p className="text-[9px]" style={{ color: mutedColor }}>30 min</p>
+                      <p className="text-[11px] font-bold" style={{ color: mainTitleColor }}>Corte de pelo</p>
+                      <p className="text-[9px]" style={{ color: mainDescriptionColor }}>30 min</p>
                       <p className="text-sm font-bold" style={{ color: primaryColor }}>$3.500</p>
                       <button className="w-full py-1.5 rounded-lg text-[9px] font-semibold text-white"
                         style={{ backgroundColor: primaryColor }}>Elegir</button>

@@ -205,6 +205,10 @@ export type Branding = {
   overlay_color: string;
   header_color: string;
   header_opacity: number;
+  header_title_color: string | null;
+  header_description_color: string | null;
+  main_title_color: string | null;
+  main_description_color: string | null;
   shop_config: ShopConfig | null;
   updated_at: string;
 };

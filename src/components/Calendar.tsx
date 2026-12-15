@@ -303,8 +303,8 @@ export function Calendar() {
     return (
       <div className="max-w-4xl px-4 mx-auto sm:px-0 overflow-hidden">
       <div className="mb-8 text-center">
-        <h2 className="mb-2 text-2xl font-bold text-booking-text sm:text-3xl font-display">Selecciona fecha y hora</h2>
-        <p className="text-sm text-booking-caption sm:text-base">Elige un día disponible y luego selecciona el horario</p>
+        <h2 className="mb-2 text-2xl font-bold text-booking-main-title sm:text-3xl font-display">Selecciona fecha y hora</h2>
+        <p className="text-sm text-booking-main-description sm:text-base">Elige un día disponible y luego selecciona el horario</p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 sm:gap-8">

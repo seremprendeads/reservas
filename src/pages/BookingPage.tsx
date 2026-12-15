@@ -36,8 +36,8 @@ function ServiceCards({ services, onSelect }: { services: Service[]; onSelect: (
   const gridCols = services.length <= 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3';
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 w-full">
-      <h2 className="font-sans text-2xl font-bold text-booking-text mb-2 text-center">Elegí tu servicio</h2>
-      <p className="text-sm text-booking-caption mb-8 text-center">Seleccioná el servicio que querés reservar</p>
+      <h2 className="font-sans text-2xl font-bold text-booking-main-title mb-2 text-center">Elegí tu servicio</h2>
+      <p className="text-sm text-booking-main-description mb-8 text-center">Seleccioná el servicio que querés reservar</p>
       <div className={`${isSingle ? 'flex flex-wrap justify-center' : `grid ${gridCols}`} gap-6`}>
         {services.map((s) => {
           const isSelected = bookingData.service?.id === s.id;
@@ -259,6 +259,10 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
   const textColor = b?.text_color || '#ffffff';
   const mutedColor = b?.muted_color || '#e6e6e6';
   const captionColor = b?.caption_color || '#e6e6e6';
+  const headerTitleColor = b?.header_title_color || textColor;
+  const headerDescriptionColor = b?.header_description_color || mutedColor;
+  const mainTitleColor = b?.main_title_color || textColor;
+  const mainDescriptionColor = b?.main_description_color || captionColor;
   const logoUrl = b?.logo_url || '';
   const logoShape = b?.logo_shape || 'circle';
   const title = b?.title || 'Reserva tu Turno';
@@ -280,6 +284,8 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
       root.style.setProperty('--booking-text', textColor);
       root.style.setProperty('--booking-text-muted', mutedColor);
       root.style.setProperty('--booking-caption', captionColor);
+      root.style.setProperty('--booking-main-title', mainTitleColor);
+      root.style.setProperty('--booking-main-description', mainDescriptionColor);
       root.style.setProperty('--booking-border', mutedColor + '33');
       root.style.setProperty('--booking-ring', primaryColor);
       root.style.setProperty('--booking-input-bg', cardBg);
@@ -339,8 +345,8 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
               </div>
             )}
             <div>
-              <span className="font-sans text-xl font-bold" style={{ color: textColor }}>{title}</span>
-              {subtitle && <p className="text-sm" style={{ color: mutedColor }}>{subtitle}</p>}
+              <span className="font-sans text-xl font-bold" style={{ color: headerTitleColor }}>{title}</span>
+              {subtitle && <p className="text-sm" style={{ color: headerDescriptionColor }}>{subtitle}</p>}
             </div>
           </div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
             {showShopButton && (
@@ -352,8 +358,8 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
               // así que el botón se camuflaba y parecía texto suelto.
               // Fondo translúcido + borde: contrasta con cualquier color de header.
               backgroundColor: 'rgba(255,255,255,0.18)',
-              color: textColor,
-              border: `1px solid ${textColor}55`,
+              color: headerTitleColor,
+              border: `1px solid ${headerTitleColor}55`,
               boxShadow: '0 2px 8px rgba(0,0,0,0.12)',
             }}
           >

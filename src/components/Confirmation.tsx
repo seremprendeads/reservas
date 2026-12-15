@@ -101,11 +101,11 @@ export function Confirmation() {
           <CheckCircle className="w-10 h-10 text-booking-primary" />
         </div>
 
-        <h1 className="text-3xl font-bold text-gray-800 mb-4 font-display">
+        <h1 className="text-3xl font-bold text-booking-main-title mb-4 font-display">
           {bookingData.paymentStatus === 'approved' ? 'Reserva confirmada' : 'Reserva registrada'}
         </h1>
 
-        <p className="text-gray-600 mb-8">
+        <p className="text-booking-main-description mb-8">
           {bookingData.paymentStatus === 'approved'
             ? 'Tu turno ha sido reservado exitosamente. Guarda tu codigo de reserva.'
             : `Tu turno quedó registrado y ${business?.name || 'el profesional'} te va a confirmar a la brevedad. Guarda tu codigo de reserva.`}

@@ -1322,6 +1322,10 @@ function useShopSubConfig<T>(key: 'banner' | 'popup' | 'social' | 'general' | 'c
         overlay_color: data.overlay_color,
         header_color: data.header_color,
         header_opacity: data.header_opacity,
+        header_title_color: data.header_title_color,
+        header_description_color: data.header_description_color,
+        main_title_color: data.main_title_color,
+        main_description_color: data.main_description_color,
         shop_config: { ...currentShopConfig, [key]: next },
       });
       return !error;

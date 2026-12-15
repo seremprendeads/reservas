@@ -39,6 +39,10 @@ export function AppearanceManager({
   // Antes se guardaba primaryColor, asi que el campo del panel no hacia nada.
   const [headerColor, setHeaderColor] = useState(branding?.header_color || branding?.card_bg_color || '#1f2937');
   const [headerOpacity, setHeaderOpacity] = useState(branding?.header_opacity ?? 26);
+  const [headerTitleColor, setHeaderTitleColor] = useState(branding?.header_title_color || branding?.text_color || '#ffffff');
+  const [headerDescriptionColor, setHeaderDescriptionColor] = useState(branding?.header_description_color || branding?.muted_color || '#e6e6e6');
+  const [mainTitleColor, setMainTitleColor] = useState(branding?.main_title_color || branding?.text_color || '#ffffff');
+  const [mainDescriptionColor, setMainDescriptionColor] = useState(branding?.main_description_color || branding?.caption_color || '#e6e6e6');
   const [saving, setSaving] = useState(false);
   const [selectedThemeId, setSelectedThemeId] = useState<string>('');
   const [templateJson, setTemplateJson] = useState('');
@@ -60,6 +64,10 @@ export function AppearanceManager({
     if (!branding) return;
     setHeaderColor(branding.header_color || branding.card_bg_color || '#1f2937');
     setHeaderOpacity(branding.header_opacity ?? 26);
+    setHeaderTitleColor(branding.header_title_color || branding.text_color || '#ffffff');
+    setHeaderDescriptionColor(branding.header_description_color || branding.muted_color || '#e6e6e6');
+    setMainTitleColor(branding.main_title_color || branding.text_color || '#ffffff');
+    setMainDescriptionColor(branding.main_description_color || branding.caption_color || '#e6e6e6');
   }, [branding]);
 
   const applyTheme = (themeId: string) => {
@@ -124,6 +132,10 @@ export function AppearanceManager({
       overlay_color: overlayColor,
       header_color: headerColor,
       header_opacity: headerOpacity,
+      header_title_color: headerTitleColor,
+      header_description_color: headerDescriptionColor,
+      main_title_color: mainTitleColor,
+      main_description_color: mainDescriptionColor,
     },
   });
 
@@ -184,6 +196,8 @@ export function AppearanceManager({
       'primary_color', 'background_color', 'card_bg_color', 'text_color',
       'muted_color', 'caption_color', 'background_image_url', 'bg_opacity',
       'overlay_color', 'header_color', 'header_opacity',
+      'header_title_color', 'header_description_color',
+      'main_title_color', 'main_description_color',
     ];
     if (!knownKeys.some(key => source[key] !== undefined)) {
       setTemplateError('No se encontraron campos de branding en el JSON.');
@@ -238,6 +252,10 @@ export function AppearanceManager({
       overlayColor,
       headerColor,
       headerOpacity,
+      headerTitleColor,
+      headerDescriptionColor,
+      mainTitleColor,
+      mainDescriptionColor,
     };
 
     try {
@@ -290,6 +308,18 @@ export function AppearanceManager({
 
       const headerOpacityValue = readOpacity('header_opacity');
       if (headerOpacityValue !== undefined) next.headerOpacity = headerOpacityValue;
+
+      const headerTitle = readColor('header_title_color');
+      if (headerTitle !== undefined) next.headerTitleColor = headerTitle;
+
+      const headerDescription = readColor('header_description_color');
+      if (headerDescription !== undefined) next.headerDescriptionColor = headerDescription;
+
+      const mainTitle = readColor('main_title_color');
+      if (mainTitle !== undefined) next.mainTitleColor = mainTitle;
+
+      const mainDescription = readColor('main_description_color');
+      if (mainDescription !== undefined) next.mainDescriptionColor = mainDescription;
     } catch (err) {
       setTemplateError(err instanceof Error ? err.message : 'No se pudo aplicar la plantilla.');
       return;
@@ -310,6 +340,10 @@ export function AppearanceManager({
     setOverlayColor(next.overlayColor);
     setHeaderColor(next.headerColor);
     setHeaderOpacity(next.headerOpacity);
+    setHeaderTitleColor(next.headerTitleColor);
+    setHeaderDescriptionColor(next.headerDescriptionColor);
+    setMainTitleColor(next.mainTitleColor);
+    setMainDescriptionColor(next.mainDescriptionColor);
     setSelectedThemeId('');
     showSuccess('Plantilla aplicada. Guardá la apariencia para confirmar.');
   };
@@ -333,6 +367,10 @@ export function AppearanceManager({
         overlay_color: overlayColor,
         header_color: headerColor,
         header_opacity: headerOpacity,
+        header_title_color: headerTitleColor,
+        header_description_color: headerDescriptionColor,
+        main_title_color: mainTitleColor,
+        main_description_color: mainDescriptionColor,
       };
 
       const { data: res, error } = await authInvoke('admin-update-branding', data);
@@ -350,6 +388,20 @@ export function AppearanceManager({
       setSaving(false);
     }
   };
+
+  const renderColorPicker = (label: string, value: string, set: (value: string) => void) => (
+    <div key={label} className="space-y-2">
+      <label className="text-xs font-medium text-foreground">{label}</label>
+      <div className="flex items-center gap-2.5">
+        <input type="color" value={value}
+          onChange={(e) => { set(e.target.value); setSelectedThemeId(''); }}
+          className="h-8 w-8 cursor-pointer rounded-xl border bg-transparent p-0.5 shrink-0" />
+        <Input type="text" value={value}
+          onChange={(e) => { set(e.target.value); setSelectedThemeId(''); }}
+          className="h-12 rounded-xl font-mono text-xs" />
+      </div>
+    </div>
+  );
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">
@@ -473,24 +525,28 @@ export function AppearanceManager({
               {[
                 { label: 'Principal (botones, acentos)', value: primaryColor, set: setPrimaryColor },
                 { label: 'Fondo de página', value: bgColor, set: setBgColor },
-                { label: 'Encabezado', value: headerColor, set: setHeaderColor },
+                { label: 'Encabezado (fondo)', value: headerColor, set: setHeaderColor },
                 { label: 'Tarjetas y pie', value: cardBgColor, set: setCardBgColor },
-                { label: 'Títulos', value: textColor, set: setTextColor },
-                { label: 'Subtítulos', value: mutedColor, set: setMutedColor },
+                { label: 'Títulos generales', value: textColor, set: setTextColor },
+                { label: 'Subtítulos generales', value: mutedColor, set: setMutedColor },
                 { label: 'Pasos e informativos', value: captionColor, set: setCaptionColor },
-              ].map(c => (
-                <div key={c.label} className="space-y-2">
-                  <label className="text-xs font-medium text-foreground">{c.label}</label>
-                  <div className="flex items-center gap-2.5">
-                    <input type="color" value={c.value}
-                      onChange={(e) => { c.set(e.target.value); setSelectedThemeId(''); }}
-                      className="h-8 w-8 cursor-pointer rounded-xl border bg-transparent p-0.5 shrink-0" />
-                    <Input type="text" value={c.value}
-                      onChange={(e) => { c.set(e.target.value); setSelectedThemeId(''); }}
-                      className="h-12 rounded-xl font-mono text-xs" />
-                  </div>
-                </div>
-              ))}
+              ].map(c => renderColorPicker(c.label, c.value, c.set))}
+
+              <Separator />
+
+              <div className="space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Encabezado (header)</p>
+                {renderColorPicker('Título', headerTitleColor, setHeaderTitleColor)}
+                {renderColorPicker('Texto / descripción', headerDescriptionColor, setHeaderDescriptionColor)}
+              </div>
+
+              <Separator />
+
+              <div className="space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Contenido principal (main)</p>
+                {renderColorPicker('Título', mainTitleColor, setMainTitleColor)}
+                {renderColorPicker('Texto / descripción', mainDescriptionColor, setMainDescriptionColor)}
+              </div>
             </CardContent>
           </Card>
 
@@ -511,7 +567,7 @@ export function AppearanceManager({
                 onChange={(e) => { setTemplateJson(e.target.value); setTemplateError(''); }}
                 rows={14}
                 spellCheck={false}
-                placeholder={'{\n  "version": 1,\n  "type": "reservas-branding",\n  "branding": {\n    "title": "Reserva tu Turno",\n    "subtitle": "Sistema de Reserva",\n    "logo_shape": "circle",\n    "primary_color": "#059669",\n    "background_color": "#111827",\n    "card_bg_color": "#1f2937",\n    "text_color": "#ffffff",\n    "muted_color": "#e6e6e6",\n    "caption_color": "#e6e6e6",\n    "bg_opacity": 80,\n    "overlay_color": "#111827",\n    "header_color": "#1f2937",\n    "header_opacity": 26\n  }\n}'}
+                placeholder={'{\n  "version": 1,\n  "type": "reservas-branding",\n  "branding": {\n    "title": "Reserva tu Turno",\n    "subtitle": "Sistema de Reserva",\n    "logo_shape": "circle",\n    "primary_color": "#059669",\n    "background_color": "#111827",\n    "card_bg_color": "#1f2937",\n    "text_color": "#ffffff",\n    "muted_color": "#e6e6e6",\n    "caption_color": "#e6e6e6",\n    "bg_opacity": 80,\n    "overlay_color": "#111827",\n    "header_color": "#1f2937",\n    "header_opacity": 26,\n    "header_title_color": "#ffffff",\n    "header_description_color": "#e6e6e6",\n    "main_title_color": "#ffffff",\n    "main_description_color": "#e6e6e6"\n  }\n}'}
                 className="w-full resize-y rounded-xl border border-border bg-background px-3 py-2 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-primary/30"
               />
               {templateError && (
@@ -617,6 +673,8 @@ export function AppearanceManager({
               setTextColor('#ffffff'); setMutedColor('#e6e6e6'); setCaptionColor('#e6e6e6');
               setOverlayColor('#111827'); setBgOpacity(80);
               setHeaderColor('#1f2937'); setHeaderOpacity(26);
+              setHeaderTitleColor('#ffffff'); setHeaderDescriptionColor('#e6e6e6');
+              setMainTitleColor('#ffffff'); setMainDescriptionColor('#e6e6e6');
               setSelectedThemeId('');
             }} title="Restaurar valores predeterminados">
               <RotateCcw className="w-5 h-5" />
@@ -628,7 +686,12 @@ export function AppearanceManager({
         <PhonePreview
           bgColor={bgColor}
           primaryColor={primaryColor}
+          headerColor={headerColor}
           headerOpacity={headerOpacity}
+          headerTitleColor={headerTitleColor}
+          headerDescriptionColor={headerDescriptionColor}
+          mainTitleColor={mainTitleColor}
+          mainDescriptionColor={mainDescriptionColor}
           logoUrl={logoUrl}
           logoShape={logoShape}
           title={title}
