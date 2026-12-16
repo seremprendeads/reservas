@@ -17,20 +17,48 @@ export function MaintenanceTab({ sections, updateSection, triggerUpload, uploadi
 
   return (
     <div className="space-y-5">
-      <label className="flex items-start gap-3 rounded-xl border p-4 cursor-pointer hover:bg-muted/40 transition-all duration-200">
-        <input
-          type="checkbox"
-          checked={m.enabled}
-          onChange={() => update({ enabled: !m.enabled })}
-          className="mt-0.5 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
-        />
-        <span>
-          <span className="block text-sm font-medium text-foreground">Activar página en construcción / mantenimiento</span>
-          <span className="block text-xs text-muted-foreground mt-0.5">
-            Mientras esté activa, los visitantes verán esta pantalla en lugar de tu sitio. Vos seguís viendo el constructor y la vista previa normalmente.
+      <div className="rounded-xl border p-4 space-y-3">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-sm font-medium text-foreground">Estado de la página</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {m.enabled
+                ? 'Los visitantes ven la pantalla de mantenimiento.'
+                : 'Los visitantes ven tu landing normalmente.'}
+            </p>
+          </div>
+          <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${
+            m.enabled
+              ? 'bg-amber-100 text-amber-700'
+              : 'bg-emerald-100 text-emerald-700'
+          }`}>
+            {m.enabled ? 'Habilitado' : 'Deshabilitado'}
           </span>
-        </span>
-      </label>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <Button
+            type="button"
+            variant={m.enabled ? 'default' : 'outline'}
+            onClick={() => update({ enabled: true })}
+            className={m.enabled ? 'bg-amber-600 text-white hover:bg-amber-700' : ''}
+          >
+            Habilitar
+          </Button>
+          <Button
+            type="button"
+            variant={!m.enabled ? 'default' : 'outline'}
+            onClick={() => update({ enabled: false })}
+            className={!m.enabled ? 'bg-emerald-600 text-white hover:bg-emerald-700' : ''}
+          >
+            Deshabilitar
+          </Button>
+        </div>
+
+        <p className="text-xs text-muted-foreground">
+          Mientras esté habilitada, los visitantes verán esta pantalla en lugar de tu sitio. Vos seguís viendo el constructor y la vista previa normalmente.
+        </p>
+      </div>
 
       {m.enabled && (
         <>
