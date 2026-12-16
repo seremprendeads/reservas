@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, Save, Loader2, Globe, Download } from 'lucide-react';
+import { Eye, Save, Loader2, Globe, Download, FileJson, FileText } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { Card, CardContent } from '../../../components/ui/card';
 import type { Business } from '../../../lib/supabase';
@@ -28,7 +28,6 @@ import { MaintenanceTab } from './tabs/MaintenanceTab';
 import { ShopInviteTab } from './tabs/ShopInviteTab';
 import { SeoMarketingTab } from './tabs/SeoMarketingTab';
 import { parseLandingTemplateJson } from '../lib/template-security';
-import { FileJson } from 'lucide-react';
 
 interface Props {
   business: Business | null;
@@ -213,6 +212,31 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                       <p className="text-sm text-foreground/60">
                         Pegá solo el JSON con <code className="text-xs bg-muted px-1 py-0.5 rounded">template</code>, <code className="text-xs bg-muted px-1 py-0.5 rounded">sections</code>, <code className="text-xs bg-muted px-1 py-0.5 rounded">theme</code>, <code className="text-xs bg-muted px-1 py-0.5 rounded">visible_sections</code>. Se aplica únicamente a esta landing.
                       </p>
+                    </div>
+                    <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 space-y-3">
+                      <div className="flex items-start gap-3">
+                        <FileText className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                        <div className="space-y-1">
+                          <h4 className="text-sm font-medium text-foreground">¿No tenés el JSON listo?</h4>
+                          <p className="text-xs text-foreground/60">
+                            Descargá el formulario, completalo con tus datos y compartilo con la IA junto con el prompt. Después pegá acá el JSON que te devuelva y aplicalo.
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <Button variant="outline" size="sm" asChild className="gap-1.5">
+                          <a href="/formulario-pagina-web-cliente.pdf" download="Formulario-Pagina-Web-Cliente.pdf">
+                            <Download className="h-4 w-4" />
+                            Descargar formulario PDF
+                          </a>
+                        </Button>
+                        <Button variant="outline" size="sm" asChild className="gap-1.5">
+                          <a href="/prompt-cliente-plantilla.md" download="prompt-cliente-plantilla.md">
+                            <FileText className="h-4 w-4" />
+                            Descargar prompt para IA
+                          </a>
+                        </Button>
+                      </div>
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-foreground mb-2">JSON de plantilla</label>

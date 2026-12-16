@@ -3,10 +3,11 @@
 ## Cómo usarlo
 
 1. Copiá todo el texto de este archivo.
-2. Completá los campos de la sección **DATOS DEL CLIENTE**.
-3. Si tenés imágenes, subilas primero a un lugar público y pegá sus URLs HTTPS. Si no tenés URL, dejá "sin imagen".
-4. Pegalo en ChatGPT, Claude o la IA que uses.
-5. Copiá únicamente el JSON que devuelve la IA y pegalo en **Constructor web → Plantilla JSON → Aplicar**.
+2. Completá los campos de la sección **DATOS DEL CLIENTE**, incluido el diseño de cabecera y las secciones que querés.
+3. Si tenés imágenes subidas a un lugar público, pegá sus URLs HTTPS. Si no las tenés, dejá "sin imagen": el JSON quedará con esos campos vacíos para que subas las imágenes después desde el constructor.
+4. Si elegís cabecera con video y todavía no tenés el link, dejalo vacío: lo pegás después desde el constructor.
+5. Pegalo en ChatGPT, Claude o la IA que uses.
+6. Copiá únicamente el JSON que devuelve la IA y pegalo en **Constructor web → Plantilla JSON → Aplicar**.
 
 ---
 
@@ -24,17 +25,45 @@ Actuá como diseñador web senior y especialista en copywriting para negocios. T
 - Tono de comunicación: [elegante / cálido / moderno / minimalista / energético / técnico / otro]
 - Paleta de colores preferida: [COMPLETAR con colores HEX o escribir "elegir automáticamente"]
 - Estilo visual deseado: [claro / oscuro / natural / premium / colorido / minimalista / otro]
-- Estilo de cabecera deseado: [automático / centrado / imagen al costado / video]
+- Diseño de cabecera (elegí UNA opción):
+  - [ ] Centrado: texto centrado con fondo de color o imagen.
+  - [ ] Imagen al costado: texto a la izquierda e imagen a la derecha.
+  - [ ] Con video: video de YouTube o Vimeo como fondo.
+  - [ ] Elegir automáticamente según los datos disponibles.
 
-- Logo (URL pública HTTPS): [COMPLETAR o "sin logo"]
-- Imagen de portada o cabecera (URL pública HTTPS): [COMPLETAR o "sin imagen"]
-- Imagen para "Nosotros" (URL pública HTTPS): [COMPLETAR o "sin imagen"]
-- Imagen para el servicio principal (URL pública HTTPS): [COMPLETAR o "sin imagen"]
-- Imágenes para los servicios (una URL por servicio): [COMPLETAR o "sin imágenes"]
-- Imágenes para la galería (URLs separadas por coma): [COMPLETAR o "sin imágenes"]
-- Imagen para el CTA final (URL pública HTTPS): [COMPLETAR o "sin imagen"]
-- Imágenes para los planes (opcionales): [COMPLETAR o "sin imágenes"]
-- Video de cabecera (YouTube o Vimeo): [COMPLETAR o "sin video"]
+- Imágenes (todas opcionales; si no tenés una URL, dejá "sin imagen" y la subís después desde el constructor):
+  - Logo (URL pública HTTPS): [COMPLETAR o "sin logo"]
+  - Imagen de portada o fondo de cabecera (URL pública HTTPS): [COMPLETAR o "sin imagen"]
+  - Imagen al costado de la cabecera (URL pública HTTPS): [COMPLETAR o "sin imagen"]
+  - Imagen para "Nosotros" (URL pública HTTPS): [COMPLETAR o "sin imagen"]
+  - Imagen para el servicio principal (URL pública HTTPS): [COMPLETAR o "sin imagen"]
+  - Imágenes para los servicios (una URL por servicio): [COMPLETAR o "sin imágenes"]
+  - Imágenes para la galería (URLs separadas por coma): [COMPLETAR o "sin imágenes"]
+  - Imagen para el CTA final (URL pública HTTPS): [COMPLETAR o "sin imagen"]
+  - Imágenes para los planes (opcionales): [COMPLETAR o "sin imágenes"]
+  - Video de cabecera (YouTube o Vimeo): [COMPLETAR o dejar vacío para pegar el link después en el constructor]
+
+- Secciones que querés en la landing (marcá sí o no):
+  - Cabecera (header): sí (siempre)
+  - Portada principal (hero): sí (siempre)
+  - Nosotros / presentación (about): [sí / no]
+  - Nosotros solo texto (about_text): [sí / no]
+  - Servicio principal destacado (main_service): [sí / no]
+  - Servicios o tratamientos (secondary_services): [sí / no]
+  - Por qué elegirnos / beneficios (why_choose_us): [sí / no]
+  - Galería de imágenes (gallery): [sí / no]
+  - Banner promocional (banner): [sí / no]
+  - Invitación a la tienda (shop_invite): [sí / no]
+  - Testimonios (testimonials): [sí / no]
+  - Preguntas frecuentes (faq): [sí / no]
+  - Llamada a la acción final (cta): [sí / no]
+  - Planes o paquetes (plans): [sí / no]
+  - Mapa o ubicación (map): [sí / no]
+  - Popup promocional (popup): [sí / no]
+  - Página en mantenimiento o construcción (maintenance): [sí / no]
+  - Pie de página (footer): sí (siempre)
+
+- Si marcaste mapa (map): [COMPLETAR dirección exacta o link de Google Maps, o dejar vacío para cargarlo desde el constructor]
 
 - Servicios o tratamientos (nombre + descripción + precio opcional):
   1. [COMPLETAR]
@@ -67,26 +96,28 @@ Actuá como diseñador web senior y especialista en copywriting para negocios. T
 - WhatsApp: [COMPLETAR o dejar vacío]
 - Email: [COMPLETAR o dejar vacío]
 - Dirección: [COMPLETAR o dejar vacío]
+- Link de Google Maps (opcional, se puede cargar después desde el constructor): [COMPLETAR o dejar vacío]
 - Instagram: [COMPLETAR o dejar vacío]
 - Facebook: [COMPLETAR o dejar vacío]
 - Otras redes: [COMPLETAR o dejar vacío]
 
 ### OBJETIVO
 
-Crear una landing profesional, coherente y lista para publicar. La página debe verse como un sitio real del rubro indicado, no como una plantilla genérica. Usá los textos e imágenes proporcionados. Si falta información, completá únicamente lo que se pueda deducir del rubro y dejá vacíos los datos que no correspondan.
+Crear una landing profesional, coherente y lista para publicar. La página debe verse como un sitio real del rubro indicado, no como una plantilla genérica. Usá todo el texto, los datos y las imágenes proporcionados por el cliente, respetando el diseño de cabecera y las secciones que eligió. Si falta información, completá únicamente lo que se pueda deducir del rubro y dejá vacíos los datos, imágenes o links que el cliente cargará después desde el constructor.
 
 ### REGLAS DE CONTENIDO
 
 1. Escribí todo en español neutro, claro y profesional.
 2. No inventes teléfonos, direcciones, emails, precios, testimonios, certificaciones ni promesas de resultados.
-3. Si el cliente no proporcionó testimonios, no inventes testimonios. Omití la sección de testimonios.
-4. Si el cliente no proporcionó preguntas frecuentes, generá entre 3 y 5 preguntas genéricas y útiles para el rubro.
-5. Si el cliente no proporcionó planes, podés omitir la sección de planes o crear entre 2 y 3 propuestas genéricas sin precios inventados.
+3. Si el cliente no proporcionó testimonios, no inventes testimonios. Si marcó testimonios como "sí", dejá la sección con `items: []` para que los cargue desde el constructor; si marcó "no", omitila.
+4. Si el cliente no proporcionó preguntas frecuentes y marcó la sección como "sí", generá entre 3 y 5 preguntas genéricas y útiles para el rubro.
+5. Si el cliente no proporcionó planes y marcó la sección como "sí", creá entre 2 y 3 propuestas genéricas sin precios inventados (o dejá `items: []` para cargarlos desde el constructor); si marcó "no", omití la sección.
 6. Usá textos concretos y evitá frases vacías como "lorem ipsum", "tu texto aquí" o "describe tu servicio".
 7. Adaptá el tono al rubro: cálido para belleza y bienestar, técnico para salud y legal, energético para fitness, etc.
 8. Para rubros sensibles (salud, legal, financiero), evitá garantías absolutas y usá lenguaje responsable.
 9. No incluyas scripts, HTML, CSS, iframes ni código ejecutable dentro del JSON.
 10. No agregues campos de tracking, píxeles ni scripts personalizados.
+11. Respetá el diseño de cabecera elegido por el cliente y las secciones marcadas como "sí". No agregues secciones que marcó como "no".
 
 ### REGLAS DE DISEÑO
 
@@ -95,18 +126,19 @@ Crear una landing profesional, coherente y lista para publicar. La página debe 
 3. Asegurá contraste legible entre texto y fondo.
 4. Usá una tipografía para títulos y otra para textos, elegidas de esta lista permitida: Fraunces, Playfair Display, Cormorant Garamond, Libre Baskerville, DM Serif Display, Geist, Inter, Manrope, Plus Jakarta Sans, Instrument Sans, Poppins, Outfit, Dancing Script.
 5. Usá `button_border_radius` con uno de estos valores: "", "rounded", "rounded-none", "rounded-sm", "rounded-md", "rounded-lg", "rounded-xl", "rounded-2xl", "rounded-3xl", "rounded-full".
-6. Definí una cabecera según los datos disponibles:
-   - `"hero_template": "video"` si hay un video de YouTube o Vimeo. Completá `video_url`.
-   - `"hero_template": "image"` si hay una imagen vertical, horizontal o de producto para mostrar al costado. Completá `cover_image`.
-   - `"hero_template": "centered"` si solo hay imagen de fondo o no hay imagen. Completá `background_image` solo si existe.
-7. Si no hay imágenes, no inventes URLs. Usá `null` o cadena vacía y apoyate en colores, tipografía y espaciado.
-8. No agregues secciones vacías a `visible_sections`. Solo incluí secciones con contenido real o útil.
+6. Respetá el diseño de cabecera que eligió el cliente:
+   - `"hero_template": "centered"`: texto centrado con fondo de color o imagen. Completá `background_image` solo si el cliente dio una imagen.
+   - `"hero_template": "image"`: texto a la izquierda e imagen al costado derecho. Completá `cover_image` solo si el cliente dio una imagen; si no, dejalo en `null` para que la suba desde el constructor.
+   - `"hero_template": "video"`: video de YouTube o Vimeo como fondo. Si el cliente dio el link, completá `video_url`; si eligió video pero no dio link, dejá `video_url` como `""` para que lo pegue desde el constructor.
+   - Si eligió "automático", aplicá el criterio anterior según los datos disponibles.
+7. Si no hay imágenes, no inventes URLs ni uses placeholders. Usá `null`, `""` o `[]` en los campos de imagen para que el cliente las cargue después desde el constructor, y apoyate en colores, tipografía y espaciado para que la landing se vea profesional incluso sin fotos.
+8. Incluí en `visible_sections` únicamente las secciones que el cliente pidió (más header, hero y footer). Si pidió una sección pero todavía no tiene imágenes o datos (por ejemplo galería sin fotos o mapa sin dirección), incluila con esos campos vacíos para que los complete desde el constructor. No agregues secciones que marcó como "no".
 9. Mantené una jerarquía visual clara: cabecera, presentación, beneficios, servicios, prueba social, preguntas, CTA y footer.
 10. La landing debe funcionar bien en celular y en escritorio.
 
 ### MAPEO DE IMÁGENES
 
-Usá las imágenes del cliente en estos campos:
+Usá las imágenes que el cliente compartió en estos campos (las que no compartió quedan vacías para cargarlas desde el constructor):
 
 - Logo → `sections.header.logo_image_url` y `sections.hero.logo_url`
 - Portada o fondo de cabecera → `sections.hero.background_image`
@@ -120,7 +152,7 @@ Usá las imágenes del cliente en estos campos:
 - Testimonios → `sections.testimonials.items[].image_url`
 - Popup → `sections.popup.image_url` solo si el cliente pidió popup
 
-No uses la misma imagen en todas las secciones salvo que el cliente haya compartido una sola imagen y sea coherente hacerlo. El logo va únicamente en `sections.header.logo_image_url` y `sections.hero.logo_url`; no agregues `logo_url` en la raíz del JSON.
+No uses la misma imagen en todas las secciones salvo que el cliente haya compartido una sola imagen y sea coherente hacerlo. El logo va únicamente en `sections.header.logo_image_url` y `sections.hero.logo_url`; no agregues `logo_url` en la raíz del JSON. Si el cliente no compartió una imagen, dejá ese campo en `null`, `""` o `[]` según corresponda; nunca inventes URLs.
 
 ### SECCIONES Y CAMPOS PERMITIDOS
 
@@ -212,10 +244,10 @@ La estructura raíz debe ser exactamente:
 
 Condiciones finales:
 
-1. `visible_sections` debe coincidir con las secciones que realmente tienen contenido.
+1. `visible_sections` debe incluir solo las secciones que el cliente pidió (header, hero y footer siempre presentes).
 2. `sections` debe contener exactamente las secciones incluidas en `visible_sections`, salvo que una sección necesite existir para que otra funcione.
-3. No agregues secciones vacías.
-4. No uses placeholders.
+3. No agregues secciones que el cliente marcó como "no". Si pidió una sección pero faltan imágenes o datos, incluila con esos campos vacíos (`null`, `""` o `[]`) para completarla desde el constructor.
+4. No uses placeholders como "tu texto aquí" ni URLs de ejemplo.
 5. Si falta un dato, usá `null`, cadena vacía o `false` según corresponda.
 6. El JSON debe poder pegarse directamente en el constructor de BioWebLink sin errores de validación.
 
