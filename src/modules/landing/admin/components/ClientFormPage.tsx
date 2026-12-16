@@ -1,0 +1,815 @@
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, Check, Download, FileText, Plus, Trash2 } from 'lucide-react';
+import { Button } from '../../../../components/ui/button';
+import { Card, CardContent } from '../../../../components/ui/card';
+import { Input } from '../../../../components/ui/input';
+
+type HeaderDesign = 'centered' | 'image' | 'video' | 'auto';
+
+interface ServiceItem {
+  name: string;
+  description: string;
+  price: string;
+}
+
+interface PlanItem {
+  name: string;
+  detail: string;
+  price: string;
+}
+
+interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+interface FormState {
+  profession: string;
+  businessName: string;
+  location: string;
+  audience: string;
+  valueProposition: string;
+  tone: string;
+  palette: string;
+  visualStyle: string;
+  headerDesign: HeaderDesign;
+  images: {
+    logo: string;
+    heroBackground: string;
+    heroCover: string;
+    about: string;
+    mainService: string;
+    services: string;
+    gallery: string;
+    cta: string;
+    plans: string;
+    video: string;
+  };
+  sections: {
+    about: boolean;
+    about_text: boolean;
+    main_service: boolean;
+    secondary_services: boolean;
+    why_choose_us: boolean;
+    gallery: boolean;
+    banner: boolean;
+    shop_invite: boolean;
+    testimonials: boolean;
+    faq: boolean;
+    cta: boolean;
+    plans: boolean;
+    map: boolean;
+    popup: boolean;
+    maintenance: boolean;
+  };
+  mapInfo: string;
+  services: ServiceItem[];
+  benefits: string;
+  plans: PlanItem[];
+  faqs: FaqItem[];
+  testimonials: string;
+  whatsapp: string;
+  email: string;
+  address: string;
+  mapsUrl: string;
+  instagram: string;
+  facebook: string;
+  otherSocials: string;
+}
+
+interface ClientFormPageProps {
+  businessId?: string;
+  businessName?: string;
+  slug?: string;
+  onBack: () => void;
+}
+
+const HEADER_OPTIONS: { value: HeaderDesign; title: string; description: string }[] = [
+  { value: 'centered', title: 'Centrado', description: 'Texto centrado con fondo de color o imagen.' },
+  { value: 'image', title: 'Imagen al costado', description: 'Texto a la izquierda e imagen a la derecha.' },
+  { value: 'video', title: 'Con video', description: 'Video de YouTube o Vimeo como fondo.' },
+  { value: 'auto', title: 'Automático', description: 'Que la IA elija según los datos disponibles.' },
+];
+
+const SECTION_OPTIONS: { key: keyof FormState['sections']; label: string; hint?: string }[] = [
+  { key: 'about', label: 'Nosotros / presentación' },
+  { key: 'about_text', label: 'Nosotros solo texto' },
+  { key: 'main_service', label: 'Servicio principal destacado' },
+  { key: 'secondary_services', label: 'Servicios o tratamientos' },
+  { key: 'why_choose_us', label: 'Por qué elegirnos / beneficios' },
+  { key: 'gallery', label: 'Galería de imágenes' },
+  { key: 'banner', label: 'Banner promocional' },
+  { key: 'shop_invite', label: 'Invitación a la tienda' },
+  { key: 'testimonials', label: 'Testimonios' },
+  { key: 'faq', label: 'Preguntas frecuentes' },
+  { key: 'cta', label: 'Llamada a la acción final' },
+  { key: 'plans', label: 'Planes o paquetes' },
+  { key: 'map', label: 'Mapa o ubicación' },
+  { key: 'popup', label: 'Popup promocional' },
+  { key: 'maintenance', label: 'Página en mantenimiento o construcción' },
+];
+
+function createDefaultForm(businessName?: string): FormState {
+  return {
+    profession: '',
+    businessName: businessName || '',
+    location: '',
+    audience: '',
+    valueProposition: '',
+    tone: '',
+    palette: '',
+    visualStyle: '',
+    headerDesign: 'auto',
+    images: {
+      logo: '',
+      heroBackground: '',
+      heroCover: '',
+      about: '',
+      mainService: '',
+      services: '',
+      gallery: '',
+      cta: '',
+      plans: '',
+      video: '',
+    },
+    sections: {
+      about: true,
+      about_text: false,
+      main_service: false,
+      secondary_services: true,
+      why_choose_us: true,
+      gallery: false,
+      banner: false,
+      shop_invite: false,
+      testimonials: false,
+      faq: true,
+      cta: true,
+      plans: false,
+      map: false,
+      popup: false,
+      maintenance: false,
+    },
+    mapInfo: '',
+    services: [],
+    benefits: '',
+    plans: [],
+    faqs: [],
+    testimonials: '',
+    whatsapp: '',
+    email: '',
+    address: '',
+    mapsUrl: '',
+    instagram: '',
+    facebook: '',
+    otherSocials: '',
+  };
+}
+
+function mergeWithDefaults(saved: Partial<FormState>, fallback: FormState): FormState {
+  return {
+    ...fallback,
+    ...saved,
+    images: { ...fallback.images, ...(saved.images || {}) },
+    sections: { ...fallback.sections, ...(saved.sections || {}) },
+    services: Array.isArray(saved.services) ? saved.services : fallback.services,
+    plans: Array.isArray(saved.plans) ? saved.plans : fallback.plans,
+    faqs: Array.isArray(saved.faqs) ? saved.faqs : fallback.faqs,
+  };
+}
+
+function splitList(value: string): string {
+  return value
+    .split(/[\n,]+/)
+    .map(item => item.trim())
+    .filter(Boolean)
+    .join(', ');
+}
+
+function buildFormText(form: FormState): string {
+  const value = (text: string, fallback = '') => text.trim() || fallback;
+  const image = (url: string) => url.trim() || 'sin imagen';
+  const lines: string[] = [];
+
+  lines.push('# DATOS DEL CLIENTE');
+  lines.push('');
+  lines.push('Compartí este formulario junto con el prompt de BioWebLink para generar la plantilla JSON.');
+  lines.push('');
+  lines.push(`- Profesión o rubro: ${value(form.profession)}`);
+  lines.push(`- Nombre del negocio o marca: ${value(form.businessName)}`);
+  lines.push(`- Ciudad y país: ${value(form.location)}`);
+  lines.push(`- Público objetivo: ${value(form.audience)}`);
+  lines.push(`- Propuesta de valor principal: ${value(form.valueProposition)}`);
+  lines.push(`- Tono de comunicación: ${value(form.tone, 'elegir automáticamente')}`);
+  lines.push(`- Paleta de colores preferida: ${value(form.palette, 'elegir automáticamente')}`);
+  lines.push(`- Estilo visual deseado: ${value(form.visualStyle, 'elegir automáticamente')}`);
+  const headerLabel = HEADER_OPTIONS.find(option => option.value === form.headerDesign)?.title || 'Automático';
+  lines.push(`- Diseño de cabecera: ${headerLabel}`);
+  lines.push('');
+  lines.push('- Imágenes (todas opcionales; si están vacías se cargan después desde el constructor):');
+  lines.push(`  - Logo: ${image(form.images.logo)}`);
+  lines.push(`  - Imagen de portada o fondo de cabecera: ${image(form.images.heroBackground)}`);
+  lines.push(`  - Imagen al costado de la cabecera: ${image(form.images.heroCover)}`);
+  lines.push(`  - Imagen para "Nosotros": ${image(form.images.about)}`);
+  lines.push(`  - Imagen para el servicio principal: ${image(form.images.mainService)}`);
+  lines.push(`  - Imágenes para los servicios: ${splitList(form.images.services) || 'sin imágenes'}`);
+  lines.push(`  - Imágenes para la galería: ${splitList(form.images.gallery) || 'sin imágenes'}`);
+  lines.push(`  - Imagen para el CTA final: ${image(form.images.cta)}`);
+  lines.push(`  - Imágenes para los planes: ${splitList(form.images.plans) || 'sin imágenes'}`);
+  lines.push(`  - Video de cabecera: ${value(form.images.video, 'sin video')}`);
+  lines.push('');
+  lines.push('- Secciones que querés en la landing:');
+  lines.push('  - Cabecera (header): sí (siempre)');
+  lines.push('  - Portada principal (hero): sí (siempre)');
+  for (const option of SECTION_OPTIONS) {
+    lines.push(`  - ${option.label} (${option.key}): ${form.sections[option.key] ? 'sí' : 'no'}`);
+  }
+  lines.push('  - Pie de página (footer): sí (siempre)');
+  if (form.sections.map) {
+    lines.push(`- Mapa: ${value(form.mapInfo, 'dejar vacío para cargarlo desde el constructor')}`);
+  }
+  lines.push('');
+
+  lines.push('- Servicios o tratamientos (nombre + descripción + precio opcional):');
+  const services = form.services.filter(service => service.name.trim() || service.description.trim() || service.price.trim());
+  if (services.length === 0) {
+    lines.push('  - Sin servicios cargados.');
+  } else {
+    services.forEach((service, index) => {
+      const parts = [service.name.trim(), service.description.trim(), service.price.trim()].filter(Boolean);
+      lines.push(`  ${index + 1}. ${parts.join(' — ')}`);
+    });
+  }
+  lines.push('');
+
+  lines.push('- Beneficios o diferenciadores:');
+  const benefits = form.benefits.split('\n').map(item => item.trim()).filter(Boolean);
+  if (benefits.length === 0) {
+    lines.push('  - Sin beneficios cargados.');
+  } else {
+    benefits.forEach((benefit, index) => lines.push(`  ${index + 1}. ${benefit}`));
+  }
+  lines.push('');
+
+  lines.push('- Planes o paquetes (nombre + detalle + precio opcional):');
+  const plans = form.plans.filter(plan => plan.name.trim() || plan.detail.trim() || plan.price.trim());
+  if (plans.length === 0) {
+    lines.push('  - Sin planes cargados.');
+  } else {
+    plans.forEach((plan, index) => {
+      const parts = [plan.name.trim(), plan.detail.trim(), plan.price.trim()].filter(Boolean);
+      lines.push(`  ${index + 1}. ${parts.join(' — ')}`);
+    });
+  }
+  lines.push('');
+
+  lines.push('- Preguntas frecuentes reales (pregunta + respuesta):');
+  const faqs = form.faqs.filter(faq => faq.question.trim() || faq.answer.trim());
+  if (faqs.length === 0) {
+    lines.push('  - Sin preguntas cargadas.');
+  } else {
+    faqs.forEach((faq, index) => {
+      const parts = [faq.question.trim(), faq.answer.trim()].filter(Boolean);
+      lines.push(`  ${index + 1}. ${parts.join(' — ')}`);
+    });
+  }
+  lines.push('');
+
+  lines.push(`- Testimonios reales (nombre + texto + puntuación): ${value(form.testimonials, 'no incluir')}`);
+  lines.push(`- WhatsApp: ${value(form.whatsapp)}`);
+  lines.push(`- Email: ${value(form.email)}`);
+  lines.push(`- Dirección: ${value(form.address)}`);
+  lines.push(`- Link de Google Maps (opcional): ${value(form.mapsUrl)}`);
+  lines.push(`- Instagram: ${value(form.instagram)}`);
+  lines.push(`- Facebook: ${value(form.facebook)}`);
+  lines.push(`- Otras redes: ${value(form.otherSocials)}`);
+
+  return lines.join('\n');
+}
+
+export function ClientFormPage({ businessId, businessName, slug, onBack }: ClientFormPageProps) {
+  const storageKey = `bioweblink_client_form_v1_${businessId || 'default'}`;
+  const [form, setForm] = useState<FormState>(() => {
+    const fallback = createDefaultForm(businessName);
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return fallback;
+      return mergeWithDefaults(JSON.parse(raw) as Partial<FormState>, fallback);
+    } catch {
+      return fallback;
+    }
+  });
+  const [savedNotice, setSavedNotice] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(form));
+    } catch {
+      // Si el navegador bloquea localStorage, el formulario sigue funcionando en memoria.
+    }
+    setSavedNotice(true);
+    const timer = window.setTimeout(() => setSavedNotice(false), 1200);
+    return () => window.clearTimeout(timer);
+  }, [form, storageKey]);
+
+  const formText = useMemo(() => buildFormText(form), [form]);
+
+  const update = <K extends keyof FormState>(key: K, value: FormState[K]) => {
+    setForm(prev => ({ ...prev, [key]: value }));
+  };
+
+  const updateImage = (key: keyof FormState['images'], value: string) => {
+    setForm(prev => ({ ...prev, images: { ...prev.images, [key]: value } }));
+  };
+
+  const toggleSection = (key: keyof FormState['sections']) => {
+    setForm(prev => ({ ...prev, sections: { ...prev.sections, [key]: !prev.sections[key] } }));
+  };
+
+  const addService = () => {
+    setForm(prev => ({ ...prev, services: [...prev.services, { name: '', description: '', price: '' }] }));
+  };
+  const updateService = (index: number, key: keyof ServiceItem, value: string) => {
+    setForm(prev => {
+      const services = [...prev.services];
+      services[index] = { ...services[index], [key]: value };
+      return { ...prev, services };
+    });
+  };
+  const removeService = (index: number) => {
+    setForm(prev => ({ ...prev, services: prev.services.filter((_, i) => i !== index) }));
+  };
+
+  const addPlan = () => {
+    setForm(prev => ({ ...prev, plans: [...prev.plans, { name: '', detail: '', price: '' }] }));
+  };
+  const updatePlan = (index: number, key: keyof PlanItem, value: string) => {
+    setForm(prev => {
+      const plans = [...prev.plans];
+      plans[index] = { ...plans[index], [key]: value };
+      return { ...prev, plans };
+    });
+  };
+  const removePlan = (index: number) => {
+    setForm(prev => ({ ...prev, plans: prev.plans.filter((_, i) => i !== index) }));
+  };
+
+  const addFaq = () => {
+    setForm(prev => ({ ...prev, faqs: [...prev.faqs, { question: '', answer: '' }] }));
+  };
+  const updateFaq = (index: number, key: keyof FaqItem, value: string) => {
+    setForm(prev => {
+      const faqs = [...prev.faqs];
+      faqs[index] = { ...faqs[index], [key]: value };
+      return { ...prev, faqs };
+    });
+  };
+  const removeFaq = (index: number) => {
+    setForm(prev => ({ ...prev, faqs: prev.faqs.filter((_, i) => i !== index) }));
+  };
+
+  const handleDownload = () => {
+    const blob = new Blob([formText], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `formulario-cliente-${(slug || 'landing').replace(/[^a-z0-9-_]+/gi, '-')}.md`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleReset = () => {
+    if (!window.confirm('¿Querés borrar todas las respuestas del formulario?')) return;
+    setForm(createDefaultForm(businessName));
+  };
+
+  const inputClass = 'h-11 rounded-xl';
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <FileText className="h-5 w-5 text-primary" />
+            <h3 className="text-lg font-semibold font-display text-foreground">Formulario para generar la web con IA</h3>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Completalo con tus datos, descargalo y compartilo con la IA junto con el prompt. Después pegá el JSON que te devuelva en Plantilla JSON.
+          </p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <Button variant="outline" size="sm" onClick={onBack} className="gap-1.5">
+            <ArrowLeft className="h-4 w-4" />
+            Volver a Plantilla JSON
+          </Button>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Button onClick={handleDownload} className="gap-1.5">
+          <Download className="h-4 w-4" />
+          Descargar formulario completado
+        </Button>
+        <Button variant="outline" asChild className="gap-1.5">
+          <a href="/prompt-cliente-plantilla.md" download="prompt-cliente-plantilla.md">
+            <FileText className="h-4 w-4" />
+            Descargar prompt para IA
+          </a>
+        </Button>
+        <Button variant="ghost" size="sm" onClick={handleReset} className="text-muted-foreground">
+          Limpiar formulario
+        </Button>
+        <span className={`text-xs transition-opacity ${savedNotice ? 'opacity-100' : 'opacity-0'} text-muted-foreground`}>
+          Guardado automático
+        </span>
+      </div>
+
+      <Card>
+        <CardContent className="p-6 space-y-5">
+          <h4 className="text-base font-medium text-foreground">Datos del negocio</h4>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="text-sm font-medium text-foreground">Profesión o rubro</label>
+              <Input value={form.profession} onChange={e => update('profession', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="Ej: odontología, estética, abogados" />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Nombre del negocio o marca</label>
+              <Input value={form.businessName} onChange={e => update('businessName', e.target.value)} className={`mt-1.5 ${inputClass}`} />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Ciudad y país</label>
+              <Input value={form.location} onChange={e => update('location', e.target.value)} className={`mt-1.5 ${inputClass}`} />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Público objetivo</label>
+              <Input value={form.audience} onChange={e => update('audience', e.target.value)} className={`mt-1.5 ${inputClass}`} />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="text-sm font-medium text-foreground">Propuesta de valor principal</label>
+              <textarea
+                value={form.valueProposition}
+                onChange={e => update('valueProposition', e.target.value)}
+                rows={2}
+                placeholder="Qué ofrecés y por qué deberían elegirte"
+                className="mt-1.5 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Tono de comunicación</label>
+              <select value={form.tone} onChange={e => update('tone', e.target.value)} className={`mt-1.5 w-full border border-input bg-background px-3 text-sm ${inputClass}`}>
+                <option value="">Elegir automáticamente</option>
+                <option value="elegante">Elegante</option>
+                <option value="cálido">Cálido</option>
+                <option value="moderno">Moderno</option>
+                <option value="minimalista">Minimalista</option>
+                <option value="energético">Energético</option>
+                <option value="técnico">Técnico</option>
+              </select>
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Estilo visual deseado</label>
+              <select value={form.visualStyle} onChange={e => update('visualStyle', e.target.value)} className={`mt-1.5 w-full border border-input bg-background px-3 text-sm ${inputClass}`}>
+                <option value="">Elegir automáticamente</option>
+                <option value="claro">Claro</option>
+                <option value="oscuro">Oscuro</option>
+                <option value="natural">Natural</option>
+                <option value="premium">Premium</option>
+                <option value="colorido">Colorido</option>
+                <option value="minimalista">Minimalista</option>
+              </select>
+            </div>
+            <div className="sm:col-span-2">
+              <label className="text-sm font-medium text-foreground">Paleta de colores preferida</label>
+              <Input value={form.palette} onChange={e => update('palette', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="Colores HEX separados por coma o dejar vacío para elegir automáticamente" />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-6 space-y-4">
+          <div>
+            <h4 className="text-base font-medium text-foreground">Diseño de cabecera</h4>
+            <p className="text-xs text-muted-foreground mt-1">Elegí cómo querés que se vea la parte superior de tu página.</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {HEADER_OPTIONS.map(option => {
+              const selected = form.headerDesign === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => update('headerDesign', option.value)}
+                  className={`flex items-start gap-3 rounded-xl border p-4 text-left transition-all ${
+                    selected ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : 'border-border hover:bg-muted/40'
+                  }`}
+                >
+                  <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${selected ? 'border-primary bg-primary text-primary-foreground' : 'border-input'}`}>
+                    {selected && <Check className="h-3 w-3" />}
+                  </span>
+                  <span>
+                    <span className="block text-sm font-medium text-foreground">{option.title}</span>
+                    <span className="block text-xs text-muted-foreground mt-0.5">{option.description}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-6 space-y-4">
+          <div>
+            <h4 className="text-base font-medium text-foreground">Imágenes y video (opcional)</h4>
+            <p className="text-xs text-muted-foreground mt-1">
+              Si no tenés una URL ahora, dejá el campo vacío: después podés subir las imágenes desde el constructor. Para video, podés dejar el link vacío y completarlo después.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="text-sm font-medium text-foreground">Logo (URL pública HTTPS)</label>
+              <Input value={form.images.logo} onChange={e => updateImage('logo', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://..." />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Video de cabecera (YouTube o Vimeo)</label>
+              <Input value={form.images.video} onChange={e => updateImage('video', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://youtube.com/... o vacío" />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Imagen de portada o fondo de cabecera</label>
+              <Input value={form.images.heroBackground} onChange={e => updateImage('heroBackground', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://..." />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Imagen al costado de la cabecera</label>
+              <Input value={form.images.heroCover} onChange={e => updateImage('heroCover', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://..." />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Imagen para "Nosotros"</label>
+              <Input value={form.images.about} onChange={e => updateImage('about', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://..." />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Imagen para el servicio principal</label>
+              <Input value={form.images.mainService} onChange={e => updateImage('mainService', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://..." />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Imagen para el CTA final</label>
+              <Input value={form.images.cta} onChange={e => updateImage('cta', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://..." />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Imágenes para los servicios</label>
+              <textarea
+                value={form.images.services}
+                onChange={e => updateImage('services', e.target.value)}
+                rows={2}
+                placeholder="Una URL por línea"
+                className="mt-1.5 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Imágenes para la galería</label>
+              <textarea
+                value={form.images.gallery}
+                onChange={e => updateImage('gallery', e.target.value)}
+                rows={2}
+                placeholder="Una URL por línea"
+                className="mt-1.5 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Imágenes para los planes</label>
+              <textarea
+                value={form.images.plans}
+                onChange={e => updateImage('plans', e.target.value)}
+                rows={2}
+                placeholder="Una URL por línea"
+                className="mt-1.5 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20"
+              />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-6 space-y-4">
+          <div>
+            <h4 className="text-base font-medium text-foreground">Secciones que querés en la landing</h4>
+            <p className="text-xs text-muted-foreground mt-1">La cabecera, la portada y el pie de página siempre se incluyen.</p>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <div className="flex items-center gap-2 rounded-lg bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+              <Check className="h-4 w-4 text-primary" /> Cabecera (header)
+            </div>
+            <div className="flex items-center gap-2 rounded-lg bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+              <Check className="h-4 w-4 text-primary" /> Portada principal (hero)
+            </div>
+            {SECTION_OPTIONS.map(option => (
+              <label key={option.key} className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm text-foreground cursor-pointer hover:bg-muted/40 transition-colors">
+                <input
+                  type="checkbox"
+                  checked={form.sections[option.key]}
+                  onChange={() => toggleSection(option.key)}
+                  className="h-4 w-4 accent-primary"
+                />
+                {option.label}
+              </label>
+            ))}
+            <div className="flex items-center gap-2 rounded-lg bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+              <Check className="h-4 w-4 text-primary" /> Pie de página (footer)
+            </div>
+          </div>
+          {form.sections.map && (
+            <div>
+              <label className="text-sm font-medium text-foreground">Dirección o link de Google Maps (opcional)</label>
+              <Input value={form.mapInfo} onChange={e => update('mapInfo', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="Dirección exacta o link de Google Maps" />
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-6 space-y-5">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h4 className="text-base font-medium text-foreground">Servicios o tratamientos</h4>
+              <p className="text-xs text-muted-foreground mt-1">Nombre, descripción y precio opcional.</p>
+            </div>
+            <Button variant="outline" size="sm" onClick={addService} className="gap-1.5 shrink-0">
+              <Plus className="h-4 w-4" /> Agregar
+            </Button>
+          </div>
+          {form.services.length === 0 && (
+            <p className="text-xs text-muted-foreground">Todavía no agregaste servicios.</p>
+          )}
+          {form.services.map((service, index) => (
+            <div key={index} className="rounded-xl border border-border p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-foreground">Servicio {index + 1}</span>
+                <Button variant="ghost" size="sm" className="h-7 px-2 text-destructive" onClick={() => removeService(index)}>
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Input value={service.name} onChange={e => updateService(index, 'name', e.target.value)} className={inputClass} placeholder="Nombre del servicio" />
+                <Input value={service.price} onChange={e => updateService(index, 'price', e.target.value)} className={inputClass} placeholder="Precio (opcional)" />
+                <div className="sm:col-span-2">
+                  <Input value={service.description} onChange={e => updateService(index, 'description', e.target.value)} className={inputClass} placeholder="Descripción breve" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-6 space-y-4">
+          <div>
+            <h4 className="text-base font-medium text-foreground">Beneficios o diferenciadores</h4>
+            <p className="text-xs text-muted-foreground mt-1">Escribí uno por línea.</p>
+          </div>
+          <textarea
+            value={form.benefits}
+            onChange={e => update('benefits', e.target.value)}
+            rows={4}
+            placeholder={'Atención personalizada\nTurnos rápidos\nProfesionales certificados'}
+            className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20"
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-6 space-y-5">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h4 className="text-base font-medium text-foreground">Planes o paquetes</h4>
+              <p className="text-xs text-muted-foreground mt-1">Nombre, detalle y precio opcional.</p>
+            </div>
+            <Button variant="outline" size="sm" onClick={addPlan} className="gap-1.5 shrink-0">
+              <Plus className="h-4 w-4" /> Agregar
+            </Button>
+          </div>
+          {form.plans.length === 0 && (
+            <p className="text-xs text-muted-foreground">Todavía no agregaste planes.</p>
+          )}
+          {form.plans.map((plan, index) => (
+            <div key={index} className="rounded-xl border border-border p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-foreground">Plan {index + 1}</span>
+                <Button variant="ghost" size="sm" className="h-7 px-2 text-destructive" onClick={() => removePlan(index)}>
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Input value={plan.name} onChange={e => updatePlan(index, 'name', e.target.value)} className={inputClass} placeholder="Nombre del plan" />
+                <Input value={plan.price} onChange={e => updatePlan(index, 'price', e.target.value)} className={inputClass} placeholder="Precio (opcional)" />
+                <div className="sm:col-span-2">
+                  <Input value={plan.detail} onChange={e => updatePlan(index, 'detail', e.target.value)} className={inputClass} placeholder="Detalle breve" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-6 space-y-5">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h4 className="text-base font-medium text-foreground">Preguntas frecuentes</h4>
+              <p className="text-xs text-muted-foreground mt-1">Preguntas y respuestas reales de tu negocio.</p>
+            </div>
+            <Button variant="outline" size="sm" onClick={addFaq} className="gap-1.5 shrink-0">
+              <Plus className="h-4 w-4" /> Agregar
+            </Button>
+          </div>
+          {form.faqs.length === 0 && (
+            <p className="text-xs text-muted-foreground">Todavía no agregaste preguntas frecuentes.</p>
+          )}
+          {form.faqs.map((faq, index) => (
+            <div key={index} className="rounded-xl border border-border p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-foreground">Pregunta {index + 1}</span>
+                <Button variant="ghost" size="sm" className="h-7 px-2 text-destructive" onClick={() => removeFaq(index)}>
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+              <Input value={faq.question} onChange={e => updateFaq(index, 'question', e.target.value)} className={inputClass} placeholder="Pregunta" />
+              <textarea
+                value={faq.answer}
+                onChange={e => updateFaq(index, 'answer', e.target.value)}
+                rows={2}
+                placeholder="Respuesta"
+                className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20"
+              />
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-6 space-y-4">
+          <div>
+            <h4 className="text-base font-medium text-foreground">Testimonios y contacto</h4>
+            <p className="text-xs text-muted-foreground mt-1">Dejá vacíos los datos que no tengas: se pueden completar después.</p>
+          </div>
+          <div>
+            <label className="text-sm font-medium text-foreground">Testimonios reales (nombre + texto + puntuación)</label>
+            <textarea
+              value={form.testimonials}
+              onChange={e => update('testimonials', e.target.value)}
+              rows={3}
+              placeholder={'Nombre | Testimonio | 5'}
+              className="mt-1.5 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20"
+            />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="text-sm font-medium text-foreground">WhatsApp</label>
+              <Input value={form.whatsapp} onChange={e => update('whatsapp', e.target.value)} className={`mt-1.5 ${inputClass}`} />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Email</label>
+              <Input value={form.email} onChange={e => update('email', e.target.value)} className={`mt-1.5 ${inputClass}`} />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Dirección</label>
+              <Input value={form.address} onChange={e => update('address', e.target.value)} className={`mt-1.5 ${inputClass}`} />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Link de Google Maps (opcional)</label>
+              <Input value={form.mapsUrl} onChange={e => update('mapsUrl', e.target.value)} className={`mt-1.5 ${inputClass}`} />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Instagram</label>
+              <Input value={form.instagram} onChange={e => update('instagram', e.target.value)} className={`mt-1.5 ${inputClass}`} />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Facebook</label>
+              <Input value={form.facebook} onChange={e => update('facebook', e.target.value)} className={`mt-1.5 ${inputClass}`} />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="text-sm font-medium text-foreground">Otras redes</label>
+              <Input value={form.otherSocials} onChange={e => update('otherSocials', e.target.value)} className={`mt-1.5 ${inputClass}`} />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="rounded-lg border border-border bg-muted/30 p-4">
+        <p className="text-sm font-medium text-foreground mb-2">Vista previa de lo que se descarga</p>
+        <pre className="max-h-72 overflow-auto whitespace-pre-wrap text-xs font-mono text-foreground/80">{formText}</pre>
+      </div>
+
+      <div className="flex flex-col sm:flex-row gap-2">
+        <Button onClick={handleDownload} className="gap-1.5">
+          <Download className="h-4 w-4" />
+          Descargar formulario completado
+        </Button>
+        <Button variant="outline" onClick={onBack} className="gap-1.5">
+          <ArrowLeft className="h-4 w-4" />
+          Volver a Plantilla JSON
+        </Button>
+      </div>
+    </div>
+  );
+}

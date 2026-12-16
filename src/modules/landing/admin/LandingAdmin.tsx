@@ -28,6 +28,7 @@ import { MaintenanceTab } from './tabs/MaintenanceTab';
 import { ShopInviteTab } from './tabs/ShopInviteTab';
 import { SeoMarketingTab } from './tabs/SeoMarketingTab';
 import { parseLandingTemplateJson } from '../lib/template-security';
+import { ClientFormPage } from './components/ClientFormPage';
 
 interface Props {
   business: Business | null;
@@ -127,6 +128,14 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
         </div>
       </div>
 
+      {activeTab === 'formulario_ia' ? (
+        <ClientFormPage
+          businessId={business?.id}
+          businessName={business?.name}
+          slug={slug}
+          onBack={() => setActiveTab('preset_json')}
+        />
+      ) : (
       <div className="flex gap-8">
 
         {/* Panel de edición — solo visible cuando hay tab activo */}
@@ -219,16 +228,14 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                         <div className="space-y-1">
                           <h4 className="text-sm font-medium text-foreground">¿No tenés el JSON listo?</h4>
                           <p className="text-xs text-foreground/60">
-                            Descargá el formulario, completalo con tus datos y compartilo con la IA junto con el prompt. Después pegá acá el JSON que te devuelva y aplicalo.
+                            Completá el formulario, descargalo y compartilo con la IA junto con el prompt. Después pegá acá el JSON que te devuelva y aplicalo.
                           </p>
                         </div>
                       </div>
                       <div className="flex flex-col gap-2">
-                        <Button variant="outline" size="sm" asChild className="w-full gap-1.5">
-                          <a href="/formulario-pagina-web-cliente.pdf" download="Formulario-Pagina-Web-Cliente.pdf">
-                            <Download className="h-4 w-4" />
-                            Descargar formulario PDF
-                          </a>
+                        <Button size="sm" onClick={() => setActiveTab('formulario_ia')} className="w-full gap-1.5">
+                          <FileText className="h-4 w-4" />
+                          Completar formulario con IA
                         </Button>
                         <Button variant="outline" size="sm" asChild className="w-full gap-1.5">
                           <a href="/prompt-cliente-plantilla.md" download="prompt-cliente-plantilla.md">
@@ -319,6 +326,7 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
         </div>
 
       </div>
+      )}
     </div>
   );
 }
