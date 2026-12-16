@@ -57,8 +57,8 @@ export function AboutTextSection({ aboutText, theme, ts, headingStyle, bodyStyle
 
   if (!hasImage) {
     return (
-      <section className="relative py-8 px-2 sm:px-4 lg:px-6" style={sectionStyle}>
-        <div className="max-w-6xl mx-auto">
+      <section className="relative py-8 px-6 sm:px-12 lg:px-24" style={sectionStyle}>
+        <div className="max-w-4xl mx-auto">
           {textBlock}
         </div>
       </section>
@@ -66,7 +66,7 @@ export function AboutTextSection({ aboutText, theme, ts, headingStyle, bodyStyle
   }
 
   return (
-    <section className="relative py-8 px-2 sm:px-4 lg:px-6" style={sectionStyle}>
+    <section className="relative py-8 px-4 sm:px-8 lg:px-12" style={sectionStyle}>
       <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
         <div className={imageOnRight && !isMobile ? 'md:order-2' : undefined}>
           <div className={`${ts.cardRadius} overflow-hidden ${ts.cardShadow}`}>
