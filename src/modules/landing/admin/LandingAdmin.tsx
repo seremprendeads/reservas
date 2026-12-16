@@ -223,14 +223,14 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                           </p>
                         </div>
                       </div>
-                      <div className="flex flex-col sm:flex-row gap-2">
-                        <Button variant="outline" size="sm" asChild className="gap-1.5">
+                      <div className="flex flex-col gap-2">
+                        <Button variant="outline" size="sm" asChild className="w-full gap-1.5">
                           <a href="/formulario-pagina-web-cliente.pdf" download="Formulario-Pagina-Web-Cliente.pdf">
                             <Download className="h-4 w-4" />
                             Descargar formulario PDF
                           </a>
                         </Button>
-                        <Button variant="outline" size="sm" asChild className="gap-1.5">
+                        <Button variant="outline" size="sm" asChild className="w-full gap-1.5">
                           <a href="/prompt-cliente-plantilla.md" download="prompt-cliente-plantilla.md">
                             <FileText className="h-4 w-4" />
                             Descargar prompt para IA
