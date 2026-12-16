@@ -10,6 +10,7 @@ import {
   corsHeaders,
 } from "../_shared/auth.ts";
 import { resolveLandingSlug } from "../_shared/slug.ts";
+import { sanitizeLandingContent } from "../_shared/landing-security.ts";
 
 // ============================================================================
 // admin-manage-landing
@@ -82,6 +83,14 @@ Deno.serve(async (req: Request) => {
       return jsonError("Acción inválida", 400);
     }
 
+    // El cliente ya valida, pero acá se revalida todo el contenido antes de
+    // guardarlo: límites de tamaño, claves peligrosas, URLs ejecutables y
+    // valores de estilo fuera de rango.
+    const content = sanitizeLandingContent(body);
+    if (!content.ok) {
+      return jsonError(content.error, 400);
+    }
+
     // ── Guardar o publicar ──────────────────────────────────────────────────
     const { data: business, error: businessError } = await supabase
       .from("businesses")
@@ -110,11 +119,11 @@ Deno.serve(async (req: Request) => {
     }
 
     const campos = {
-      sections: body.sections ?? {},
-      theme: body.theme ?? {},
-      template: body.template ?? "creative",
-      visible_sections: body.visible_sections ?? [],
-      logo_url: body.logo_url || null,
+      sections: content.value.sections,
+      theme: content.value.theme,
+      template: content.value.template,
+      visible_sections: content.value.visible_sections,
+      logo_url: content.value.logo_url,
       slug: slugResult.slug,
       updated_at: new Date().toISOString(),
     };

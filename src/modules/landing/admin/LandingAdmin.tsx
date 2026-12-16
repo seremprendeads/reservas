@@ -27,6 +27,7 @@ import { DesignTab } from './tabs/DesignTab';
 import { MaintenanceTab } from './tabs/MaintenanceTab';
 import { ShopInviteTab } from './tabs/ShopInviteTab';
 import { SeoMarketingTab } from './tabs/SeoMarketingTab';
+import { parseLandingTemplateJson } from '../lib/template-security';
 import { FileJson } from 'lucide-react';
 
 interface Props {
@@ -228,17 +229,19 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                     </Button>
                     <Button onClick={() => {
                       const ta = document.getElementById('preset-json-textarea') as HTMLTextAreaElement;
-                      const txt = ta?.value || '';
-                      if (!txt.trim()) { alert('Pegá el JSON primero'); return; }
-                      try {
-                        const parsed = JSON.parse(txt);
-                        if (parsed.template) setTemplate(parsed.template);
-                        if (parsed.sections) setSections(parsed.sections);
-                        if (parsed.theme) setTheme(parsed.theme);
-                        if (parsed.visible_sections) setVisibleSections(parsed.visible_sections);
-                        alert('Plantilla aplicada correctamente. Guardá desde el constructor.');
-                        ta.value = '';
-                      } catch(e) { alert('JSON inválido'); }
+                      const result = parseLandingTemplateJson(ta?.value || '');
+                      if (!result.ok) { alert(result.error); return; }
+
+                      if (result.value.template) setTemplate(result.value.template);
+                      if (result.value.sections) setSections(result.value.sections);
+                      if (result.value.theme) setTheme(result.value.theme);
+                      if (result.value.visible_sections) setVisibleSections(result.value.visible_sections);
+
+                      const warningText = result.warnings.length
+                        ? `\n\nAvisos de seguridad:\n${result.warnings.slice(0, 6).join('\n')}${result.warnings.length > 6 ? '\n…' : ''}`
+                        : '';
+                      alert(`Plantilla aplicada correctamente. Guardá desde el constructor.${warningText}`);
+                      ta.value = '';
                     }} className="w-full">
                       Aplicar a esta landing
                     </Button>

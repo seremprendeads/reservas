@@ -1,0 +1,432 @@
+{
+  "template": "creative",
+  "visible_sections": [
+    "header",
+    "hero",
+    "about",
+    "main_service",
+    "secondary_services",
+    "why_choose_us",
+    "gallery",
+    "testimonials",
+    "faq",
+    "cta",
+    "plans",
+    "map",
+    "footer"
+  ],
+  "theme": {
+    "primary_color": "#B08968",
+    "secondary_color": "#6B705C",
+    "bg_color": "#FAF7F2",
+    "text_color": "#1F1B16",
+    "button_color": "#1F1B16",
+    "footer_bg_color": "#1F1B16",
+    "footer_text_color": "#F5EFE6",
+    "social_icon_color": "#C9B8A8",
+    "service_icon_color": "#B08968",
+    "main_service_icon_color": "#B08968",
+    "main_service_icon_size": "48",
+    "button_border_radius": "rounded-full",
+    "font_heading": "Cormorant Garamond",
+    "font_body": "Manrope",
+    "font_heading_tracking": "",
+    "font_heading_line_height": "",
+    "font_body_tracking": "",
+    "font_body_line_height": "",
+    "about_bg_color": "#FAF7F2",
+    "about_text_bg_color": "#FFFFFF",
+    "main_service_bg_color": "#F1EAE0",
+    "secondary_services_bg_color": "#FAF7F2",
+    "secondary_services_card_bg_color": "#FFFFFF",
+    "why_choose_us_bg_color": "#FFFFFF",
+    "why_choose_us_card_bg_color": "#FAF7F2",
+    "why_choose_us_icon_color": "#B08968",
+    "gallery_bg_color": "#F1EAE0",
+    "testimonials_bg_color": "#FAF7F2",
+    "testimonials_card_bg_color": "#FFFFFF",
+    "testimonials_star_color": "#B08968",
+    "testimonials_star_empty_color": "#E7DED2",
+    "testimonials_avatar_bg_color": "#B08968",
+    "testimonials_avatar_gradient_from": "#B08968",
+    "testimonials_avatar_gradient_to": "#6B705C",
+    "testimonials_avatar_text_color": "#FFFFFF",
+    "faq_bg_color": "#FFFFFF",
+    "faq_item_bg_color": "#FAF7F2",
+    "map_bg_color": "#FAF7F2",
+    "cta_bg_color": "#1F1B16",
+    "plans_bg_color": "#FAF7F2",
+    "plans_card_bg_color": "#FFFFFF",
+    "header_title_color": "#1F1B16",
+    "header_subtitle_color": "#6B6257",
+    "header_text_color": "#4A423A",
+    "hero_title_color": "#FFFFFF",
+    "hero_subtitle_color": "#E6D8C6",
+    "hero_text_color": "#D8CBBB",
+    "about_title_color": "#1F1B16",
+    "about_subtitle_color": "#B08968",
+    "about_text_color": "#5B5147",
+    "about_text_title_color": "#1F1B16",
+    "about_text_subtitle_color": "#B08968",
+    "about_text_text_color": "#5B5147",
+    "main_service_title_color": "#1F1B16",
+    "main_service_subtitle_color": "#B08968",
+    "main_service_text_color": "#5B5147",
+    "secondary_services_title_color": "#1F1B16",
+    "secondary_services_subtitle_color": "#B08968",
+    "secondary_services_text_color": "#5B5147",
+    "why_choose_us_title_color": "#1F1B16",
+    "why_choose_us_subtitle_color": "#B08968",
+    "why_choose_us_text_color": "#5B5147",
+    "gallery_title_color": "#1F1B16",
+    "gallery_subtitle_color": "#B08968",
+    "gallery_text_color": "#5B5147",
+    "testimonials_title_color": "#1F1B16",
+    "testimonials_subtitle_color": "#B08968",
+    "testimonials_text_color": "#5B5147",
+    "faq_title_color": "#1F1B16",
+    "faq_subtitle_color": "#B08968",
+    "faq_text_color": "#5B5147",
+    "map_title_color": "#1F1B16",
+    "map_subtitle_color": "#B08968",
+    "map_text_color": "#5B5147",
+    "cta_title_color": "#FFFFFF",
+    "cta_text_color": "#E6D8C6",
+    "plans_title_color": "#1F1B16",
+    "plans_text_color": "#5B5147",
+    "footer_title_color": "#FFFFFF",
+    "footer_subtitle_color": "#C9B8A8",
+    "header_cta_bg": "#B08968",
+    "header_cta_color": "#FFFFFF",
+    "hero_primary_bg": "#B08968",
+    "hero_primary_color": "#FFFFFF",
+    "hero_secondary_bg": "#2A2520",
+    "hero_secondary_color": "#FFFFFF",
+    "cta_button_bg": "#B08968",
+    "cta_button_color": "#FFFFFF"
+  },
+  "sections": {
+    "header": {
+      "menu_items": [
+        { "label": "Inicio", "href": "#inicio" },
+        { "label": "Nosotros", "href": "#nosotros" },
+        { "label": "Servicios", "href": "#servicios" },
+        { "label": "Galería", "href": "#galeria" },
+        { "label": "Contacto", "href": "#contacto" }
+      ],
+      "cta_text": "Reservar turno",
+      "logo_title": "ÁUREA",
+      "logo_description": "Estudio de belleza & bienestar",
+      "logo_image_url": null,
+      "logo_shape": "square",
+      "logo_size": 100,
+      "background_image": null,
+      "background_fixed": false,
+      "background_position": "50% 50%"
+    },
+    "hero": {
+      "hero_template": "centered",
+      "logo_url": null,
+      "logo_caption": "BIENVENIDO A ÁUREA",
+      "title": "Belleza que se siente. Resultados que se ven.",
+      "subtitle": "Rituales de cuidado personal diseñados para vos.",
+      "description": "Un espacio íntimo donde la técnica, el detalle y el bienestar se encuentran para realzar tu belleza natural.",
+      "cta_text": "Reservar mi turno",
+      "cta_secondary_text": "Conocer el estudio",
+      "image_url": null,
+      "presentation_image_url": null,
+      "overlay_opacity": 40,
+      "primary_button_text": "Reservar mi turno",
+      "primary_button_url": "#contacto",
+      "secondary_button_text": "Conocer el estudio",
+      "secondary_button_url": "#nosotros",
+      "background_color": "#1F1B16",
+      "background_image": null,
+      "cover_image": null,
+      "video_url": "",
+      "logo_caption_size": null,
+      "logo_caption_color": null,
+      "title_size": null,
+      "title_color": "#FFFFFF",
+      "subtitle_size": null,
+      "subtitle_color": "#E6D8C6",
+      "description_size": null,
+      "description_color": "#D8CBBB",
+      "background_fixed": false,
+      "background_position": "50% 50%"
+    },
+    "about": {
+      "title": "Un espacio para reconectar",
+      "subtitle": "Sobre nosotros",
+      "description": "En ÁUREA creemos que el cuidado personal es un ritual. Combinamos técnicas profesionales con una atención cálida para que cada visita sea una pausa real en tu día.",
+      "image_url": "",
+      "alignment": "left",
+      "image_position": "right",
+      "background_image": null,
+      "background_fixed": false,
+      "background_position": "50% 50%",
+      "background_overlay_color": "",
+      "background_overlay_opacity": 0
+    },
+    "about_text": {
+      "title": "Nuestra filosofía",
+      "subtitle": "Menos rutina, más ritual",
+      "text": "Trabajamos con productos de alta calidad y protocolos personalizados. Escuchamos, observamos y diseñamos cada servicio según lo que tu piel, tu cabello y tu estilo necesitan.",
+      "alignment": "left",
+      "image_url": "",
+      "image_position": "left",
+      "background_image": null,
+      "background_fixed": false,
+      "background_position": "50% 50%",
+      "background_overlay_color": "",
+      "background_overlay_opacity": 0
+    },
+    "main_service": {
+      "icon": "Sparkles",
+      "title": "Ritual ÁUREA",
+      "subtitle": "Nuestro servicio estrella",
+      "description": "Una experiencia completa de belleza y bienestar: diagnóstico, tratamiento personalizado y finalización profesional.",
+      "image_url": "",
+      "background_image": null,
+      "background_fixed": false,
+      "background_position": "50% 50%",
+      "background_overlay_color": "",
+      "background_overlay_opacity": 0
+    },
+    "secondary_services": {
+      "title": "Servicios pensados para vos",
+      "subtitle": "Elegí tu experiencia",
+      "items": [
+        {
+          "icon": "Sparkles",
+          "image_url": null,
+          "title": "Belleza facial",
+          "description": "Limpieza profunda, hidratación y tratamientos personalizados."
+        },
+        {
+          "icon": "Heart",
+          "image_url": null,
+          "title": "Cuidado capilar",
+          "description": "Color, nutrición y diseño de acuerdo a tu estilo."
+        },
+        {
+          "icon": "Award",
+          "image_url": null,
+          "title": "Rituales corporales",
+          "description": "Masajes y tratamientos para relajar cuerpo y mente."
+        }
+      ],
+      "background_image": null,
+      "background_fixed": false,
+      "background_position": "50% 50%",
+      "background_overlay_color": "",
+      "background_overlay_opacity": 0
+    },
+    "why_choose_us": {
+      "title": "Por qué elegir ÁUREA",
+      "subtitle": "Detalles que hacen la diferencia",
+      "items": [
+        {
+          "icon": "Award",
+          "title": "Profesionales certificados",
+          "subtitle": "Equipo especializado",
+          "text": "Formación constante y técnicas actualizadas."
+        },
+        {
+          "icon": "Heart",
+          "title": "Atención personalizada",
+          "subtitle": "Cada persona es única",
+          "text": "Escuchamos tus necesidades antes de empezar."
+        },
+        {
+          "icon": "Star",
+          "title": "Productos premium",
+          "subtitle": "Calidad en cada detalle",
+          "text": "Trabajamos con marcas profesionales de alta gama."
+        }
+      ],
+      "background_image": null,
+      "background_fixed": false,
+      "background_position": "50% 50%",
+      "background_overlay_color": "",
+      "background_overlay_opacity": 0
+    },
+    "gallery": {
+      "title": "Nuestro trabajo",
+      "subtitle": "Un vistazo al estudio",
+      "images": [
+        { "url": "", "title": "Belleza natural", "description": "Resultados que respetan tu esencia." },
+        { "url": "", "title": "Detalle y técnica", "description": "Cada servicio, cuidado al máximo." },
+        { "url": "", "title": "Tu momento", "description": "Un espacio pensado para desconectar." }
+      ],
+      "overlay_color": "#1F1B16",
+      "background_image": null,
+      "background_fixed": false,
+      "background_position": "50% 50%",
+      "background_overlay_color": "",
+      "background_overlay_opacity": 0
+    },
+    "testimonials": {
+      "title": "Lo que dicen nuestras clientas",
+      "subtitle": "Experiencias reales",
+      "items": [
+        {
+          "name": "María L.",
+          "text": "Salí renovada y con la sensación de haber estado en un lugar que realmente se ocupa de mí.",
+          "rating": 5,
+          "image_url": null
+        },
+        {
+          "name": "Carolina P.",
+          "text": "La atención es impecable. Se nota el cuidado en cada detalle del lugar y del servicio.",
+          "rating": 5,
+          "image_url": null
+        },
+        {
+          "name": "Julieta R.",
+          "text": "El mejor ritual de belleza que probé. Volvería mil veces.",
+          "rating": 5,
+          "image_url": null
+        }
+      ],
+      "google_review_url": null,
+      "background_image": null,
+      "background_fixed": false,
+      "background_position": "50% 50%",
+      "background_overlay_color": "",
+      "background_overlay_opacity": 0
+    },
+    "faq": {
+      "title": "Preguntas frecuentes",
+      "subtitle": "Todo lo que necesitás saber",
+      "items": [
+        {
+          "question": "¿Cómo reservo un turno?",
+          "answer": "Podés reservar online desde esta página o escribirnos por WhatsApp."
+        },
+        {
+          "question": "¿Qué incluye el Ritual ÁUREA?",
+          "answer": "Incluye diagnóstico personalizado, tratamiento y finalización profesional."
+        },
+        {
+          "question": "¿Puedo reprogramar mi turno?",
+          "answer": "Sí, avisando con al menos 24 horas de anticipación."
+        }
+      ],
+      "background_image": null,
+      "background_fixed": false,
+      "background_position": "50% 50%",
+      "background_overlay_color": "",
+      "background_overlay_opacity": 0
+    },
+    "cta": {
+      "title": "Tu momento empieza hoy",
+      "description": "Reservá tu turno y viví una experiencia pensada para vos.",
+      "button_text": "Reservar turno",
+      "button_action": "booking",
+      "image_url": null,
+      "overlay_color": "#1F1B16",
+      "overlay_opacity": 60,
+      "background_fixed": false,
+      "background_position": "50% 50%"
+    },
+    "plans": {
+      "title": "Experiencias ÁUREA",
+      "items": [
+        {
+          "name": "Ritual Esencial",
+          "detail": "Una pausa para renovar tu energía.",
+          "image_url": null,
+          "bg_color": "#FFFFFF",
+          "text_color": "#1F1B16",
+          "button_color": "#B08968",
+          "features": [
+            { "icon": "Sparkles", "text": "Diagnóstico personalizado" },
+            { "icon": "Heart", "text": "Tratamiento facial" },
+            { "icon": "Star", "text": "Finalización con productos premium" }
+          ],
+          "total": "",
+          "button_text": "Reservar"
+        },
+        {
+          "name": "Ritual Completo",
+          "detail": "La experiencia ÁUREA de principio a fin.",
+          "image_url": null,
+          "bg_color": "#FAF7F2",
+          "text_color": "#1F1B16",
+          "button_color": "#1F1B16",
+          "features": [
+            { "icon": "Sparkles", "text": "Ritual facial y capilar" },
+            { "icon": "Heart", "text": "Masaje de relajación" },
+            { "icon": "Award", "text": "Asesoramiento de estilo" }
+          ],
+          "total": "",
+          "button_text": "Reservar"
+        }
+      ],
+      "background_image": null,
+      "background_fixed": false,
+      "background_position": "50% 50%",
+      "background_overlay_color": "",
+      "background_overlay_opacity": 0
+    },
+    "map": {
+      "title": "Encontranos",
+      "subtitle": "Te esperamos en el estudio",
+      "address": "Av. Siempre Viva 123, Buenos Aires",
+      "map_url": "",
+      "background_image": null,
+      "background_fixed": false,
+      "background_position": "50% 50%",
+      "background_overlay_color": "",
+      "background_overlay_opacity": 0
+    },
+    "footer": {
+      "address": "Av. Siempre Viva 123, Buenos Aires",
+      "phone": "+54 11 1234-5678",
+      "whatsapp": "+54 11 1234-5678",
+      "whatsapp_floating_enabled": true,
+      "email": "hola@aureaestudio.com",
+      "instagram": "",
+      "facebook": "",
+      "tiktok": "",
+      "x": "",
+      "linkedin": "",
+      "youtube": "",
+      "copyright": "© ÁUREA Estudio. Todos los derechos reservados.",
+      "logo_title": "ÁUREA",
+      "logo_description": "Estudio de belleza & bienestar",
+      "frases": "Cuidarte también es una forma de volver a vos.",
+      "background_image": null,
+      "background_fixed": false,
+      "background_position": "50% 50%",
+      "background_overlay_color": "",
+      "background_overlay_opacity": 0
+    },
+    "popup": {
+      "enabled": false,
+      "title": "",
+      "subtitle": "",
+      "description": "",
+      "button_text": "",
+      "button_url": "",
+      "image_url": null,
+      "overlay_color": "#1F1B16",
+      "overlay_opacity": 60,
+      "background_position": "50% 50%"
+    },
+    "maintenance": {
+      "enabled": false,
+      "mode": "construction",
+      "title": "Estamos preparando algo nuevo",
+      "message": "Muy pronto vas a poder conocer nuestro nuevo sitio.",
+      "image_url": null,
+      "bg_color": "#FAF7F2",
+      "text_color": "#1F1B16",
+      "accent_color": "#B08968",
+      "show_logo": true,
+      "show_contact": true,
+      "extra_text": ""
+    }
+  }
+}

@@ -2,6 +2,7 @@ import { Menu, X } from 'lucide-react';
 import type { LandingSections, LandingPage as LandingPageType, LandingTheme } from '../types';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
+import { safeHref } from '../lib/url-safety';
 
 type TemplateStyles = { headerStyle: string; buttonRadius: string };
 
@@ -96,7 +97,7 @@ export function Header({ s, theme, ts, scrolled, mobileMenuOpen, setMobileMenuOp
           {/* Desktop nav */}
           <nav className="hidden md:flex items-center gap-1">
             {(s.header.menu_items || []).map((item, i) => (
-              <a key={i} href={item.href} onClick={handleSmoothScroll}
+              <a key={i} href={safeHref(item.href, '#inicio')} onClick={handleSmoothScroll}
                 style={{ ...bodyStyle, color: menuTextColor, fontSize: fontSize(theme.header_text_size), ...textStyleExtras(theme, 'header_text') }}
                 className={`px-4 py-2 text-sm font-medium ${hasCustomText ? '' : 'opacity-60'} hover:opacity-100 transition-all duration-150 rounded-lg hover:bg-black/[0.03]`}>
                 {formatLabel(item.label)}
@@ -134,7 +135,7 @@ export function Header({ s, theme, ts, scrolled, mobileMenuOpen, setMobileMenuOp
           }}>
           <div className="px-5 py-5 space-y-1">
             {(s.header.menu_items || []).map((item, i) => (
-              <a key={i} href={item.href} onClick={handleSmoothScroll}
+              <a key={i} href={safeHref(item.href, '#inicio')} onClick={handleSmoothScroll}
                 style={{ color: theme.header_text_color || theme.text_color, ...bodyStyle, fontSize: fontSize(theme.header_text_size), ...textStyleExtras(theme, 'header_text') }}
                 className="block px-4 py-3 text-sm font-medium rounded-xl hover:bg-black/[0.03] transition-colors">
                 {formatLabel(item.label)}

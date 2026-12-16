@@ -2,6 +2,7 @@ import { MapPin } from 'lucide-react';
 import type { LandingSections, LandingTheme } from '../types';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
+import { safeIframeSrc } from '../lib/url-safety';
 
 type TemplateStyles = { sectionSpacing: string; cardRadius: string };
 
@@ -35,7 +36,8 @@ function getEmbedUrl(map: LandingSections['map']): string | null {
 
 export function MapSection({ map, theme, ts, headingStyle, bodyStyle }: MapSectionProps) {
   const embedUrl = getEmbedUrl(map);
-  if (!embedUrl) return null;
+  const safeEmbedUrl = safeIframeSrc(embedUrl);
+  if (!safeEmbedUrl) return null;
 
   return (
     <section className={`relative ${ts.sectionSpacing} px-5 sm:px-8 lg:px-12`} style={{ backgroundColor: map.background_image ? 'transparent' : theme.map_bg_color }}>
@@ -58,7 +60,7 @@ export function MapSection({ map, theme, ts, headingStyle, bodyStyle }: MapSecti
         </div>
         <div className={`${ts.cardRadius} overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.06)]`}>
           <iframe
-            src={embedUrl}
+            src={safeEmbedUrl}
             width="100%"
             height="400"
             style={{ border: 0 }}

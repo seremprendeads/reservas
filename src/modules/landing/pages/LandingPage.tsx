@@ -123,7 +123,12 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
     setMobileMenuOpen(false);
     const href = e.currentTarget.getAttribute('href');
     if (!href) return;
-    const target = document.querySelector(href);
+    let target: Element | null = null;
+    try {
+      target = document.querySelector(href);
+    } catch {
+      target = null;
+    }
     if (target) {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }

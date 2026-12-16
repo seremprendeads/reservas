@@ -3,6 +3,7 @@ import type { LandingSections, LandingTheme } from '../types';
 import { LegalFooterLinks } from '../../../components/legal/LegalFooterLinks';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
+import { safeHref } from '../lib/url-safety';
 
 type TemplateStyles = { buttonRadius: string; cardRadius: string };
 
@@ -106,7 +107,7 @@ export function FooterSection({ footer, menuItems, logoUrl, logoShape, logoSize,
             </h4>
             <nav className="space-y-2.5">
               {menuItems.map((item, i) => (
-                <a key={i} href={item.href} onClick={handleSmoothScroll}
+                <a key={i} href={safeHref(item.href, '#inicio')} onClick={handleSmoothScroll}
                   style={{ ...bodyStyle, opacity: 0.6, fontSize: fontSize(theme.footer_text_size), ...textStyleExtras(theme, 'footer_text') }}
                   className="block text-sm hover:opacity-100 transition-opacity duration-150">
                   {item.label}

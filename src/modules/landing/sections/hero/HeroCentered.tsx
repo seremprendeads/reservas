@@ -3,6 +3,7 @@ import type { LandingTheme } from '../../types';
 import type { TEMPLATE_STYLES } from '../../config';
 import { fontSize } from '../../lib/font-size';
 import { textStyleExtras } from '../../lib/text-style';
+import { safeHref } from '../../lib/url-safety';
 import { ParallaxImage } from '../../components/ParallaxImage';
 
 type TemplateStyles = typeof TEMPLATE_STYLES['creative'];
@@ -68,7 +69,7 @@ export function HeroCentered({ data, theme, ts, headingStyle, bodyStyle, handleS
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             {data.primary_button_text && (
               <a
-                href={data.primary_button_url || '#contacto'}
+                href={safeHref(data.primary_button_url, '#contacto')}
                 onClick={handleSmoothScroll}
                 className={`inline-flex items-center px-8 py-4 ${theme.button_border_radius} font-medium text-lg transition-all duration-200 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98]`}
                 style={{ backgroundColor: theme.hero_primary_bg || theme.button_color, color: theme.hero_primary_color || '#ffffff', fontSize: fontSize(theme.hero_primary_size), ...textStyleExtras(theme, 'hero_primary') }}
@@ -78,7 +79,7 @@ export function HeroCentered({ data, theme, ts, headingStyle, bodyStyle, handleS
             )}
             {data.secondary_button_text && (
               <a
-                href={data.secondary_button_url || '#nosotros'}
+                href={safeHref(data.secondary_button_url, '#nosotros')}
                 onClick={handleSmoothScroll}
                 className={`inline-flex items-center px-8 py-4 ${theme.button_border_radius} font-medium text-lg transition-all duration-200 border-2 border-white/25 text-white hover:border-white/50 hover:bg-white/[0.05]`}
                 style={{ backgroundColor: theme.hero_secondary_bg || undefined, color: theme.hero_secondary_color || undefined, fontSize: fontSize(theme.hero_secondary_size), ...textStyleExtras(theme, 'hero_secondary') }}
