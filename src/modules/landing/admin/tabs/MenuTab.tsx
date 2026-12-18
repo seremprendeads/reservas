@@ -2,9 +2,11 @@ import { Plus, Trash2, Circle, Square } from 'lucide-react';
 import { Button } from '../../../../components/ui/button';
 import { Input } from '../../../../components/ui/input';
 import { SectionTextStyleFields } from '../components/SectionTextStyleFields';
+import { SectionColorField } from '../components/SectionColorField';
 import { ButtonStyleFields } from '../components/ButtonStyleFields';
 import { Separator } from '../../../../components/ui/separator';
 import { cn } from '../../../../lib/utils';
+import { autoHeaderTextColor } from '../../lib/header-colors';
 import type { LandingSections, LandingTheme } from '../../types';
 
 interface MenuTabProps {
@@ -17,6 +19,8 @@ export function MenuTab({ sections, updateSection, theme, updateTheme, logoUrl, 
   const header = sections.header;
   const menuItems = header.menu_items || [];
   const logoSize = header.logo_size || 100;
+  const scrolledBgFallback = theme.header_bg_scrolled_color || '#ffffff';
+  const scrolledTextFallback = autoHeaderTextColor(theme, scrolledBgFallback);
   const setHeader = (patch: Partial<LandingSections['header']>) => updateSection('header', { ...header, ...patch });
 
   const addItem = () => {
@@ -137,7 +141,74 @@ export function MenuTab({ sections, updateSection, theme, updateTheme, logoUrl, 
         </Button>
       </div>
 
-      <SectionTextStyleFields sectionKey="header" theme={theme} updateTheme={updateTheme} />
+      <Separator />
+
+      <div className="space-y-4">
+        <div>
+          <label className="text-sm font-medium text-foreground">Fondos del menú</label>
+          <p className="text-[11px] text-muted-foreground leading-snug">
+            El menú queda fijo arriba al hacer scroll. Podés elegir un fondo para cada estado.
+          </p>
+        </div>
+        <SectionColorField
+          allowAuto
+          label="Fondo arriba (sin scroll)"
+          description="Vacío = automático según la plantilla (transparente o degradado)."
+          value={theme.header_bg_color || ''}
+          fallback={theme.bg_color || '#ffffff'}
+          onChange={v => updateTheme('header_bg_color', v)}
+        />
+        <SectionColorField
+          allowAuto
+          label="Fondo al hacer scroll"
+          description="Vacío = automático (blanco translúcido)."
+          value={theme.header_bg_scrolled_color || ''}
+          fallback="#ffffff"
+          onChange={v => updateTheme('header_bg_scrolled_color', v)}
+        />
+      </div>
+
+      <Separator />
+
+      <div className="space-y-4">
+        <div>
+          <label className="text-sm font-medium text-foreground">Letras del menú</label>
+          <p className="text-[11px] text-muted-foreground leading-snug">
+            Colores y tamaños de los textos del menú cuando está arriba del sitio.
+          </p>
+        </div>
+        <SectionTextStyleFields sectionKey="header" theme={theme} updateTheme={updateTheme} hideSeparator />
+        <div className="space-y-3">
+          <div>
+            <label className="text-sm font-medium text-foreground">Letras al hacer scroll</label>
+            <p className="text-[11px] text-muted-foreground leading-snug">
+              Se usan cuando el menú cambia de fondo al hacer scroll. En Automático se elige un color que contraste con el fondo.
+            </p>
+          </div>
+          <SectionColorField
+            allowAuto
+            label="Título"
+            value={theme.header_scrolled_title_color || ''}
+            fallback={scrolledTextFallback}
+            onChange={v => updateTheme('header_scrolled_title_color', v)}
+          />
+          <SectionColorField
+            allowAuto
+            label="Subtítulo"
+            value={theme.header_scrolled_subtitle_color || ''}
+            fallback={scrolledTextFallback}
+            onChange={v => updateTheme('header_scrolled_subtitle_color', v)}
+          />
+          <SectionColorField
+            allowAuto
+            label="Texto"
+            value={theme.header_scrolled_text_color || ''}
+            fallback={scrolledTextFallback}
+            onChange={v => updateTheme('header_scrolled_text_color', v)}
+          />
+        </div>
+      </div>
+
       <ButtonStyleFields baseKey="header_cta" label="Botón de contacto / Reservar" theme={theme} updateTheme={updateTheme} defaultBg={theme.button_color} />
     </div>
   );

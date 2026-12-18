@@ -153,6 +153,7 @@ export function DesignTab({ theme, updateTheme, businessId }: DesignTabProps) {
         updateTheme(`${baseKey}_transform`, '');
       });
     });
+    ['header_bg_color', 'header_bg_scrolled_color', 'header_scrolled_title_color', 'header_scrolled_subtitle_color', 'header_scrolled_text_color'].forEach(k => updateTheme(k, ''));
     updateTheme('why_choose_us_icon_size', '');
     ['header_cta', 'hero_primary', 'hero_secondary', 'shop_invite_button', 'cta_button'].forEach(base => {
       updateTheme(`${base}_bg`, '');

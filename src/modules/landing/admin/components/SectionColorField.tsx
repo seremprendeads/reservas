@@ -6,6 +6,7 @@ interface SectionColorFieldProps {
   fallback: string;
   onChange: (v: string) => void;
   description?: string;
+  allowAuto?: boolean;
 }
 
 /**
@@ -14,7 +15,7 @@ interface SectionColorFieldProps {
  * que ir a Diseño. Si el valor está vacío se muestra el color por defecto.
  */
 export function SectionColorField({
-  label, value, fallback, onChange, description,
+  label, value, fallback, onChange, description, allowAuto,
 }: SectionColorFieldProps) {
   const effective = value || fallback;
 
@@ -39,7 +40,7 @@ export function SectionColorField({
         />
         <button
           type="button"
-          onClick={() => onChange(fallback)}
+          onClick={() => onChange(allowAuto ? '' : fallback)}
           className="text-[11px] text-primary hover:underline"
         >
           Restablecer

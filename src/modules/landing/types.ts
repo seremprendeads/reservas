@@ -25,6 +25,7 @@ export interface LandingPopupPromotion {
   description: string | null;
   code: string;
   image_url: string;
+  applies_to?: 'shop' | 'reservas' | 'both';
   discount_type?: string;
   discount_value?: number;
 }
@@ -437,6 +438,11 @@ export interface LandingTheme {
   header_title_color?: string;
   header_subtitle_color?: string;
   header_text_color?: string;
+  header_bg_color?: string;
+  header_bg_scrolled_color?: string;
+  header_scrolled_title_color?: string;
+  header_scrolled_subtitle_color?: string;
+  header_scrolled_text_color?: string;
   hero_title_color?: string;
   hero_subtitle_color?: string;
   hero_text_color?: string;

@@ -30,6 +30,7 @@ interface SectionTextStyleFieldsProps {
   // vacío (heredar); el footer lo usa para volver al color de texto que ya
   // tenía (footer_text_color) en lugar de dejarlo sin definir.
   autoValues?: Partial<Record<Slot, string>>;
+  hideSeparator?: boolean;
 }
 
 /**
@@ -41,7 +42,7 @@ interface SectionTextStyleFieldsProps {
  * exactamente como antes.
  */
 export function SectionTextStyleFields({
-  sectionKey, theme, updateTheme, fallbacks, autoValues,
+  sectionKey, theme, updateTheme, fallbacks, autoValues, hideSeparator,
 }: SectionTextStyleFieldsProps) {
   const group = SECTION_TEXT_STYLE_GROUPS.find(g => g.key === sectionKey);
   if (!group) return null;
@@ -50,7 +51,7 @@ export function SectionTextStyleFields({
 
   return (
     <div className="space-y-4">
-      <Separator />
+      {!hideSeparator && <Separator />}
       <div>
         <label className="text-xs font-medium text-foreground mb-1 block">Tamaños y colores de texto</label>
         <p className="text-[11px] text-muted-foreground mb-3 leading-snug">

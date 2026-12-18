@@ -3,6 +3,7 @@ import type { LandingSections, LandingPage as LandingPageType, LandingTheme } fr
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
 import { safeHref } from '../lib/url-safety';
+import { autoHeaderTextColor, headerScrolledBackground } from '../lib/header-colors';
 
 type TemplateStyles = { headerStyle: string; buttonRadius: string };
 
@@ -21,34 +22,37 @@ interface HeaderProps {
 }
 
 export function Header({ s, theme, ts, scrolled, mobileMenuOpen, setMobileMenuOpen, handleSmoothScroll, headingStyle, bodyStyle, landing, isPreview }: HeaderProps) {
-  const headerBg = (() => {
-    if (ts.headerStyle === 'solid') {
-      return scrolled ? theme.bg_color : theme.bg_color;
-    }
-    if (ts.headerStyle === 'gradient') {
-      return scrolled
-        ? theme.primary_color
-        : `linear-gradient(135deg, ${theme.primary_color}, ${theme.secondary_color})`;
-    }
-    return scrolled ? theme.bg_color : 'transparent';
-  })();
+  const scrolledHeaderBg = headerScrolledBackground(theme, ts.headerStyle);
+  const useTopGradient = !scrolled && !theme.header_bg_color && ts.headerStyle === 'gradient';
+  const topBackgroundColor = theme.header_bg_color
+    || (!scrolled && ts.headerStyle === 'solid' ? theme.bg_color : 'transparent');
 
-  const headerTextColor = (() => {
-    if (ts.headerStyle === 'gradient' && !scrolled) return '#ffffff';
-    if (ts.headerStyle === 'transparent' && !scrolled) return '#ffffff';
-    return theme.text_color;
-  })();
+  const baseHeaderTextColor = theme.header_bg_color
+    ? autoHeaderTextColor(theme, theme.header_bg_color)
+    : ts.headerStyle === 'gradient' || ts.headerStyle === 'transparent'
+      ? '#ffffff'
+      : theme.text_color;
+  const scrolledTextColor = theme.header_scrolled_text_color
+    || autoHeaderTextColor(theme, scrolledHeaderBg);
 
-  // Colores propios de la sección del menú. Si no se definen, se usa el
-  // color que ya tenía el header. Cuando el usuario elige un color propio
-  // se saca la opacidad para que se vea tal cual lo eligió.
-  const menuTextColor = theme.header_text_color || headerTextColor;
-  const menuTitleColor = theme.header_title_color || menuTextColor;
-  const menuSubtitleColor = theme.header_subtitle_color || menuTextColor;
-  const hasCustomText = !!theme.header_text_color;
-  const hasCustomSubtitle = !!theme.header_subtitle_color;
+  const baseTextColor = theme.header_text_color || baseHeaderTextColor;
+  const menuTextColor = scrolled ? scrolledTextColor : baseTextColor;
+  const menuTitleColor = scrolled
+    ? (theme.header_scrolled_title_color || menuTextColor)
+    : (theme.header_title_color || menuTextColor);
+  const menuSubtitleColor = scrolled
+    ? (theme.header_scrolled_subtitle_color || menuTextColor)
+    : (theme.header_subtitle_color || menuTextColor);
+  const hasCustomText = scrolled ? !!theme.header_scrolled_text_color : !!theme.header_text_color;
+  const hasCustomSubtitle = scrolled ? !!theme.header_scrolled_subtitle_color : !!theme.header_subtitle_color;
 
-  const isTransparent = ts.headerStyle === 'transparent' && !scrolled;
+  const isTransparent = ts.headerStyle === 'transparent' && !scrolled && !theme.header_bg_color;
+
+  const mobileMenuBg = theme.header_bg_scrolled_color
+    || (ts.headerStyle === 'gradient' ? theme.primary_color : 'rgba(255,255,255,0.96)');
+  const mobileTextColor = scrolled
+    ? menuTextColor
+    : (theme.header_scrolled_text_color || autoHeaderTextColor(theme, mobileMenuBg));
 
   const navLogoUrl = s.header.logo_image_url || landing.logo_url;
 
@@ -58,9 +62,11 @@ export function Header({ s, theme, ts, scrolled, mobileMenuOpen, setMobileMenuOp
   return (
     <header className={`${isPreview ? 'absolute' : 'fixed'} top-0 left-0 right-0 z-50 transition-all duration-200 ${scrolled ? 'shadow-[0_1px_20px_rgba(0,0,0,0.06)]' : ''} ${scrolled ? 'backdrop-blur-xl' : ''}`}
       style={{
-        backgroundColor: scrolled ? (ts.headerStyle === 'gradient' ? headerBg : 'rgba(255,255,255,0.92)') : 'transparent',
-        backgroundImage: !scrolled && ts.headerStyle === 'gradient' ? headerBg : 'none',
-        color: headerTextColor,
+        backgroundColor: scrolled ? scrolledHeaderBg : topBackgroundColor,
+        backgroundImage: useTopGradient
+          ? `linear-gradient(135deg, ${theme.primary_color}, ${theme.secondary_color})`
+          : 'none',
+        color: menuTextColor,
       }}>
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
         <div className="flex items-center justify-between min-h-16 sm:min-h-[72px] py-1.5">
@@ -130,13 +136,13 @@ export function Header({ s, theme, ts, scrolled, mobileMenuOpen, setMobileMenuOp
       {mobileMenuOpen && (
         <div className="md:hidden border-t backdrop-blur-xl"
           style={{
-            backgroundColor: 'rgba(255,255,255,0.96)',
-            borderColor: `${theme.text_color}0a`,
+            backgroundColor: mobileMenuBg,
+            borderColor: `${mobileTextColor}0a`,
           }}>
           <div className="px-5 py-5 space-y-1">
             {(s.header.menu_items || []).map((item, i) => (
               <a key={i} href={safeHref(item.href, '#inicio')} onClick={handleSmoothScroll}
-                style={{ color: theme.header_text_color || theme.text_color, ...bodyStyle, fontSize: fontSize(theme.header_text_size), ...textStyleExtras(theme, 'header_text') }}
+                style={{ color: mobileTextColor, ...bodyStyle, fontSize: fontSize(theme.header_text_size), ...textStyleExtras(theme, 'header_text') }}
                 className="block px-4 py-3 text-sm font-medium rounded-xl hover:bg-black/[0.03] transition-colors">
                 {formatLabel(item.label)}
               </a>
