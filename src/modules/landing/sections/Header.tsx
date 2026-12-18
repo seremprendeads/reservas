@@ -71,7 +71,7 @@ export function Header({ s, theme, ts, scrolled, mobileMenuOpen, setMobileMenuOp
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
         <div className="flex items-center justify-between min-h-16 sm:min-h-[72px] py-1.5">
           {/* Logo */}
-          <a href="#inicio" onClick={handleSmoothScroll} className="flex items-center gap-3 shrink-0">
+          <a href="#inicio" onClick={handleSmoothScroll} className="flex items-center gap-3 min-w-0">
             {navLogoUrl ? (
               <img
                 src={navLogoUrl}
@@ -89,12 +89,12 @@ export function Header({ s, theme, ts, scrolled, mobileMenuOpen, setMobileMenuOp
               </span>
             )}
             {(s.header.logo_title || s.header.logo_description) && (
-              <div className="hidden sm:block">
+              <div className="min-w-0">
                 {s.header.logo_title && (
-                  <p style={{ ...headingStyle, color: menuTitleColor, fontSize: fontSize(theme.header_title_size), ...textStyleExtras(theme, 'header_title') }} className="text-sm leading-tight">{s.header.logo_title}</p>
+                  <p style={{ ...headingStyle, color: menuTitleColor, fontSize: fontSize(theme.header_title_size), ...textStyleExtras(theme, 'header_title') }} className="text-sm leading-tight truncate">{s.header.logo_title}</p>
                 )}
                 {s.header.logo_description && (
-                  <p style={{ ...bodyStyle, color: menuSubtitleColor, fontSize: fontSize(theme.header_subtitle_size), ...textStyleExtras(theme, 'header_subtitle') }} className={`text-xs leading-tight ${hasCustomSubtitle ? '' : 'opacity-50'}`}>{s.header.logo_description}</p>
+                  <p style={{ ...bodyStyle, color: menuSubtitleColor, fontSize: fontSize(theme.header_subtitle_size), ...textStyleExtras(theme, 'header_subtitle') }} className={`text-xs leading-tight truncate ${hasCustomSubtitle ? '' : 'opacity-50'}`}>{s.header.logo_description}</p>
                 )}
               </div>
             )}
