@@ -11,6 +11,7 @@ import {
   type PublicLegalInfo,
 } from '../../lib/legal';
 import { LegalFooterLinks } from '../../components/legal/LegalFooterLinks';
+import { BiowebLinkWatermark } from '../../components/BiowebLinkWatermark';
 import { BusinessIdentity, LegalDocument } from './documents';
 
 function lastUpdated(infoDate: string | null): string {
@@ -158,11 +159,9 @@ export function LegalPage({ doc }: { doc: LegalDocKey }) {
       </main>
 
       <footer className="border-t">
-        <div className="max-w-3xl mx-auto px-5 sm:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-muted-foreground">
+        <div className="max-w-3xl mx-auto px-5 sm:px-8 py-6 flex flex-col items-center gap-4 text-sm text-muted-foreground">
+          <BiowebLinkWatermark className="max-w-sm" />
           <LegalFooterLinks slug={info.slug} className="justify-center" linkClassName="hover:text-foreground" />
-          <a href="https://bioweblink.com" target="_blank" rel="noopener noreferrer" className="font-black tracking-tight opacity-50 hover:opacity-80 transition-opacity">
-            by BiowebLink
-          </a>
         </div>
       </footer>
     </div>

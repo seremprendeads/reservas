@@ -11,6 +11,7 @@ import { getLucideIcon } from '../lib/lucide-icon-map';
 import { useBusiness } from '../contexts/BusinessContext';
 import { useModuleAccess, ModuleBlockedScreen } from '../modules/subscription';
 import { LegalFooterLinks } from '../components/legal/LegalFooterLinks';
+import { BiowebLinkWatermark } from '../components/BiowebLinkWatermark';
 import { brandingFontStack, ensureGoogleFonts } from '../lib/google-fonts';
 
 // Paleta del ticket: recuadro crema con texto negro grisaceo. Se define acá y
@@ -494,20 +495,18 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
       </div>
 
       {/* Footer */}
-      <footer className="relative z-10 py-5 border-t" style={{ backgroundColor: cardBg, borderColor: `${textColor}10` }}>
-        <div className="max-w-6xl mx-auto px-6 flex items-center justify-between">
+      <footer className="relative z-10 py-6 border-t" style={{ backgroundColor: cardBg, borderColor: `${textColor}10` }}>
+        <div className="max-w-6xl mx-auto px-6">
+          <BiowebLinkWatermark className="max-w-sm mx-auto" />
+        </div>
+        <div className="max-w-6xl mx-auto px-6 mt-4 flex items-center justify-between">
           <div className="flex items-center gap-1.5 text-xs" style={{ color: captionColor }}>
             <MapPin className="w-3 h-3" />
             Buenos Aires, Argentina
           </div>
-          <div className="flex items-center gap-3">
-            <p className="text-xs" style={{ color: captionColor }}>
-              Pagos seguros con Mercado Pago
-            </p>
-            <a href="https://bioweblink.com" target="_blank" rel="noopener noreferrer" className="text-sm font-black tracking-tight opacity-30 hover:opacity-60 transition-opacity" style={{ color: captionColor }}>
-              by BiowebLink
-            </a>
-          </div>
+          <p className="text-xs" style={{ color: captionColor }}>
+            Pagos seguros con Mercado Pago
+          </p>
         </div>
         {/* Enlaces legales del negocio */}
         <div className="max-w-6xl mx-auto px-6 mt-3">

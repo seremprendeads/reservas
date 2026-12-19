@@ -5,6 +5,7 @@ import { supabase } from '../../../lib/supabase';
 import { BioProfile, BioLink, isPromoIcon, promoLabelFromIcon } from '../types';
 import { getBioTextStyle } from '../text-styles';
 import { ensureGoogleFonts } from '../../../lib/google-fonts';
+import { BiowebLinkWatermark } from '../../../components/BiowebLinkWatermark';
 
 const ICON_MAP: Record<string, string> = {};
 
@@ -299,19 +300,7 @@ const socialLinks = [
 
         {/* Footer */}
         <footer className="mt-12 w-full">
-          <a
-            href="https://bioweblink.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex w-full flex-col items-center gap-1 rounded-2xl border border-black/10 px-6 py-4 shadow-sm transition-transform duration-300 hover:scale-[1.01]"
-            style={{
-              background: 'linear-gradient(135deg, #F5F0E6 0%, #E9E3D8 100%)',
-              color: '#2E2923',
-            }}
-          >
-            <span className="text-xl font-black tracking-tight">Powered by BiowebLink</span>
-            <span className="text-[10px] tracking-widest">Tu Presencia Online</span>
-          </a>
+          <BiowebLinkWatermark />
         </footer>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { MapPin, Phone, Mail, Instagram, Facebook } from 'lucide-react';
 import type { LandingSections, LandingTheme } from '../types';
 import { LegalFooterLinks } from '../../../components/legal/LegalFooterLinks';
+import { BiowebLinkWatermark } from '../../../components/BiowebLinkWatermark';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
 import { safeHref } from '../lib/url-safety';
@@ -200,12 +201,11 @@ export function FooterSection({ footer, menuItems, logoUrl, logoShape, logoSize,
                 </a>
               )}
             </div>
-            <a href="https://bioweblink.com" target="_blank" rel="noopener noreferrer" className="inline-block mt-8 group">
-                <span style={{ ...bodyStyle, color: footerTextColor, fontSize: fontSize(theme.footer_text_size), ...textStyleExtras(theme, 'footer_text') }} className="text-sm font-black tracking-tight opacity-30 group-hover:opacity-60 transition-opacity">
-                by BiowebLink
-              </span>
-            </a>
           </div>
+        </div>
+
+        <div className="mb-10 flex justify-center px-4">
+          <BiowebLinkWatermark className="max-w-sm" />
         </div>
 
         <div style={{ borderTop: `1px solid ${footerTextColor}10` }} className="pt-8 text-center">
