@@ -130,7 +130,7 @@ export function useLandingCrud({ business }: UseLandingCrudOptions): UseLandingC
       await loadLanding();
       setSaveMessage({
         type: 'success',
-        text: synced ? 'Guardado y publicado. Colores y tipografías sincronizados.' : 'Guardado y publicado',
+        text: synced ? 'Guardado y publicado. Estilos y planes sincronizados.' : 'Guardado y publicado',
       });
       return res.id || null;
     } catch (err) {
@@ -165,7 +165,7 @@ export function useLandingCrud({ business }: UseLandingCrudOptions): UseLandingC
       setSaveMessage({
         type: 'success',
         text: synced
-          ? 'Landing publicada y estilos sincronizados'
+          ? 'Landing publicada con estilos y planes sincronizados'
           : 'Landing publicada correctamente',
       });
     } catch (err) {

@@ -104,6 +104,7 @@ export type Service = {
   image_url: string | null;
   is_active: boolean;
   sort_order: number;
+  landing_plan_index?: number | null;
   pack?: ServicePack | null;
   created_at: string;
 };

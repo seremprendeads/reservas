@@ -12,6 +12,7 @@ import {
 import { resolveLandingSlug } from "../_shared/slug.ts";
 import { sanitizeLandingContent } from "../_shared/landing-security.ts";
 import { buildBrandingSync, mergeBioTextStyles } from "../_shared/theme-sync.ts";
+import { buildPlanServices } from "../_shared/plan-services.ts";
 
 // ============================================================================
 // admin-manage-landing
@@ -118,6 +119,79 @@ Deno.serve(async (req: Request) => {
       }
 
       return { ok: true as const, bioUpdated };
+    };
+
+    // Refleja la seccion Planes en servicios de Reservas (con su pack), sin
+    // tocar los servicios creados manualmente (landing_plan_index IS NULL).
+    const syncPlansToServices = async (sections: unknown) => {
+      const desired = buildPlanServices(sections);
+      const desiredIndexes = new Set(desired.map(plan => plan.index));
+
+      const { data: existing, error: existingError } = await supabase
+        .from("services")
+        .select("id, landing_plan_index")
+        .eq("business_id", businessId)
+        .not("landing_plan_index", "is", null);
+      if (existingError) throw existingError;
+
+      const rows = existing ?? [];
+      const byIndex = new Map<number, string>();
+      for (const row of rows) {
+        const index = Number(row.landing_plan_index);
+        if (Number.isInteger(index)) byIndex.set(index, row.id);
+      }
+
+      const toDelete = rows
+        .filter(row => !desiredIndexes.has(Number(row.landing_plan_index)))
+        .map(row => row.id);
+
+      if (toDelete.length > 0) {
+        const { error } = await supabase
+          .from("services")
+          .delete()
+          .in("id", toDelete)
+          .eq("business_id", businessId);
+        if (error) throw error;
+      }
+
+      let created = 0;
+      let updated = 0;
+
+      for (const plan of desired) {
+        const currentId = byIndex.get(plan.index);
+        const payload = {
+          name: plan.name,
+          description: plan.description,
+          price: plan.price,
+          image_url: plan.image_url,
+          pack: plan.pack,
+          sort_order: plan.sort_order,
+        };
+
+        if (currentId) {
+          const { error } = await supabase
+            .from("services")
+            .update(payload)
+            .eq("id", currentId)
+            .eq("business_id", businessId);
+          if (error) throw error;
+          updated += 1;
+        } else {
+          const { error } = await supabase
+            .from("services")
+            .insert({
+              ...payload,
+              business_id: businessId,
+              landing_plan_index: plan.index,
+              currency: "ARS",
+              is_active: true,
+            });
+          if (error) throw error;
+          created += 1;
+        }
+      }
+
+      return { created, updated, deleted: toDelete.length };
     };
 
     // ── Leer ────────────────────────────────────────────────────────────────
@@ -249,7 +323,12 @@ Deno.serve(async (req: Request) => {
 
     const synced = await syncThemeToModules(content.value.theme);
     if (!synced.ok) throw new Error(synced.error);
-    const themeSynced = { branding: true as const, bio: synced.bioUpdated };
+    const plansSynced = await syncPlansToServices(content.value.sections);
+    const themeSynced = {
+      branding: true as const,
+      bio: synced.bioUpdated,
+      plans: plansSynced,
+    };
 
     const { data: actualizada } = await supabase
       .from("landing_pages")

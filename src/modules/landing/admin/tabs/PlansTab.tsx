@@ -74,8 +74,9 @@ export function PlansTab({ sections, updateSection, triggerUpload, uploadingImag
         onChange={v => updateTheme('plans_card_bg_color', v)}
       />
       <p className="text-xs text-muted-foreground">
-        Cada plan que agregues acá se muestra como una tarjeta con un botón "Reservar". Al tocarlo, se abre WhatsApp
-        (el número que cargaste en Footer) con un mensaje que ya incluye el nombre del plan.
+        Cada plan que agregues acá se muestra como una tarjeta con un botón "Reservar". Si el negocio tiene Reservas
+        activo, el botón lleva a esa página y al guardar la landing los planes se copian como servicios reservables
+        con su pack (nombre, detalle, imagen, colores, servicios incluidos y total como precio).
       </p>
       {!sections.footer.whatsapp && (
         <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
