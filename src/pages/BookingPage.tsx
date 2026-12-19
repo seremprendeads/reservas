@@ -109,7 +109,7 @@ function ServiceCards({ services, onSelect }: { services: Service[]; onSelect: (
                   <span className="text-sm" style={{ color: CARD.textoSuave }}>
                     {duracion || 'Turno'}
                   </span>
-                  <span className="font-display text-xl font-bold tabular-nums" style={{ color: CARD.texto }}>
+                  <span className="text-2xl font-extrabold tabular-nums" style={{ color: CARD.texto, fontFamily: 'var(--booking-font-body)' }}>
                     ${s.price.toLocaleString('es-AR')}
                   </span>
                 </div>
