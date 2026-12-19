@@ -409,7 +409,7 @@ export function AdminPage() {
             className="flex w-full items-center justify-center gap-2 border-t border-border bg-card/95 px-4 py-3 text-sm font-semibold text-foreground backdrop-blur-md transition-colors hover:bg-muted/40"
           >
             <Menu className="h-4 w-4" />
-            Constructor de sitio web
+            Constructor de sitios web
           </button>
 
           <div className="flex items-center justify-between border-t border-border bg-card/95 backdrop-blur-md px-6 py-2.5">

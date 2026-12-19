@@ -36,9 +36,9 @@ export const adminModules: AdminModuleEntry[] = [
   {
     id: 'landing',
     component: LandingAdmin,
-    navLabel: 'Constructor de sitio web',
+    navLabel: 'Constructor de sitios web',
     navIcon: <Sparkles className="h-5 w-5" />,
-    viewTitle: 'Constructor de sitio web',
+    viewTitle: 'Constructor de sitios web',
     navPosition: 9,
   },
   {
