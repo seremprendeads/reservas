@@ -14,8 +14,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['Newsreader', 'Georgia', 'serif'],
+        sans: ['var(--booking-font-body, Inter)', 'system-ui', 'sans-serif'],
+        display: ['var(--booking-font-heading, Newsreader)', 'Georgia', 'serif'],
         ui: ['Geist', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
       },

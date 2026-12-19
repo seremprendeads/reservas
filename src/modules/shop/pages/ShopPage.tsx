@@ -10,6 +10,7 @@ import { ProductImageSlider } from '../components/ProductImageSlider';
 import { CartToast } from '../components/CartToast';
 import { useModuleAccess, ModuleBlockedScreen } from '../../subscription';
 import { LegalFooterLinks } from '../../../components/legal/LegalFooterLinks';
+import { brandingFontStack, ensureGoogleFonts } from '../../../lib/google-fonts';
 
 declare global {
   interface Window {
@@ -952,6 +953,39 @@ function useShopConfig() {
   return config;
 }
 
+function useShopFonts() {
+  const { business } = useBusiness();
+  const [fonts, setFonts] = useState({ heading: 'Newsreader', body: 'Inter' });
+
+  useEffect(() => {
+    if (!business?.id) return;
+    supabase
+      .from('branding')
+      .select('font_heading, font_body')
+      .eq('business_id', business.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!data) return;
+        setFonts({
+          heading: data.font_heading || 'Newsreader',
+          body: data.font_body || 'Inter',
+        });
+      });
+  }, [business?.id]);
+
+  return fonts;
+}
+
+function shopFontVars(fonts: { heading: string; body: string }): CSSProperties {
+  const heading = brandingFontStack(fonts.heading, 'heading');
+  const body = brandingFontStack(fonts.body, 'body');
+  return {
+    '--booking-font-heading': heading,
+    '--booking-font-body': body,
+    fontFamily: body,
+  } as CSSProperties;
+}
+
 // Aplica los colores PROPIOS de la tienda como variables CSS, acotados a este
 // contenedor. ThemeContext define las mismas variables globalmente desde el
 // branding (que es el de la Bio y la Landing); al redefinirlas aca, la tienda se
@@ -981,8 +1015,14 @@ function shopColorVars(colors: ShopColorsConfig | null | undefined): CSSProperti
 
 export function ShopPage({ slug }: { slug?: string } = {}) {
   const config = useShopConfig();
+  const fonts = useShopFonts();
+
+  useEffect(() => {
+    ensureGoogleFonts([fonts.heading, fonts.body]);
+  }, [fonts]);
+
   return (
-    <div style={shopColorVars(config?.colors)}>
+    <div style={{ ...shopColorVars(config?.colors), ...shopFontVars(fonts) }}>
       <CartProvider>
         <ShopPageContent forcedSlug={slug} />
         <ShopMarketingPopup />
@@ -1062,17 +1102,17 @@ function ShopMarketingPopup() {
 
         <div className="relative z-10 p-8 sm:p-10 pt-12 text-center">
           {config.title && (
-            <h3 className="text-2xl sm:text-3xl font-bold text-white mb-2" style={{ fontFamily: "'Inter', sans-serif" }}>
+            <h3 className="text-2xl sm:text-3xl font-bold text-white mb-2">
               {config.title}
             </h3>
           )}
           {config.subtitle && (
-            <p className="text-sm sm:text-base text-white/80 mb-4" style={{ fontFamily: "'Inter', sans-serif" }}>
+            <p className="text-sm sm:text-base text-white/80 mb-4">
               {config.subtitle}
             </p>
           )}
           {config.description && (
-            <p className="text-sm text-white/70 leading-relaxed mb-6" style={{ fontFamily: "'Inter', sans-serif" }}>
+            <p className="text-sm text-white/70 leading-relaxed mb-6">
               {config.description}
             </p>
           )}

@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { authenticateToken, createServiceClient, jsonSuccess, jsonError, jsonUnauthorized, jsonAccessDenied, checkBusinessAccess, corsHeaders } from "../_shared/auth.ts";
+import { normalizarShopConfig } from "../_shared/shop-config.ts";
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
@@ -18,14 +19,17 @@ Deno.serve(async (req: Request) => {
     }
 
     const body = await req.json();
-    const { shop_config } = body;
+    const normalized = normalizarShopConfig(body.shop_config);
+    if (!normalized.ok) {
+      return jsonError(normalized.error, 400);
+    }
 
     const supabase = createServiceClient();
     const { error } = await supabase
       .from("branding")
       .upsert({
         business_id: auth.businessId,
-        shop_config: shop_config ?? null,
+        shop_config: normalized.value,
       }, { onConflict: "business_id" });
 
     if (error) throw error;

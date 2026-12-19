@@ -4,6 +4,7 @@ import { Loader2, Gift, ChevronDown, Copy, Check } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
 import { BioProfile, BioLink, isPromoIcon, promoLabelFromIcon } from '../types';
 import { getBioTextStyle } from '../text-styles';
+import { ensureGoogleFonts } from '../../../lib/google-fonts';
 
 const ICON_MAP: Record<string, string> = {};
 
@@ -24,6 +25,13 @@ export function BioPage() {
 
   const [isPremium, setIsPremium] = useState(true); // asume premium hasta verificar
   const textStyles = isPremium ? profile?.text_styles : null;
+
+  useEffect(() => {
+    if (!profile?.text_styles) return;
+    ensureGoogleFonts(
+      Object.values(profile.text_styles).map(style => style?.fontFamily)
+    );
+  }, [profile]);
 
   useEffect(() => {
     if (!slug) return;

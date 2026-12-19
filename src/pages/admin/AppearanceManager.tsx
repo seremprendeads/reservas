@@ -10,9 +10,15 @@ import { Separator } from '../../components/ui/separator';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useBusiness } from '../../contexts/BusinessContext';
 import { allThemes } from '../../themes';
+import { AVAILABLE_FONTS } from '../../modules/landing/config';
 import { authInvoke } from './helpers';
 import { useImageUpload } from '../../hooks/useImageUpload';
 import { PhonePreview } from '../../components/admin/PhonePreview';
+
+const BRANDING_FONT_OPTIONS = [
+  { id: 'Newsreader', label: 'Newsreader (Serif)' },
+  ...AVAILABLE_FONTS.map(f => ({ id: f.id, label: f.label })),
+];
 
 export function AppearanceManager({
   branding, onRefresh, showSuccess
@@ -32,6 +38,8 @@ export function AppearanceManager({
   const [textColor, setTextColor] = useState(branding?.text_color || '#ffffff');
   const [mutedColor, setMutedColor] = useState(branding?.muted_color || '#e6e6e6');
   const [captionColor, setCaptionColor] = useState(branding?.caption_color || '#e6e6e6');
+  const [fontHeading, setFontHeading] = useState(branding?.font_heading || 'Newsreader');
+  const [fontBody, setFontBody] = useState(branding?.font_body || 'Inter');
   const [bgImageUrl, setBgImageUrl] = useState(branding?.background_image_url || '');
   const [bgOpacity, setBgOpacity] = useState(branding?.bg_opacity ?? 80);
   const [overlayColor, setOverlayColor] = useState(branding?.overlay_color || branding?.background_color || '#111827');
@@ -66,6 +74,8 @@ export function AppearanceManager({
     setHeaderDescriptionColor(branding.header_description_color || branding.muted_color || '#e6e6e6');
     setMainTitleColor(branding.main_title_color || branding.text_color || '#ffffff');
     setMainDescriptionColor(branding.main_description_color || branding.caption_color || '#e6e6e6');
+    setFontHeading(branding.font_heading || 'Newsreader');
+    setFontBody(branding.font_body || 'Inter');
   }, [branding]);
 
   const applyTheme = (themeId: string) => {
@@ -125,6 +135,8 @@ export function AppearanceManager({
         text_color: textColor,
         muted_color: mutedColor,
         caption_color: captionColor,
+        font_heading: fontHeading,
+        font_body: fontBody,
         background_image_url: bgImageUrl,
         bg_opacity: bgOpacity,
         overlay_color: overlayColor,
@@ -276,6 +288,36 @@ export function AppearanceManager({
                   <Input type="text" value={subtitle} onChange={(e) => setSubtitle(e.target.value)} className="h-12 rounded-xl" placeholder="Sistema de Reserva" />
                 </div>
               </div>
+              <Separator />
+              <div className="grid gap-5 md:grid-cols-2">
+                <div className="space-y-3">
+                  <label className="text-sm font-medium text-foreground">Tipografía de títulos</label>
+                  <select
+                    value={fontHeading}
+                    onChange={(e) => setFontHeading(e.target.value)}
+                    className="h-12 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                  >
+                    {BRANDING_FONT_OPTIONS.map(f => (
+                      <option key={f.id} value={f.id}>{f.label}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-3">
+                  <label className="text-sm font-medium text-foreground">Tipografía de textos</label>
+                  <select
+                    value={fontBody}
+                    onChange={(e) => setFontBody(e.target.value)}
+                    className="h-12 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                  >
+                    {BRANDING_FONT_OPTIONS.map(f => (
+                      <option key={f.id} value={f.id}>{f.label}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Se aplica en Reservas y Tienda. En Bio se copia al aplicar una plantilla y después se puede ajustar por sección.
+              </p>
             </CardContent>
           </Card>
 
@@ -393,6 +435,7 @@ export function AppearanceManager({
               setHeaderColor('#1f2937'); setHeaderOpacity(26);
               setHeaderTitleColor('#ffffff'); setHeaderDescriptionColor('#e6e6e6');
               setMainTitleColor('#ffffff'); setMainDescriptionColor('#e6e6e6');
+              setFontHeading('Newsreader'); setFontBody('Inter');
               setSelectedThemeId('');
             }} title="Restaurar valores predeterminados">
               <RotateCcw className="w-5 h-5" />

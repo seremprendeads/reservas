@@ -41,7 +41,7 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
     landing, sections, theme, template, visibleSections, logoUrl, slug,
     loading, saving, saveMessage,
     setSections, setTheme, setTemplate, setVisibleSections, setLogoUrl, setSaveMessage,
-    updateSection, updateTheme, toggleVisibleSection, handleSave,
+    updateSection, updateTheme, toggleVisibleSection, handleSave, syncThemeToModules,
   } = useLandingCrud({ business });
 
   const { uploadingImage, uploadError, clearUploadError, fileInputRef, handleImageUpload, triggerUpload } = useLandingUpload({ business, setLogoUrl, setSections });
@@ -53,6 +53,31 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
   const handleSaveAndClose = async () => {
     await handleSave();
     setActiveTab(null);
+  };
+
+  const handleApplyTemplate = async () => {
+    const ta = document.getElementById('preset-json-textarea') as HTMLTextAreaElement | null;
+    const result = parseLandingTemplateJson(ta?.value || '');
+    if (!result.ok) { alert(result.error); return; }
+
+    if (result.value.template) setTemplate(result.value.template);
+    if (result.value.sections) setSections(result.value.sections);
+    if (result.value.theme) setTheme(result.value.theme);
+    if (result.value.visible_sections) setVisibleSections(result.value.visible_sections);
+
+    let syncText = '';
+    if (result.value.theme) {
+      const synced = await syncThemeToModules(result.value.theme);
+      syncText = synced.ok
+        ? '\n\nColores y tipografías sincronizados con Reservas, Bio y Tienda.'
+        : `\n\nNo se pudieron sincronizar los estilos: ${synced.message || 'error'}`;
+    }
+
+    const warningText = result.warnings.length
+      ? `\n\nAvisos de seguridad:\n${result.warnings.slice(0, 6).join('\n')}${result.warnings.length > 6 ? '\n…' : ''}`
+      : '';
+    alert(`Plantilla aplicada correctamente. Guardá desde el constructor.${syncText}${warningText}`);
+    if (ta) ta.value = '';
   };
 
   const handleDownloadJson = () => {
@@ -258,22 +283,7 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                       <Download className="h-4 w-4" />
                       Descargar JSON actual
                     </Button>
-                    <Button onClick={() => {
-                      const ta = document.getElementById('preset-json-textarea') as HTMLTextAreaElement;
-                      const result = parseLandingTemplateJson(ta?.value || '');
-                      if (!result.ok) { alert(result.error); return; }
-
-                      if (result.value.template) setTemplate(result.value.template);
-                      if (result.value.sections) setSections(result.value.sections);
-                      if (result.value.theme) setTheme(result.value.theme);
-                      if (result.value.visible_sections) setVisibleSections(result.value.visible_sections);
-
-                      const warningText = result.warnings.length
-                        ? `\n\nAvisos de seguridad:\n${result.warnings.slice(0, 6).join('\n')}${result.warnings.length > 6 ? '\n…' : ''}`
-                        : '';
-                      alert(`Plantilla aplicada correctamente. Guardá desde el constructor.${warningText}`);
-                      ta.value = '';
-                    }} className="w-full">
+                    <Button onClick={handleApplyTemplate} className="w-full">
                       Aplicar a esta landing
                     </Button>
                     <div className="text-xs text-foreground/50 space-y-1">

@@ -54,7 +54,7 @@
   }
 
   html {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: var(--booking-font-body, 'Inter', system-ui, -apple-system, sans-serif);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -76,12 +76,12 @@
 
 /* Editorial heading font — Newsreader serif for all headings */
 h1, h2, h3 {
-  font-family: 'Newsreader', 'Georgia', serif;
+  font-family: var(--booking-font-heading, 'Newsreader', 'Georgia', serif);
   letter-spacing: -0.01em;
 }
 
 .font-display {
-  font-family: 'Newsreader', 'Georgia', serif;
+  font-family: var(--booking-font-heading, 'Newsreader', 'Georgia', serif);
   letter-spacing: -0.01em;
 }
 

@@ -200,6 +200,8 @@ export type Branding = {
   text_color: string;
   muted_color: string;
   caption_color: string;
+  font_heading: string;
+  font_body: string;
   background_image_url: string;
   bg_opacity: number;
   overlay_color: string;

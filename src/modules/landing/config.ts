@@ -40,6 +40,8 @@ export const FONT_GOOGLE_MAP: Record<string, string> = {
   'Cormorant Garamond': 'Cormorant+Garamond:wght@400;500;600;700',
   'Libre Baskerville': 'Libre+Baskerville:wght@400;700',
   'DM Serif Display': 'DM+Serif+Display',
+  'Newsreader': 'Newsreader:wght@400;500;600;700;800',
+  'JetBrains Mono': 'JetBrains+Mono:wght@400;500;600;700',
 };
 
 export function getGoogleFontsUrl(...fonts: string[]): string | null {

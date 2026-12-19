@@ -11,6 +11,7 @@ import { getLucideIcon } from '../lib/lucide-icon-map';
 import { useBusiness } from '../contexts/BusinessContext';
 import { useModuleAccess, ModuleBlockedScreen } from '../modules/subscription';
 import { LegalFooterLinks } from '../components/legal/LegalFooterLinks';
+import { brandingFontStack, ensureGoogleFonts } from '../lib/google-fonts';
 
 // Paleta del ticket: recuadro crema con texto negro grisaceo. Se define acá y
 // no con las variables del tema porque el ticket tiene que leerse igual sobre
@@ -312,28 +313,36 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
   const bgOpacity = b?.bg_opacity ?? 80;
   const overlayColor = b?.overlay_color || b?.background_color || '#111827';
   const showShopButton = b?.shop_config?.general?.show_in_booking !== false;
+  const fontHeading = b?.font_heading || 'Newsreader';
+  const fontBody = b?.font_body || 'Inter';
 
   useLayoutEffect(() => {
-    if (b) {
-      const root = document.documentElement;
-      const primaryLight = primaryColor + '1a';
-      root.style.setProperty('--booking-primary', primaryColor);
-      root.style.setProperty('--booking-primary-hover', primaryHover);
-      root.style.setProperty('--booking-primary-light', primaryLight);
-      root.style.setProperty('--booking-bg', bgColor);
-      root.style.setProperty('--booking-card-bg', cardBg);
-      root.style.setProperty('--booking-text', textColor);
-      root.style.setProperty('--booking-text-muted', mutedColor);
-      root.style.setProperty('--booking-caption', captionColor);
-      root.style.setProperty('--booking-main-title', mainTitleColor);
-      root.style.setProperty('--booking-main-description', mainDescriptionColor);
-      root.style.setProperty('--booking-border', mutedColor + '33');
-      root.style.setProperty('--booking-ring', primaryColor);
-      root.style.setProperty('--booking-input-bg', cardBg);
-      root.style.setProperty('--booking-success', '#22c55e');
-      root.style.setProperty('--booking-warning', '#f59e0b');
-      root.style.setProperty('--booking-error', '#ef4444');
-    }
+    if (!b) return;
+    const root = document.documentElement;
+    const primaryLight = primaryColor + '1a';
+    root.style.setProperty('--booking-primary', primaryColor);
+    root.style.setProperty('--booking-primary-hover', primaryHover);
+    root.style.setProperty('--booking-primary-light', primaryLight);
+    root.style.setProperty('--booking-bg', bgColor);
+    root.style.setProperty('--booking-card-bg', cardBg);
+    root.style.setProperty('--booking-text', textColor);
+    root.style.setProperty('--booking-text-muted', mutedColor);
+    root.style.setProperty('--booking-caption', captionColor);
+    root.style.setProperty('--booking-main-title', mainTitleColor);
+    root.style.setProperty('--booking-main-description', mainDescriptionColor);
+    root.style.setProperty('--booking-border', mutedColor + '33');
+    root.style.setProperty('--booking-ring', primaryColor);
+    root.style.setProperty('--booking-input-bg', cardBg);
+    root.style.setProperty('--booking-success', '#22c55e');
+    root.style.setProperty('--booking-warning', '#f59e0b');
+    root.style.setProperty('--booking-error', '#ef4444');
+    root.style.setProperty('--booking-font-heading', brandingFontStack(fontHeading, 'heading'));
+    root.style.setProperty('--booking-font-body', brandingFontStack(fontBody, 'body'));
+    ensureGoogleFonts([fontHeading, fontBody]);
+    return () => {
+      root.style.removeProperty('--booking-font-heading');
+      root.style.removeProperty('--booking-font-body');
+    };
   }, [b]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (business && !isModuleEnabled('reservas')) {
@@ -375,6 +384,8 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
     '--booking-border': mutedColor + '33',
     '--booking-ring': primaryColor,
     '--booking-input-bg': cardBg,
+    '--booking-font-heading': brandingFontStack(fontHeading, 'heading'),
+    '--booking-font-body': brandingFontStack(fontBody, 'body'),
   } as React.CSSProperties;
 
   return (

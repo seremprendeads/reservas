@@ -11,6 +11,7 @@ import {
 } from "../_shared/auth.ts";
 import { resolveLandingSlug } from "../_shared/slug.ts";
 import { sanitizeLandingContent } from "../_shared/landing-security.ts";
+import { buildBrandingSync, mergeBioTextStyles } from "../_shared/theme-sync.ts";
 
 // ============================================================================
 // admin-manage-landing
@@ -77,6 +78,74 @@ Deno.serve(async (req: Request) => {
 
       if (error) throw error;
       return jsonSuccess({ success: true, landing: data ?? null });
+    }
+
+    // ── Sincronizar tema a Reservas / Bio / Tienda ────────────────────────
+    // Se llama al aplicar una plantilla JSON en el constructor. Copia solo
+    // colores y tipografías; no toca logos, imágenes ni textos.
+    if (action === "sync_theme") {
+      if (!body.theme || typeof body.theme !== "object") {
+        return jsonError("Tema inválido", 400);
+      }
+
+      const content = sanitizeLandingContent({ theme: body.theme });
+      if (!content.ok) {
+        return jsonError(content.error, 400);
+      }
+
+      const { data: existingBranding, error: brandingError } = await supabase
+        .from("branding")
+        .select("*")
+        .eq("business_id", businessId)
+        .maybeSingle();
+      if (brandingError) throw brandingError;
+
+      const sync = buildBrandingSync(content.value.theme, existingBranding);
+      if (!sync.ok) {
+        return jsonError(sync.error, 400);
+      }
+
+      const { error: upsertError } = await supabase
+        .from("branding")
+        .upsert(
+          {
+            business_id: businessId,
+            ...sync.branding,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "business_id" },
+        );
+      if (upsertError) throw upsertError;
+
+      const { data: profiles, error: profilesError } = await supabase
+        .from("bio_profiles")
+        .select("id, text_styles")
+        .eq("business_id", businessId);
+      if (profilesError) throw profilesError;
+
+      let bioUpdated = 0;
+      for (const profile of profiles ?? []) {
+        const { error } = await supabase
+          .from("bio_profiles")
+          .update({
+            primary_color: sync.bio.primary_color,
+            text_styles: mergeBioTextStyles(
+              profile.text_styles,
+              sync.bio.headingStack,
+              sync.bio.bodyStack,
+            ),
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", profile.id)
+          .eq("business_id", businessId);
+        if (error) throw error;
+        bioUpdated += 1;
+      }
+
+      return jsonSuccess({
+        success: true,
+        synced: { branding: true, bio: bioUpdated },
+      });
     }
 
     if (action !== "save" && action !== "publish") {
