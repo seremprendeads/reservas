@@ -66,32 +66,9 @@ Deno.serve(async (req: Request) => {
 
     const supabase = createServiceClient();
 
-    // ── Leer ────────────────────────────────────────────────────────────────
-    if (action === "get") {
-      const { data, error } = await supabase
-        .from("landing_pages")
-        .select("*")
-        .eq("business_id", businessId)
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
-      if (error) throw error;
-      return jsonSuccess({ success: true, landing: data ?? null });
-    }
-
-    // ── Sincronizar tema a Reservas / Bio / Tienda ────────────────────────
-    // Se llama al aplicar una plantilla JSON en el constructor. Copia solo
-    // colores y tipografías; no toca logos, imágenes ni textos.
-    if (action === "sync_theme") {
-      if (!body.theme || typeof body.theme !== "object") {
-        return jsonError("Tema inválido", 400);
-      }
-
-      const content = sanitizeLandingContent({ theme: body.theme });
-      if (!content.ok) {
-        return jsonError(content.error, 400);
-      }
+    const syncThemeToModules = async (rawTheme: unknown) => {
+      const content = sanitizeLandingContent({ theme: rawTheme });
+      if (!content.ok) return { ok: false as const, error: content.error };
 
       const { data: existingBranding, error: brandingError } = await supabase
         .from("branding")
@@ -101,9 +78,7 @@ Deno.serve(async (req: Request) => {
       if (brandingError) throw brandingError;
 
       const sync = buildBrandingSync(content.value.theme, existingBranding);
-      if (!sync.ok) {
-        return jsonError(sync.error, 400);
-      }
+      if (!sync.ok) return { ok: false as const, error: sync.error };
 
       const { error: upsertError } = await supabase
         .from("branding")
@@ -142,9 +117,36 @@ Deno.serve(async (req: Request) => {
         bioUpdated += 1;
       }
 
+      return { ok: true as const, bioUpdated };
+    };
+
+    // ── Leer ────────────────────────────────────────────────────────────────
+    if (action === "get") {
+      const { data, error } = await supabase
+        .from("landing_pages")
+        .select("*")
+        .eq("business_id", businessId)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (error) throw error;
+      return jsonSuccess({ success: true, landing: data ?? null });
+    }
+
+    // ── Sincronizar tema a Reservas / Bio / Tienda ────────────────────────
+    // Se llama al aplicar una plantilla JSON y también al guardar/publicar
+    // la landing (ver más abajo). Copia solo colores y tipografías; no toca
+    // logos, imágenes ni textos.
+    if (action === "sync_theme") {
+      if (!body.theme || typeof body.theme !== "object") {
+        return jsonError("Tema inválido", 400);
+      }
+      const synced = await syncThemeToModules(body.theme);
+      if (!synced.ok) return jsonError(synced.error, 400);
       return jsonSuccess({
         success: true,
-        synced: { branding: true, bio: bioUpdated },
+        synced: { branding: true, bio: synced.bioUpdated },
       });
     }
 
@@ -245,6 +247,10 @@ Deno.serve(async (req: Request) => {
       if (error) throw error;
     }
 
+    const synced = await syncThemeToModules(content.value.theme);
+    if (!synced.ok) throw new Error(synced.error);
+    const themeSynced = { branding: true as const, bio: synced.bioUpdated };
+
     const { data: actualizada } = await supabase
       .from("landing_pages")
       .select("*")
@@ -252,7 +258,7 @@ Deno.serve(async (req: Request) => {
       .eq("business_id", businessId)
       .maybeSingle();
 
-    return jsonSuccess({ success: true, id: landingId, landing: actualizada ?? null });
+    return jsonSuccess({ success: true, id: landingId, landing: actualizada ?? null, synced: themeSynced });
   } catch (err) {
     console.error("admin-manage-landing error:", err);
     return jsonError("Error interno");

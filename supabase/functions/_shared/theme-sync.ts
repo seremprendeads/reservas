@@ -75,9 +75,17 @@ function alpha(color: string, opacity: number, fallback: string): string {
   return `rgba(${r}, ${g}, ${b}, ${opacity})`;
 }
 
-export function buildBrandingSync(themeRaw: unknown, existingRaw: unknown): ThemeSyncResult {
-  if (!isObj(themeRaw)) return { ok: false, error: "Tema inválido." };
+interface SyncValues {
+  primary: string;
+  background: string;
+  text: string;
+  muted: string;
+  cardBg: string;
+  heading: string;
+  body: string;
+}
 
+function extractSyncValues(themeRaw: Obj): SyncValues {
   const primary = safeColor(pick(themeRaw, ["primary_color"]), PRIMARY_FALLBACK);
   const background = safeColor(pick(themeRaw, ["bg_color", "background_color"]), BG_FALLBACK);
   const text = safeColor(pick(themeRaw, ["text_color"]), TEXT_FALLBACK);
@@ -93,10 +101,10 @@ export function buildBrandingSync(themeRaw: unknown, existingRaw: unknown): Them
   const muted = mutedRaw ? safeColor(mutedRaw, text) : text;
 
   const cardRaw = pick(themeRaw, [
-    "about_bg_color",
-    "about_text_bg_color",
     "plans_card_bg_color",
     "secondary_services_card_bg_color",
+    "about_text_bg_color",
+    "about_bg_color",
     "card_bg_color",
   ]);
   const cardBg = cardRaw ? safeColor(cardRaw, background) : background;
@@ -105,6 +113,14 @@ export function buildBrandingSync(themeRaw: unknown, existingRaw: unknown): Them
   const heading = isAllowedBrandingFont(headingRaw) ? headingRaw : DEFAULT_HEADING;
   const bodyRaw = pick(themeRaw, ["font_body"]);
   const body = isAllowedBrandingFont(bodyRaw) ? bodyRaw : DEFAULT_BODY;
+
+  return { primary, background, text, muted, cardBg, heading, body };
+}
+
+export function buildBrandingSync(themeRaw: unknown, existingRaw: unknown): ThemeSyncResult {
+  if (!isObj(themeRaw)) return { ok: false, error: "Tema inválido." };
+
+  const { primary, background, text, muted, cardBg, heading, body } = extractSyncValues(themeRaw);
 
   const primaryHover = darken(primary);
   const primaryLight = alpha(primary, 0.12, cardBg);

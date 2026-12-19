@@ -34,6 +34,16 @@ interface UseLandingCrudResult {
   syncThemeToModules: (theme: LandingTheme) => Promise<{ ok: boolean; message?: string }>;
 }
 
+function clearBookingBrandingCache() {
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith('reservas_branding_')) localStorage.removeItem(key);
+    }
+  } catch {
+    // Sin acceso a localStorage: no es bloqueante
+  }
+}
+
 export function useLandingCrud({ business }: UseLandingCrudOptions): UseLandingCrudResult {
   const [landing, setLanding] = useState<LandingPage | null>(null);
   const [sections, setSections] = useState<LandingSections>(DEFAULT_SECTIONS);
@@ -115,8 +125,13 @@ export function useLandingCrud({ business }: UseLandingCrudOptions): UseLandingC
         throw new Error((res as { error?: string } | undefined)?.error || await describeFunctionError(error, 'No se pudo guardar. Intentá de nuevo.'));
       }
 
+      const synced = Boolean((res as { synced?: unknown } | undefined)?.synced);
+      if (synced) clearBookingBrandingCache();
       await loadLanding();
-      setSaveMessage({ type: 'success', text: 'Guardado y publicado' });
+      setSaveMessage({
+        type: 'success',
+        text: synced ? 'Guardado y publicado. Colores y tipografías sincronizados.' : 'Guardado y publicado',
+      });
       return res.id || null;
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Error al guardar';
@@ -144,8 +159,15 @@ export function useLandingCrud({ business }: UseLandingCrudOptions): UseLandingC
         throw new Error((res as { error?: string } | undefined)?.error || await describeFunctionError(error, 'No se pudo publicar. Intentá de nuevo.'));
       }
 
+      const synced = Boolean((res as { synced?: unknown } | undefined)?.synced);
+      if (synced) clearBookingBrandingCache();
       await loadLanding();
-      setSaveMessage({ type: 'success', text: 'Landing publicada correctamente' });
+      setSaveMessage({
+        type: 'success',
+        text: synced
+          ? 'Landing publicada y estilos sincronizados'
+          : 'Landing publicada correctamente',
+      });
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Error al publicar';
       setSaveMessage({ type: 'error', text: msg });
