@@ -500,7 +500,7 @@ function DetailScreen({ product, onAddToCart, onBuyNow }: { product: Product; on
       <div className="grid md:grid-cols-2 gap-8">
         <div>
           <div className="rounded-2xl overflow-hidden shadow-lg" style={{ backgroundColor: 'var(--booking-card-bg)' }}>
-            <ProductImageSlider images={allImages} alt={product.name} />
+            <ProductImageSlider images={allImages} alt={product.name} zoomable />
           </div>
         </div>
 
