@@ -64,7 +64,7 @@ export function PlansSection({ plans, whatsapp, reservasUrl, theme, ts, headingS
                 {plan.total && (
                   <div className="flex items-center justify-between gap-3 border-t pt-4 mb-6" style={{ borderColor: `${text}1a`, color: text }}>
                     <span className="text-sm font-medium">Total</span>
-                    <span style={{ ...headingStyle, color: button, fontWeight: 700, fontSize: fontSize(theme.plans_title_size) }}>{plan.total}</span>
+                    <span style={{ ...bodyStyle, color: button, fontWeight: 800, fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em' }} className="text-2xl sm:text-3xl leading-none whitespace-nowrap">{plan.total}</span>
                   </div>
                 )}
                 {href && (
