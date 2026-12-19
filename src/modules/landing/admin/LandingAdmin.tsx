@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Eye, Save, Loader2, Globe, Download, FileJson, FileText } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { Card, CardContent } from '../../../components/ui/card';
@@ -49,6 +49,15 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
   const [localActiveTab, setLocalActiveTab] = useState<AdminTab | null>(null);
   const activeTab = externalActiveTab !== undefined ? externalActiveTab : localActiveTab;
   const setActiveTab = externalSetActiveTab ?? setLocalActiveTab;
+
+  useEffect(() => {
+    if (activeTab !== 'cta') return;
+    const container = document.querySelector<HTMLElement>('[data-preview-container]');
+    const target = container?.querySelector<HTMLElement>('#contacto');
+    if (!container || !target) return;
+    const offset = target.getBoundingClientRect().top - container.getBoundingClientRect().top;
+    container.scrollTo({ top: container.scrollTop + offset - 16, behavior: 'smooth' });
+  }, [activeTab]);
 
   const handleSaveAndClose = async () => {
     await handleSave();
