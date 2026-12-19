@@ -13,6 +13,7 @@ interface NavItem {
 
 const NAV_GROUPS: { id: string; label: string; icon: React.ReactNode; ids: string[] }[] = [
   { id: 'gestion', label: 'Reservas', icon: <LayoutDashboard className="h-4 w-4" />, ids: ['dashboard', 'calendar', 'bookings', 'clients', 'waiting', 'availability', 'services'] },
+  { id: 'presencia', label: 'Constructor de sitios web', icon: <Sparkles className="h-4 w-4" />, ids: ['landing'] },
   { id: 'sistema', label: 'Sistema', icon: <Settings className="h-4 w-4" />, ids: ['profile', 'whatsapp', 'payments', 'trash'] },
 ];
 
@@ -58,6 +59,7 @@ export function AdminSidebar({
   const [collapsed, setCollapsed] = useState(false);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     gestion: false,
+    presencia: false,
     sistema: false,
   });
   const [openLandingGroups, setOpenLandingGroups] = useState<Record<string, boolean>>({
@@ -180,11 +182,10 @@ export function AdminSidebar({
           )}
 
           {NAV_GROUPS.map(group => {
-            // Accesos directos después de Reservas: Constructor, Tienda y Promociones
+            // Accesos directos antes de Sistema
             const standaloneBefore = group.id === 'sistema'
               ? (
                 <>
-                  {renderStandalone('landing')}
                   {renderStandalone('shop')}
                   {renderStandalone('promotions')}
                 </>
@@ -201,7 +202,10 @@ export function AdminSidebar({
               {standaloneBefore}
               <div>
                 <button
-                  onClick={() => toggleGroup(group.id)}
+                  onClick={() => {
+                    if (group.id === 'presencia') onNavigate('landing');
+                    toggleGroup(group.id);
+                  }}
                   title={collapsed ? group.label : undefined}
                   className={cn(
                     'flex w-full items-center rounded-2xl text-base font-display transition-all duration-200',
@@ -229,24 +233,10 @@ export function AdminSidebar({
                       if (!item) return null;
                       const isActive = currentView === id;
                       if (id === 'landing') {
+                        if (!isActive) return null;
                         return (
                           <div key={item.id} className="space-y-1">
-                            <button
-                              onClick={() => {
-                                onNavigate(item.id);
-                                // CAMBIO: no abre ningún tab al entrar a Landing Page
-                                onSidebarClose();
-                              }}
-                              className={cn(
-                                'flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-base font-display transition-all duration-200',
-                                isActive
-                                  ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20 font-bold'
-                                  : 'text-muted-foreground hover:bg-muted/40 hover:text-foreground'
-                              )}>
-                              {item.icon}
-                              <span className="flex-1 text-left">{item.label}</span>
-                            </button>
-                            {isActive && !collapsed && (
+                            {!collapsed && (
                               <div className="pl-4 pr-1 py-1 space-y-2 border-l border-primary/20 ml-4 mt-1">
                                 {SIDEBAR_GROUPS.map(subGroup => {
                                   const isSubOpen = openLandingGroups[subGroup.id];
