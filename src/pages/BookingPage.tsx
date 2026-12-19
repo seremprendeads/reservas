@@ -495,18 +495,18 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
       </div>
 
       {/* Footer */}
-      <footer className="relative z-10 py-6 border-t" style={{ backgroundColor: cardBg, borderColor: `${textColor}10` }}>
-        <div className="max-w-6xl mx-auto px-6">
-          <BiowebLinkWatermark className="max-w-sm mx-auto" />
-        </div>
-        <div className="max-w-6xl mx-auto px-6 mt-4 flex items-center justify-between">
+      <footer className="relative z-10 py-5 border-t" style={{ backgroundColor: cardBg, borderColor: `${textColor}10` }}>
+        <div className="max-w-6xl mx-auto px-6 flex items-center justify-between">
           <div className="flex items-center gap-1.5 text-xs" style={{ color: captionColor }}>
             <MapPin className="w-3 h-3" />
             Buenos Aires, Argentina
           </div>
-          <p className="text-xs" style={{ color: captionColor }}>
-            Pagos seguros con Mercado Pago
-          </p>
+          <div className="flex items-center gap-3">
+            <p className="text-xs" style={{ color: captionColor }}>
+              Pagos seguros con Mercado Pago
+            </p>
+            <BiowebLinkWatermark compact />
+          </div>
         </div>
         {/* Enlaces legales del negocio */}
         <div className="max-w-6xl mx-auto px-6 mt-3">

@@ -159,9 +159,9 @@ export function LegalPage({ doc }: { doc: LegalDocKey }) {
       </main>
 
       <footer className="border-t">
-        <div className="max-w-3xl mx-auto px-5 sm:px-8 py-6 flex flex-col items-center gap-4 text-sm text-muted-foreground">
-          <BiowebLinkWatermark className="max-w-sm" />
+        <div className="max-w-3xl mx-auto px-5 sm:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-muted-foreground">
           <LegalFooterLinks slug={info.slug} className="justify-center" linkClassName="hover:text-foreground" />
+          <BiowebLinkWatermark compact />
         </div>
       </footer>
     </div>

@@ -201,11 +201,10 @@ export function FooterSection({ footer, menuItems, logoUrl, logoShape, logoSize,
                 </a>
               )}
             </div>
+            <div className="mt-8 flex justify-center sm:justify-start">
+              <BiowebLinkWatermark compact />
+            </div>
           </div>
-        </div>
-
-        <div className="mb-10 flex justify-center px-4">
-          <BiowebLinkWatermark className="max-w-sm" />
         </div>
 
         <div style={{ borderTop: `1px solid ${footerTextColor}10` }} className="pt-8 text-center">
