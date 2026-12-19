@@ -405,7 +405,7 @@ function ShopPageContent({ forcedSlug }: { forcedSlug?: string }) {
                 <p className="text-lg font-medium" style={{ color: 'var(--booking-text)' }}>No hay productos disponibles</p>
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 lg:gap-6">
+              <div className="flex flex-wrap justify-center gap-5 lg:gap-6">
                 {filtered.map(p => (
                   <ProductCard key={p.id} product={p} onView={() => openDetail(p)} onAddToCart={() => { setItem(p, 1); showCartToast(p.name); }} />
                 ))}
@@ -451,7 +451,7 @@ function ProductCard({ product, onView, onAddToCart }: { product: Product; onVie
   const allImages = [product.image, ...(product.images || [])].filter(Boolean) as string[];
 
   return (
-    <div className="rounded-2xl border overflow-hidden transition-all duration-300 hover:shadow-xl flex flex-col"
+    <div className="w-[calc(50%_-_0.625rem)] sm:w-[calc(33.333%_-_0.8333rem)] lg:w-[calc(25%_-_1.125rem)] rounded-2xl border overflow-hidden transition-all duration-300 hover:shadow-xl flex flex-col"
       style={{ backgroundColor: 'var(--booking-card-bg)', borderColor: 'var(--booking-border)', boxShadow: '0 8px 30px rgba(0,0,0,.05)' }}>
       <button onClick={onView} className="w-full aspect-square overflow-hidden">
         <ProductImageSlider images={allImages} alt={product.name} compact />
