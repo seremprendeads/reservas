@@ -49,7 +49,7 @@ export function ParallaxImage({ imageUrl, enabled = true, strength = 0.55, class
       const lw = layer.offsetWidth;
       const lh = layer.offsetHeight;
       if (!lw || !lh) return;
-      const scale = Math.max(lw / naturalSize.w, lh / naturalSize.h) * 1.18;
+      const scale = Math.max(lw / naturalSize.w, lh / naturalSize.h) * 1.4;
       setBackgroundSize(`${Math.round(naturalSize.w * scale)}px ${Math.round(naturalSize.h * scale)}px`);
     };
     apply();
@@ -76,12 +76,11 @@ export function ParallaxImage({ imageUrl, enabled = true, strength = 0.55, class
         ? scroller.getBoundingClientRect().top + scroller.getBoundingClientRect().height / 2
         : window.innerHeight / 2;
       const delta = rect.top + rect.height / 2 - centerY;
-      // La capa mide 156% de alto (28% extra arriba y abajo) + el zoom, asi
-      // que un desplazamiento de hasta el 25% de la seccion nunca deja ver
-      // los bordes del fondo.
+      // La capa cubre exactamente la sección y se escala 1.6 para que el
+      // desplazamiento (hasta 25% de la altura) nunca deje ver los bordes.
       const limit = rect.height * 0.25;
       const offset = Math.max(-limit, Math.min(limit, -delta * strength));
-      layer.style.transform = `translate3d(0, ${offset}px, 0) scale(1.08)`;
+      layer.style.transform = `translate3d(0, ${offset}px, 0) scale(1.6)`;
     };
 
     update();
@@ -103,7 +102,7 @@ export function ParallaxImage({ imageUrl, enabled = true, strength = 0.55, class
     <div ref={wrapperRef} className={`absolute inset-0 overflow-hidden ${children ? '' : 'pointer-events-none'} ${className}`}>
       <div
         ref={layerRef}
-        className="absolute -inset-y-[28%] inset-x-0 bg-cover bg-center will-change-transform"
+        className="absolute inset-0 bg-cover bg-center will-change-transform"
         style={{
           backgroundImage: imageUrl ? `url(${imageUrl})` : undefined,
           backgroundPosition: backgroundPosition || '50% 50%',
