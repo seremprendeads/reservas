@@ -34,6 +34,11 @@ const STORAGE_BUCKETS = ["branding", "shop-images", "avatars"] as const;
 const BACKUP_RATE_LIMIT = 10;
 const BACKUP_RATE_WINDOW_MS = 10 * 60 * 1000;
 
+function isMissingTableError(error: { code?: string; message?: string }): boolean {
+  if (error.code === "42P01" || error.code === "PGRST205") return true;
+  return /could not find the table|relation .* does not exist/i.test(error.message ?? "");
+}
+
 async function fetchAll(
   supabase: Supabase,
   table: string,
@@ -55,7 +60,13 @@ async function fetchAll(
     if (orderBy) query = query.order(orderBy, { ascending: true });
 
     const { data, error } = await query;
-    if (error) throw new Error(`${table}: ${error.message}`);
+    if (error) {
+      if (isMissingTableError(error)) {
+        warnings.push(`La tabla ${table} no existe en la base de datos; se omitio.`);
+        return [];
+      }
+      throw new Error(`${table}: ${error.message}`);
+    }
 
     const batch = (data ?? []) as Row[];
     rows.push(...batch);
