@@ -38,6 +38,8 @@ import { MarketingPopup } from '../sections/MarketingPopup';
 import { ShopInviteSection } from '../sections/ShopInviteSection';
 import { ParallaxImage } from '../components/ParallaxImage';
 import { Header } from '../sections/Header';
+import { SectionDivider } from '../components/SectionDivider';
+
 import { useModuleAccess, ModuleBlockedScreen } from '../../subscription';
 import { LegalFooterLinks } from '../../../components/legal/LegalFooterLinks';
 
@@ -341,6 +343,14 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
         </>
       )}
 
+      {/* ─── SEPARADOR HERO → NOSOTROS ─── */}
+      {hasSection('hero') && (
+        <SectionDivider
+          divider={s.dividers?.hero_about}
+          color={theme.divider_hero_about_color || theme.about_bg_color}
+        />
+      )}
+
       {/* ─── ABOUT ─── */}
       {hasSection('about') && s.about.description && (
         <div className="relative overflow-hidden">
@@ -351,6 +361,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
             ts={ts}
             headingStyle={headingStyle}
             bodyStyle={bodyStyle}
+            showTopBorder={!s.dividers?.hero_about?.enabled}
           />
         </div>
       )}
@@ -556,6 +567,14 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
           whatsapp={s.footer?.whatsapp || ''}
           reservasUrl={reservasUrl}
           parallax={(s.cta.background_fixed ?? parallaxEnabled)}
+        />
+      )}
+
+      {/* ─── SEPARADOR CTA → FOOTER ─── */}
+      {hasSection('footer') && (
+        <SectionDivider
+          divider={s.dividers?.cta_footer}
+          color={theme.divider_cta_footer_color || theme.footer_bg_color}
         />
       )}
 

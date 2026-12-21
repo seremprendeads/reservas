@@ -68,6 +68,7 @@ const SECTION_KEYS = new Set([
   "maintenance",
   "seo_marketing",
   "footer",
+  "dividers",
 ]);
 
 const LINK_FIELDS = new Set([

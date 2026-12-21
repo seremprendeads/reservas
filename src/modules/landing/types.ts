@@ -1,3 +1,5 @@
+import type { DividerShapeId } from './lib/dividers';
+
 export type LandingTemplate = 'creative';
 
 export interface LandingPage {
@@ -28,6 +30,17 @@ export interface LandingPopupPromotion {
   applies_to?: 'shop' | 'reservas' | 'both';
   discount_type?: string;
   discount_value?: number;
+}
+
+/**
+ * Configuración de un separador entre dos secciones.
+ * Los colores NO se guardan acá: se derivan del theme en tiempo de render.
+ */
+export interface LandingDivider {
+  enabled: boolean;
+  shape: DividerShapeId;
+  height: number;
+  flip: boolean;
 }
 
 export interface LandingSections {
@@ -380,6 +393,10 @@ export interface LandingSections {
       cdn_enabled: boolean;
     };
   };
+  dividers: {
+    hero_about: LandingDivider;
+    cta_footer: LandingDivider;
+  };
 }
 
 export interface LandingTheme {
@@ -429,6 +446,10 @@ export interface LandingTheme {
   cta_bg_color: string;
   plans_bg_color: string;
   plans_card_bg_color: string;
+  // Color de cada separador de onda. Vacio = "Auto": el separador toma el
+  // fondo de la seccion de abajo.
+  divider_hero_about_color: string;
+  divider_cta_footer_color: string;
 
   // ── Colores de texto por sección ──────────────────────────────────
   // Tres controles por sección: Título (encabezados), Subtítulo (la línea
@@ -515,6 +536,10 @@ export interface LandingTheme {
   plans_text_color?: string;
   plans_title_size?: string;
   plans_text_size?: string;
+  plans_total_color?: string;
+  plans_total_size?: string;
+  plans_price_color?: string;
+  plans_price_size?: string;
   popup_title_color?: string;
   popup_subtitle_color?: string;
   popup_text_color?: string;
@@ -693,6 +718,8 @@ export const SECTION_TEXT_STYLE_GROUPS: SectionTextStyleGroup[] = [
     key: 'plans', label: 'Planes', slots: [
       { label: 'Título', color: 'plans_title_color', size: 'plans_title_size' },
       { label: 'Texto', color: 'plans_text_color', size: 'plans_text_size' },
+      { label: 'Total', color: 'plans_total_color', size: 'plans_total_size' },
+      { label: 'Precios de servicios', color: 'plans_price_color', size: 'plans_price_size' },
     ],
   },
   {

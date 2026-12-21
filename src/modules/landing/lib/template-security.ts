@@ -49,6 +49,7 @@ const SECTION_KEYS = new Set<string>([
   // "maintenance" existe en LandingSections y en DEFAULT_SECTIONS, pero no en
   // SECTION_DEFINITIONS porque no se muestra como sección normal del menú.
   'maintenance',
+  'dividers',
 ]);
 const TEMPLATE_IDS = new Set<string>(Object.keys(TEMPLATE_STYLES));
 const FONT_IDS = new Set(AVAILABLE_FONTS.map(f => f.id));

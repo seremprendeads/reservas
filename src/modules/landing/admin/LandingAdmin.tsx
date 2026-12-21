@@ -24,6 +24,7 @@ import { PlansTab } from './tabs/PlansTab';
 import { MapTab } from './tabs/MapTab';
 import { FooterTab } from './tabs/FooterTab';
 import { DesignTab } from './tabs/DesignTab';
+import { DividersTab } from './tabs/DividersTab';
 import { MaintenanceTab } from './tabs/MaintenanceTab';
 import { ShopInviteTab } from './tabs/ShopInviteTab';
 import { SeoMarketingTab } from './tabs/SeoMarketingTab';
@@ -244,6 +245,9 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                 )}
                 {activeTab === 'design' && (
                   <DesignTab theme={theme} updateTheme={updateTheme} businessId={business?.id || ''} />
+                )}
+                {activeTab === 'dividers' && (
+                  <DividersTab sections={sections} updateSection={updateSection} theme={theme} />
                 )}
                 {activeTab === 'preset_json' && (
                   <div className="space-y-6">
