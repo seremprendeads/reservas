@@ -249,6 +249,7 @@ export function AdminPage() {
             onRefresh={loadData}
             showSuccess={showSuccess}
             showLegalInfo={!isFreePlan}
+            showDomainManager={!isFreePlan}
             onProfileUpdated={(name: string, _email: string) => {
               setAdminName(name);
               setSessionName(name);

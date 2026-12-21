@@ -11,9 +11,10 @@ import { authInvoke, describeFunctionError } from './helpers';
 import { setEmail as setSessionEmail, setName as setSessionName } from '../../lib/admin-session';
 import { useImageUpload } from '../../hooks/useImageUpload';
 import { LegalInfoSection } from './LegalInfoSection';
+import { DomainManager } from './DomainManager';
 
 export function ProfileManager({
-  adminEmail, adminName, avatarUrl, onRefresh, showSuccess, onProfileUpdated, onAvatarChange, showLegalInfo = true
+  adminEmail, adminName, avatarUrl, onRefresh, showSuccess, onProfileUpdated, onAvatarChange, showLegalInfo = true, showDomainManager = true
 }: {
   adminEmail: string;
   adminName: string;
@@ -24,6 +25,8 @@ export function ProfileManager({
   onAvatarChange: (url: string) => void;
   // false en plan gratuito: los datos legales son para Sitio web, Reservas y Mini tienda
   showLegalInfo?: boolean;
+  // false en plan gratuito: el dominio propio se gestiona con planes pagos o trial activo
+  showDomainManager?: boolean;
 }) {
   const { business, refreshBusiness } = useBusiness();
   const [bizName, setBizName] = useState(business?.name || '');
@@ -269,6 +272,8 @@ export function ProfileManager({
           </div>
         </CardContent>
       </Card>
+
+      {showDomainManager && <DomainManager showSuccess={showSuccess} />}
 
       {/* Datos legales del negocio: alimentan /privacidad/:slug, /cookies/:slug y /condiciones/:slug */}
       {showLegalInfo && <LegalInfoSection adminEmail={adminEmail} showSuccess={showSuccess} />}
