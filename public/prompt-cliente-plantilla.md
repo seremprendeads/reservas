@@ -3,7 +3,7 @@
 ## Cómo usarlo
 
 1. Copiá todo el texto de este archivo.
-2. Completá los campos de la sección **DATOS DEL CLIENTE**, incluido el diseño de cabecera y las secciones que querés.
+2. Completá los campos de la sección **DATOS DEL CLIENTE**, incluido el diseño de cabecera, los separadores entre secciones y las secciones que querés.
 3. Si tenés imágenes subidas a un lugar público, pegá sus URLs HTTPS. Si no las tenés, dejá "sin imagen": el JSON quedará con esos campos vacíos para que subas las imágenes después desde el constructor.
 4. Si elegís cabecera con video y todavía no tenés el link, dejalo vacío: lo pegás después desde el constructor.
 5. Pegalo en ChatGPT, Claude o la IA que uses.
@@ -30,6 +30,10 @@ Actuá como diseñador web senior y especialista en copywriting para negocios. T
   - [ ] Imagen al costado: texto a la izquierda e imagen a la derecha.
   - [ ] Con video: video de YouTube o Vimeo como fondo.
   - [ ] Elegir automáticamente según los datos disponibles.
+
+- Separadores entre secciones (elegí UNA forma para cada uno, o "sin separador"):
+  - Hero → Nosotros (hero_about): [Onda suave / Onda doble / Curva / Inclinado / Zigzag / Sin separador]
+  - CTA → Footer (cta_footer): [Onda suave / Onda doble / Curva / Inclinado / Zigzag / Sin separador]
 
 - Imágenes (todas opcionales; si no tenés una URL, dejá "sin imagen" y la subís después desde el constructor):
   - Logo (URL pública HTTPS): [COMPLETAR o "sin logo"]
@@ -131,10 +135,11 @@ Crear una landing profesional, coherente y lista para publicar. La página debe 
    - `"hero_template": "image"`: texto a la izquierda e imagen al costado derecho. Completá `cover_image` solo si el cliente dio una imagen; si no, dejalo en `null` para que la suba desde el constructor.
    - `"hero_template": "video"`: video de YouTube o Vimeo como fondo. Si el cliente dio el link, completá `video_url`; si eligió video pero no dio link, dejá `video_url` como `""` para que lo pegue desde el constructor.
    - Si eligió "automático", aplicá el criterio anterior según los datos disponibles.
-7. Si no hay imágenes, no inventes URLs ni uses placeholders. Usá `null`, `""` o `[]` en los campos de imagen para que el cliente las cargue después desde el constructor, y apoyate en colores, tipografía y espaciado para que la landing se vea profesional incluso sin fotos.
-8. Incluí en `visible_sections` únicamente las secciones que el cliente pidió (más header, hero y footer). Si pidió una sección pero todavía no tiene imágenes o datos (por ejemplo galería sin fotos o mapa sin dirección), incluila con esos campos vacíos para que los complete desde el constructor. No agregues secciones que marcó como "no".
-9. Mantené una jerarquía visual clara: cabecera, presentación, beneficios, servicios, prueba social, preguntas, CTA y footer.
-10. La landing debe funcionar bien en celular y en escritorio.
+7. Separadores entre secciones: incluí siempre `sections.dividers` con `hero_about` y `cta_footer`. Si el cliente eligió una forma, usá `enabled: true`, `shape` con el id correspondiente, `height: 80` y `flip: false`. Si eligió "sin separador", usá `enabled: false`, `shape: "wave_soft"`, `height: 80` y `flip: false`. El color del separador se toma automáticamente del fondo de la sección de abajo; solo agregá `divider_hero_about_color` o `divider_cta_footer_color` en `theme` si el cliente pidió un color puntual.
+8. Si no hay imágenes, no inventes URLs ni uses placeholders. Usá `null`, `""` o `[]` en los campos de imagen para que el cliente las cargue después desde el constructor, y apoyate en colores, tipografía y espaciado para que la landing se vea profesional incluso sin fotos.
+9. Incluí en `visible_sections` únicamente las secciones que el cliente pidió (más header, hero y footer). Si pidió una sección pero todavía no tiene imágenes o datos (por ejemplo galería sin fotos o mapa sin dirección), incluila con esos campos vacíos para que los complete desde el constructor. No agregues secciones que marcó como "no".
+10. Mantené una jerarquía visual clara: cabecera, presentación, beneficios, servicios, prueba social, preguntas, CTA y footer.
+11. La landing debe funcionar bien en celular y en escritorio.
 
 ### MAPEO DE IMÁGENES
 
@@ -176,6 +181,7 @@ Usá únicamente estas secciones. No inventes nombres de secciones ni campos fue
 - `footer`: `address`, `phone`, `whatsapp`, `whatsapp_floating_enabled`, `email`, `instagram`, `facebook`, `tiktok`, `x`, `linkedin`, `youtube`, `copyright`, `logo_title`, `logo_description`, `frases`, `background_image`, `background_fixed`, `background_position`, `background_overlay_color`, `background_overlay_opacity`
 - `popup`: `enabled`, `title`, `subtitle`, `description`, `button_text`, `button_url`, `image_url`, `overlay_color`, `overlay_opacity`, `background_position`
 - `maintenance`: `enabled`, `mode`, `title`, `message`, `image_url`, `bg_color`, `text_color`, `accent_color`, `show_logo`, `show_contact`, `extra_text`
+- `dividers` (siempre presente en `sections`, no va en `visible_sections`): `hero_about` (`enabled`, `shape`, `height`, `flip`), `cta_footer` (`enabled`, `shape`, `height`, `flip`)
 
 No incluyas `seo_marketing` salvo que el cliente lo pida expresamente.
 
@@ -188,6 +194,9 @@ No incluyas `seo_marketing` salvo que el cliente lo pida expresamente.
 - `image_position`: `"left"` o `"right"`.
 - `button_action`: `"booking"` o `"info"`.
 - `maintenance.mode`: `"construction"` o `"maintenance"`.
+- `dividers.*.shape`: `"wave_soft"` (Onda suave), `"wave_double"` (Onda doble), `"curve"` (Curva), `"slant"` (Inclinado) o `"zigzag"` (Zigzag).
+- `dividers.*.height`: entero entre `40` y `160`; usá `80` salvo que el cliente pida otra altura.
+- `dividers.*.enabled` y `dividers.*.flip`: `true` o `false`.
 - Iconos permitidos: `Star`, `Wrench`, `Palette`, `Zap`, `Shield`, `Clock`, `Heart`, `Award`, `CheckCircle`, `Globe`, `Phone`, `Mail`, `MapPin`, `Users`, `TrendingUp`, `Target`, `Smile`, `Coffee`, `BookOpen`, `Camera`, `Music`, `Scissors`, `Dumbbell`, `Leaf`, `Sun`, `Moon`, `Droplets`, `Flame`, `Sparkles`, `Crown`, `Gem`, `Diamond`, `Triangle`, `Circle`, `Square`, `Hexagon`, `Pentagon`, `Instagram`, `Facebook`, `ExternalLink`.
 - `visible_sections` solo puede contener: `header`, `hero`, `about`, `about_text`, `main_service`, `secondary_services`, `why_choose_us`, `gallery`, `banner`, `shop_invite`, `testimonials`, `faq`, `cta`, `plans`, `map`, `popup`, `maintenance`, `seo_marketing`, `footer`.
 
@@ -195,7 +204,7 @@ No incluyas `seo_marketing` salvo que el cliente lo pida expresamente.
 
 En `theme` podés usar estas claves principales:
 
-`primary_color`, `secondary_color`, `bg_color`, `text_color`, `button_color`, `footer_bg_color`, `footer_text_color`, `social_icon_color`, `service_icon_color`, `main_service_icon_color`, `main_service_icon_size`, `button_border_radius`, `font_heading`, `font_body`, `font_heading_tracking`, `font_heading_line_height`, `font_body_tracking`, `font_body_line_height`, `about_bg_color`, `about_text_bg_color`, `main_service_bg_color`, `secondary_services_bg_color`, `secondary_services_card_bg_color`, `why_choose_us_bg_color`, `why_choose_us_card_bg_color`, `why_choose_us_icon_color`, `gallery_bg_color`, `testimonials_bg_color`, `testimonials_card_bg_color`, `testimonials_star_color`, `testimonials_star_empty_color`, `testimonials_avatar_bg_color`, `testimonials_avatar_gradient_from`, `testimonials_avatar_gradient_to`, `testimonials_avatar_text_color`, `faq_bg_color`, `faq_item_bg_color`, `map_bg_color`, `cta_bg_color`, `plans_bg_color`, `plans_card_bg_color`.
+`primary_color`, `secondary_color`, `bg_color`, `text_color`, `button_color`, `footer_bg_color`, `footer_text_color`, `social_icon_color`, `service_icon_color`, `main_service_icon_color`, `main_service_icon_size`, `button_border_radius`, `font_heading`, `font_body`, `font_heading_tracking`, `font_heading_line_height`, `font_body_tracking`, `font_body_line_height`, `about_bg_color`, `about_text_bg_color`, `main_service_bg_color`, `secondary_services_bg_color`, `secondary_services_card_bg_color`, `why_choose_us_bg_color`, `why_choose_us_card_bg_color`, `why_choose_us_icon_color`, `gallery_bg_color`, `testimonials_bg_color`, `testimonials_card_bg_color`, `testimonials_star_color`, `testimonials_star_empty_color`, `testimonials_avatar_bg_color`, `testimonials_avatar_gradient_from`, `testimonials_avatar_gradient_to`, `testimonials_avatar_text_color`, `faq_bg_color`, `faq_item_bg_color`, `map_bg_color`, `cta_bg_color`, `plans_bg_color`, `plans_card_bg_color`, `divider_hero_about_color`, `divider_cta_footer_color`.
 
 También podés usar variantes por sección con estos sufijos:
 
@@ -245,7 +254,7 @@ La estructura raíz debe ser exactamente:
 Condiciones finales:
 
 1. `visible_sections` debe incluir solo las secciones que el cliente pidió (header, hero y footer siempre presentes).
-2. `sections` debe contener exactamente las secciones incluidas en `visible_sections`, salvo que una sección necesite existir para que otra funcione.
+2. `sections` debe contener exactamente las secciones incluidas en `visible_sections`, salvo `dividers` (que siempre va en `sections` y nunca en `visible_sections`) o que una sección necesite existir para que otra funcione.
 3. No agregues secciones que el cliente marcó como "no". Si pidió una sección pero faltan imágenes o datos, incluila con esos campos vacíos (`null`, `""` o `[]`) para completarla desde el constructor.
 4. No uses placeholders como "tu texto aquí" ni URLs de ejemplo.
 5. Si falta un dato, usá `null`, cadena vacía o `false` según corresponda.
@@ -306,6 +315,10 @@ No copies este ejemplo literalmente. Usalo solo para recordar la forma del JSON:
       "cover_image": null,
       "video_url": "",
       "overlay_opacity": 70
+    },
+    "dividers": {
+      "hero_about": { "enabled": true, "shape": "wave_soft", "height": 80, "flip": false },
+      "cta_footer": { "enabled": false, "shape": "wave_soft", "height": 80, "flip": false }
     },
     "footer": {
       "whatsapp": "",

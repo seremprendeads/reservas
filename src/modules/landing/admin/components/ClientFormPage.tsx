@@ -3,8 +3,10 @@ import { ArrowLeft, Check, Download, FileText, Plus, Trash2 } from 'lucide-react
 import { Button } from '../../../../components/ui/button';
 import { Card, CardContent } from '../../../../components/ui/card';
 import { Input } from '../../../../components/ui/input';
+import { DIVIDER_SHAPES, DIVIDER_VIEWBOX, type DividerShapeId } from '../../lib/dividers';
 
 type HeaderDesign = 'centered' | 'image' | 'video' | 'auto';
+type DividerChoice = DividerShapeId | '';
 
 interface ServiceItem {
   name: string;
@@ -32,6 +34,10 @@ interface FormState {
   palette: string;
   visualStyle: string;
   headerDesign: HeaderDesign;
+  dividers: {
+    heroAbout: DividerChoice;
+    ctaFooter: DividerChoice;
+  };
   images: {
     logo: string;
     heroBackground: string;
@@ -90,6 +96,22 @@ const HEADER_OPTIONS: { value: HeaderDesign; title: string; description: string 
   { value: 'auto', title: 'Automático', description: 'Que la IA elija según los datos disponibles.' },
 ];
 
+const DIVIDER_OPTIONS: { id: DividerChoice; label: string; path?: string }[] = [
+  { id: '', label: 'Sin separador' },
+  ...DIVIDER_SHAPES.map(shape => ({ id: shape.id, label: shape.label, path: shape.path })),
+];
+
+const DIVIDER_POSITIONS: { key: keyof FormState['dividers']; title: string; description: string }[] = [
+  { key: 'heroAbout', title: 'Hero → Nosotros', description: 'Se dibuja al final de la portada, antes de Nosotros.' },
+  { key: 'ctaFooter', title: 'CTA → Footer', description: 'Se dibuja al final de la llamada a la acción, antes del pie de página.' },
+];
+
+function dividerLabel(choice: DividerChoice): string {
+  if (!choice) return 'Sin separador';
+  const label = DIVIDER_SHAPES.find(shape => shape.id === choice)?.label || choice;
+  return `${label} (${choice})`;
+}
+
 const SECTION_OPTIONS: { key: keyof FormState['sections']; label: string; hint?: string }[] = [
   { key: 'about', label: 'Nosotros / presentación' },
   { key: 'about_text', label: 'Nosotros solo texto' },
@@ -119,6 +141,10 @@ function createDefaultForm(businessName?: string): FormState {
     palette: '',
     visualStyle: '',
     headerDesign: 'auto',
+    dividers: {
+      heroAbout: '',
+      ctaFooter: '',
+    },
     images: {
       logo: '',
       heroBackground: '',
@@ -168,6 +194,7 @@ function mergeWithDefaults(saved: Partial<FormState>, fallback: FormState): Form
   return {
     ...fallback,
     ...saved,
+    dividers: { ...fallback.dividers, ...(saved.dividers || {}) },
     images: { ...fallback.images, ...(saved.images || {}) },
     sections: { ...fallback.sections, ...(saved.sections || {}) },
     services: Array.isArray(saved.services) ? saved.services : fallback.services,
@@ -203,6 +230,9 @@ function buildFormText(form: FormState): string {
   lines.push(`- Estilo visual deseado: ${value(form.visualStyle, 'elegir automáticamente')}`);
   const headerLabel = HEADER_OPTIONS.find(option => option.value === form.headerDesign)?.title || 'Automático';
   lines.push(`- Diseño de cabecera: ${headerLabel}`);
+  lines.push('- Separadores entre secciones (sections.dividers):');
+  lines.push(`  - Hero → Nosotros (hero_about): ${dividerLabel(form.dividers.heroAbout)}`);
+  lines.push(`  - CTA → Footer (cta_footer): ${dividerLabel(form.dividers.ctaFooter)}`);
   lines.push('');
   lines.push('- Imágenes (todas opcionales; si están vacías se cargan después desde el constructor):');
   lines.push(`  - Logo: ${image(form.images.logo)}`);
@@ -318,6 +348,10 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
 
   const updateImage = (key: keyof FormState['images'], value: string) => {
     setForm(prev => ({ ...prev, images: { ...prev.images, [key]: value } }));
+  };
+
+  const updateDivider = (key: keyof FormState['dividers'], value: DividerChoice) => {
+    setForm(prev => ({ ...prev, dividers: { ...prev.dividers, [key]: value } }));
   };
 
   const toggleSection = (key: keyof FormState['sections']) => {
@@ -515,6 +549,62 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
               );
             })}
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-6 space-y-5">
+          <div>
+            <h4 className="text-base font-medium text-foreground">Separadores entre secciones</h4>
+            <p className="text-xs text-muted-foreground mt-1">
+              Elegí la forma de la curva que une Hero con Nosotros y CTA con Footer. La altura y el color se ajustan después en Constructor → Separadores.
+            </p>
+          </div>
+          {DIVIDER_POSITIONS.map((position, index) => (
+            <div key={position.key} className={`space-y-2 ${index > 0 ? 'border-t border-border pt-4' : ''}`}>
+              <div>
+                <span className="block text-sm font-medium text-foreground">{position.title}</span>
+                <span className="block text-xs text-muted-foreground">{position.description}</span>
+              </div>
+              <div className="grid gap-2 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
+                {DIVIDER_OPTIONS.map(option => {
+                  const selected = form.dividers[position.key] === option.id;
+                  return (
+                    <button
+                      key={option.id || 'none'}
+                      type="button"
+                      onClick={() => updateDivider(position.key, option.id)}
+                      className={`rounded-xl border p-2 text-left transition-all ${
+                        selected ? 'border-primary bg-primary/5 ring-1 ring-primary/30' : 'border-border hover:bg-muted/40'
+                      }`}
+                    >
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-medium text-foreground">{option.label}</span>
+                        <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${selected ? 'border-primary bg-primary text-primary-foreground' : 'border-input'}`}>
+                          {selected && <Check className="h-2.5 w-2.5" />}
+                        </span>
+                      </span>
+                      {option.path ? (
+                        <svg
+                          viewBox={DIVIDER_VIEWBOX}
+                          preserveAspectRatio="none"
+                          focusable="false"
+                          aria-hidden="true"
+                          className="mt-2 block h-8 w-full rounded-md bg-muted"
+                        >
+                          <path d={option.path} className={selected ? 'fill-primary' : 'fill-muted-foreground/50'} />
+                        </svg>
+                      ) : (
+                        <span className="mt-2 flex h-8 items-center justify-center rounded-md bg-muted">
+                          <span className="h-px w-8 bg-muted-foreground/50" />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </CardContent>
       </Card>
 
