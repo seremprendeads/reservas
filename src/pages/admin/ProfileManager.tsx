@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { XCircle, Eye, EyeOff, Camera, Save, Loader2 } from 'lucide-react';
+import { XCircle, Eye, EyeOff, Camera, Save, Loader2, Download } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../components/ui/card';
@@ -7,7 +7,7 @@ import { Alert, AlertDescription } from '../../components/ui/alert';
 import { Separator } from '../../components/ui/separator';
 import { Avatar } from '../../components/ui/avatar';
 import { useBusiness } from '../../contexts/BusinessContext';
-import { authInvoke } from './helpers';
+import { authInvoke, describeFunctionError } from './helpers';
 import { setEmail as setSessionEmail, setName as setSessionName } from '../../lib/admin-session';
 import { useImageUpload } from '../../hooks/useImageUpload';
 import { LegalInfoSection } from './LegalInfoSection';
@@ -34,6 +34,8 @@ export function ProfileManager({
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [backingUp, setBackingUp] = useState(false);
+  const [backupError, setBackupError] = useState('');
   const [error, setError] = useState('');
   const { uploading, uploadError, clearError, fileInputRef, handleFileChange } = useImageUpload({
     bucket: 'avatars',
@@ -60,6 +62,38 @@ export function ProfileManager({
   const removeAvatar = () => {
     onAvatarChange('');
     showSuccess('Imagen de perfil eliminada');
+  };
+
+  const handleDownloadBackup = async () => {
+    setBackupError('');
+    setBackingUp(true);
+    try {
+      const { data, error: fnError } = await authInvoke('admin-backup');
+      if (fnError || !data?.success || !data.backup) {
+        const message = fnError
+          ? await describeFunctionError(fnError, 'No se pudo generar el backup')
+          : (data?.error || 'No se pudo generar el backup');
+        setBackupError(message);
+        return;
+      }
+
+      const json = JSON.stringify(data.backup, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `backup-${business?.slug || 'negocio'}-${stamp}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showSuccess('Backup completo descargado');
+    } catch (err) {
+      setBackupError(await describeFunctionError(err, 'Error al descargar el backup'));
+    } finally {
+      setBackingUp(false);
+    }
   };
 
   const handleSave = async () => {
@@ -238,6 +272,41 @@ export function ProfileManager({
 
       {/* Datos legales del negocio: alimentan /privacidad/:slug, /cookies/:slug y /condiciones/:slug */}
       {showLegalInfo && <LegalInfoSection adminEmail={adminEmail} showSuccess={showSuccess} />}
+
+      <Card className="shadow-[0_8px_30px_rgba(0,0,0,.05)]">
+        <CardHeader>
+          <CardTitle className="font-display flex items-center gap-2">
+            <Download className="h-5 w-5 text-primary" />
+            Backup de recuperación
+          </CardTitle>
+          <CardDescription>
+            Descargá una copia completa de los datos y diseños de tu aplicación.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            Incluye el negocio, estilos y diseños usados (branding, Bio y sitio web), servicios,
+            reservas, productos, pedidos, promociones, equipo y el listado de archivos con sus URLs.
+            No incluye contraseñas ni credenciales de pago.
+          </p>
+          {backupError && (
+            <Alert variant="destructive">
+              <XCircle className="h-4 w-4" />
+              <AlertDescription>{backupError}</AlertDescription>
+            </Alert>
+          )}
+          <Button
+            onClick={handleDownloadBackup}
+            disabled={backingUp}
+            variant="outline"
+            size="lg"
+            className="w-full gap-1.5"
+          >
+            {backingUp ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+            {backingUp ? 'Preparando backup...' : 'Descargar backup completo'}
+          </Button>
+        </CardContent>
+      </Card>
     </div>
   );
 }
