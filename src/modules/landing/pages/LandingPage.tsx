@@ -371,7 +371,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
 
       {/* ─── MAIN SERVICE ─── */}
       {hasSection('main_service') && s.main_service.title && (
-        <div className="relative overflow-hidden">
+        <div id="servicios" className="relative overflow-hidden">
           <ParallaxImage imageUrl={s.main_service.background_image} overlayColor={s.main_service.background_overlay_color} overlayOpacity={s.main_service.background_overlay_opacity} backgroundPosition={s.main_service.background_position} enabled={(s.main_service.background_fixed ?? parallaxEnabled)} />
           <MainServiceSection
             mainService={s.main_service}
@@ -386,7 +386,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
 
       {/* ─── SECONDARY SERVICES ─── */}
       {hasSection('secondary_services') && s.secondary_services.items.length > 0 && (
-        <div className="relative overflow-hidden">
+        <div id={hasSection('main_service') && s.main_service.title ? undefined : 'servicios'} className="relative overflow-hidden">
           <ParallaxImage imageUrl={s.secondary_services.background_image} overlayColor={s.secondary_services.background_overlay_color} overlayOpacity={s.secondary_services.background_overlay_opacity} backgroundPosition={s.secondary_services.background_position} enabled={(s.secondary_services.background_fixed ?? parallaxEnabled)} />
           <SecondaryServicesSection
             secondaryServices={s.secondary_services}
@@ -416,7 +416,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
 
       {/* ─── GALLERY ─── */}
       {hasSection('gallery') && galleryImages.length > 0 && (
-        <div className="relative overflow-hidden">
+        <div id="galeria" className="relative overflow-hidden">
           <ParallaxImage imageUrl={s.gallery.background_image} overlayColor={s.gallery.background_overlay_color} overlayOpacity={s.gallery.background_overlay_opacity} backgroundPosition={s.gallery.background_position} enabled={(s.gallery.background_fixed ?? parallaxEnabled)} />
           <GallerySection
             gallery={s.gallery}
