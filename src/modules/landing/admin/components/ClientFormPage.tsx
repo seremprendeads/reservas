@@ -9,7 +9,6 @@ type HeaderDesign = 'centered' | 'image' | 'video' | 'auto';
 interface ServiceItem {
   name: string;
   description: string;
-  price: string;
 }
 
 interface PlanItem {
@@ -229,13 +228,13 @@ function buildFormText(form: FormState): string {
   }
   lines.push('');
 
-  lines.push('- Servicios o tratamientos (nombre + descripción + precio opcional):');
-  const services = form.services.filter(service => service.name.trim() || service.description.trim() || service.price.trim());
+  lines.push('- Servicios o tratamientos (nombre + descripción):');
+  const services = form.services.filter(service => service.name.trim() || service.description.trim());
   if (services.length === 0) {
     lines.push('  - Sin servicios cargados.');
   } else {
     services.forEach((service, index) => {
-      const parts = [service.name.trim(), service.description.trim(), service.price.trim()].filter(Boolean);
+      const parts = [service.name.trim(), service.description.trim()].filter(Boolean);
       lines.push(`  ${index + 1}. ${parts.join(' — ')}`);
     });
   }
@@ -326,7 +325,7 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
   };
 
   const addService = () => {
-    setForm(prev => ({ ...prev, services: [...prev.services, { name: '', description: '', price: '' }] }));
+    setForm(prev => ({ ...prev, services: [...prev.services, { name: '', description: '' }] }));
   };
   const updateService = (index: number, key: keyof ServiceItem, value: string) => {
     setForm(prev => {
@@ -632,7 +631,7 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
           <div className="flex items-center justify-between gap-3">
             <div>
               <h4 className="text-base font-medium text-foreground">Servicios o tratamientos</h4>
-              <p className="text-xs text-muted-foreground mt-1">Nombre, descripción y precio opcional.</p>
+              <p className="text-xs text-muted-foreground mt-1">Nombre y descripción.</p>
             </div>
             <Button variant="outline" size="sm" onClick={addService} className="gap-1.5 shrink-0">
               <Plus className="h-4 w-4" /> Agregar
@@ -649,12 +648,9 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
                   <Trash2 className="h-3.5 w-3.5" />
                 </Button>
               </div>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-3">
                 <Input value={service.name} onChange={e => updateService(index, 'name', e.target.value)} className={inputClass} placeholder="Nombre del servicio" />
-                <Input value={service.price} onChange={e => updateService(index, 'price', e.target.value)} className={inputClass} placeholder="Precio (opcional)" />
-                <div className="sm:col-span-2">
-                  <Input value={service.description} onChange={e => updateService(index, 'description', e.target.value)} className={inputClass} placeholder="Descripción breve" />
-                </div>
+                <Input value={service.description} onChange={e => updateService(index, 'description', e.target.value)} className={inputClass} placeholder="Descripción breve" />
               </div>
             </div>
           ))}

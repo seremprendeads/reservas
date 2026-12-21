@@ -65,7 +65,7 @@ Actuá como diseñador web senior y especialista en copywriting para negocios. T
 
 - Si marcaste mapa (map): [COMPLETAR dirección exacta o link de Google Maps, o dejar vacío para cargarlo desde el constructor]
 
-- Servicios o tratamientos (nombre + descripción + precio opcional):
+- Servicios o tratamientos (nombre + descripción):
   1. [COMPLETAR]
   2. [COMPLETAR]
   3. [COMPLETAR]
