@@ -73,9 +73,6 @@ export function Header({ s, theme, ts, scrolled, mobileMenuOpen, setMobileMenuOp
 
   const navLogoUrl = s.header.logo_image_url || landing.logo_url;
 
-  const formatLabel = (label: string) =>
-    label.charAt(0).toUpperCase() + label.slice(1).toLowerCase();
-
   return (
     <header className={`${isPreview ? 'absolute' : 'fixed'} top-0 left-0 right-0 z-50 transition-all duration-200 ${scrolled ? 'shadow-[0_1px_20px_rgba(0,0,0,0.06)]' : ''} ${scrolled ? 'backdrop-blur-xl' : ''}`}
       style={{
@@ -123,7 +120,7 @@ export function Header({ s, theme, ts, scrolled, mobileMenuOpen, setMobileMenuOp
               <a key={i} href={safeHref(item.href, '#inicio')} onClick={handleSmoothScroll}
                 style={{ ...bodyStyle, color: menuTextColor, fontSize: menuTextSize, ...menuTextExtras }}
                 className={`px-4 py-2 text-sm font-medium ${hasCustomText ? '' : 'opacity-60'} hover:opacity-100 transition-all duration-150 rounded-lg hover:bg-black/[0.03]`}>
-                {formatLabel(item.label)}
+                {item.label}
               </a>
             ))}
             {s.header.cta_text && (
@@ -161,7 +158,7 @@ export function Header({ s, theme, ts, scrolled, mobileMenuOpen, setMobileMenuOp
               <a key={i} href={safeHref(item.href, '#inicio')} onClick={handleSmoothScroll}
                 style={{ color: mobileTextColor, ...bodyStyle, fontSize: menuTextSize, ...menuTextExtras }}
                 className="block px-4 py-3 text-sm font-medium rounded-xl hover:bg-black/[0.03] transition-colors">
-                {formatLabel(item.label)}
+                {item.label}
               </a>
             ))}
             {s.header.cta_text && (
