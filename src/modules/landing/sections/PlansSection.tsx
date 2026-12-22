@@ -56,7 +56,17 @@ export function PlansSection({ plans, whatsapp, reservasUrl, theme, ts, headingS
                         <li key={fi} className="flex items-center gap-3 text-sm" style={{ color: text, ...bodyStyle }}>
                           <Icon className="h-4 w-4 shrink-0" style={{ color: button }} />
                           <span className="flex-1 leading-snug">{feature.text}</span>
-                          {feature.price && <span className="shrink-0 font-medium whitespace-nowrap">{feature.price}</span>}
+                          {feature.price && (
+                            <span
+                              style={{
+                                ...(theme.plans_price_color ? { color: theme.plans_price_color } : {}),
+                                fontSize: fontSize(theme.plans_price_size),
+                                ...textStyleExtras(theme, 'plans_price'),
+                              }}
+                              className="shrink-0 font-medium whitespace-nowrap">
+                              {feature.price}
+                            </span>
+                          )}
                         </li>
                       );
                     })}
@@ -65,7 +75,19 @@ export function PlansSection({ plans, whatsapp, reservasUrl, theme, ts, headingS
                 {plan.total && (
                   <div className="flex items-center justify-between gap-3 border-t pt-4 mb-6" style={{ borderColor: withAlphaHex(text, '1a'), color: text }}>
                     <span className="text-sm font-medium">Total</span>
-                    <span style={{ ...bodyStyle, color: button, fontWeight: 800, fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em' }} className="text-2xl sm:text-3xl leading-none whitespace-nowrap">{plan.total}</span>
+                    <span
+                      style={{
+                        ...bodyStyle,
+                        color: theme.plans_total_color || button,
+                        fontWeight: 800,
+                        fontVariantNumeric: 'tabular-nums',
+                        letterSpacing: '-0.02em',
+                        fontSize: fontSize(theme.plans_total_size),
+                        ...textStyleExtras(theme, 'plans_total'),
+                      }}
+                      className="text-2xl sm:text-3xl leading-none whitespace-nowrap">
+                      {plan.total}
+                    </span>
                   </div>
                 )}
                 {href && (

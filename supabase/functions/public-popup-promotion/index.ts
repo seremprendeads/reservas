@@ -27,6 +27,7 @@ interface PromoRow {
   image_url: string | null;
   discount_type: string;
   discount_value: number;
+  applies_to: string;
   max_uses: number | null;
   uses_count: number;
   starts_at: string | null;
@@ -55,7 +56,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: promos } = await supabase
       .from("promotions")
-      .select("id, name, description, code, image_url, discount_type, discount_value, max_uses, uses_count, starts_at, ends_at")
+      .select("id, name, description, code, image_url, discount_type, discount_value, applies_to, max_uses, uses_count, starts_at, ends_at")
       .eq("business_id", business.id)
       .eq("show_in_popup", true)
       .eq("is_active", true)
@@ -84,6 +85,7 @@ Deno.serve(async (req: Request) => {
         image_url: promo.image_url,
         discount_type: promo.discount_type,
         discount_value: promo.discount_value,
+        applies_to: promo.applies_to,
       },
     });
   } catch (err) {

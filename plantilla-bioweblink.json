@@ -1,0 +1,471 @@
+{
+  "template": "creative",
+  "visible_sections": [
+    "header",
+    "hero",
+    "about",
+    "main_service",
+    "secondary_services",
+    "why_choose_us",
+    "gallery",
+    "faq",
+    "cta",
+    "plans",
+    "footer"
+  ],
+  "theme": {
+    "primary_color": "#00A357",
+    "secondary_color": "#0B1220",
+    "bg_color": "#FFFFFF",
+    "text_color": "#101828",
+    "button_color": "#00A357",
+    "footer_bg_color": "#0B1220",
+    "footer_text_color": "#E5E7EB",
+    "social_icon_color": "#9CA3AF",
+    "service_icon_color": "#00A357",
+    "main_service_icon_color": "#00C46A",
+    "main_service_icon_size": "56",
+    "button_border_radius": "rounded-2xl",
+    "font_heading": "Plus Jakarta Sans",
+    "font_body": "Inter",
+    "font_heading_tracking": "",
+    "font_heading_line_height": "",
+    "font_body_tracking": "",
+    "font_body_line_height": "",
+    "about_bg_color": "#F7FCFA",
+    "about_text_bg_color": "#FFFFFF",
+    "main_service_bg_color": "#0B1220",
+    "secondary_services_bg_color": "#FFFFFF",
+    "secondary_services_card_bg_color": "#F7FCFA",
+    "why_choose_us_bg_color": "#F0FBF6",
+    "why_choose_us_card_bg_color": "#FFFFFF",
+    "why_choose_us_icon_color": "#00A357",
+    "gallery_bg_color": "#FFFFFF",
+    "testimonials_bg_color": "#F7FCFA",
+    "testimonials_card_bg_color": "#FFFFFF",
+    "testimonials_star_color": "#00A357",
+    "testimonials_star_empty_color": "#D1D5DB",
+    "testimonials_avatar_bg_color": "#00A357",
+    "testimonials_avatar_gradient_from": "#00A357",
+    "testimonials_avatar_gradient_to": "#0B1220",
+    "testimonials_avatar_text_color": "#FFFFFF",
+    "faq_bg_color": "#FFFFFF",
+    "faq_item_bg_color": "#F7FCFA",
+    "map_bg_color": "#FFFFFF",
+    "cta_bg_color": "#0B1220",
+    "plans_bg_color": "#F7FCFA",
+    "plans_card_bg_color": "#FFFFFF",
+    "header_cta_bg": "#00A357",
+    "header_cta_color": "#FFFFFF",
+    "header_cta_size": "16",
+    "hero_primary_bg": "#00A357",
+    "hero_primary_color": "#FFFFFF",
+    "hero_secondary_bg": "#FFFFFF",
+    "hero_secondary_color": "#0B1220",
+    "cta_title_color": "#FFFFFF",
+    "cta_text_color": "#D1FAE5",
+    "cta_button_bg": "#00A357",
+    "cta_button_color": "#FFFFFF",
+    "hero_title_size": "56",
+    "hero_subtitle_size": "22",
+    "hero_text_size": "18",
+    "hero_title_color": "#FFFFFF",
+    "hero_subtitle_color": "#D1FAE5",
+    "hero_text_color": "#E5E7EB",
+    "about_title_color": "#101828",
+    "about_subtitle_color": "#00A357",
+    "about_text_color": "#475467",
+    "main_service_title_color": "#FFFFFF",
+    "main_service_subtitle_color": "#D1FAE5",
+    "main_service_text_color": "#E5E7EB",
+    "secondary_services_title_color": "#101828",
+    "secondary_services_subtitle_color": "#00A357",
+    "secondary_services_text_color": "#475467",
+    "why_choose_us_title_color": "#101828",
+    "why_choose_us_subtitle_color": "#00A357",
+    "why_choose_us_text_color": "#475467",
+    "why_choose_us_item_title_color": "#101828",
+    "why_choose_us_item_subtitle_size": "16",
+    "gallery_title_color": "#101828",
+    "gallery_subtitle_color": "#00A357",
+    "gallery_text_color": "#FFFFFF",
+    "faq_title_color": "#101828",
+    "faq_subtitle_color": "#00A357",
+    "faq_text_color": "#475467",
+    "plans_title_color": "#101828",
+    "plans_text_color": "#475467",
+    "footer_title_color": "#FFFFFF",
+    "footer_subtitle_color": "#9CA3AF"
+  },
+  "sections": {
+    "header": {
+      "menu_items": [
+        { "label": "Inicio", "href": "#inicio" },
+        { "label": "Funciones", "href": "#servicios" },
+        { "label": "Planes", "href": "#planes" },
+        { "label": "Preguntas", "href": "#faq" },
+        { "label": "Contacto", "href": "#contacto" }
+      ],
+      "cta_text": "Empezar ahora",
+      "logo_title": "BioWebLink",
+      "logo_description": "Tu presencia online",
+      "logo_image_url": "https://slsgkbepewxlsmzmcpri.supabase.co/storage/v1/object/public/branding/baa90a4b-4f1a-440e-a1f1-2bdf4277279e/landing-logo-1791987436518.webp?t=1791987438120",
+      "logo_shape": "circle",
+      "logo_size": 100,
+      "background_image": null,
+      "background_fixed": false,
+      "background_position": "50% 50%"
+    },
+    "hero": {
+      "hero_template": "image",
+      "logo_url": "https://slsgkbepewxlsmzmcpri.supabase.co/storage/v1/object/public/branding/baa90a4b-4f1a-440e-a1f1-2bdf4277279e/landing-hero_logo_image-1791987464495.webp?t=1791987465897",
+      "logo_caption": "TU NEGOCIO, EN UN SOLO LINK",
+      "title": "Tu negocio online, simple y profesional.",
+      "subtitle": "Bio link, reservas, tienda y sitio web en una sola plataforma.",
+      "description": "Creá tu presencia digital, recibí reservas y vendé online sin depender de agencias de marketing.",
+      "cta_text": "Ver planes",
+      "cta_secondary_text": "Conocer la plataforma",
+      "image_url": "https://slsgkbepewxlsmzmcpri.supabase.co/storage/v1/object/public/branding/baa90a4b-4f1a-440e-a1f1-2bdf4277279e/landing-hero_cover_image-1792540571275.webp?t=1792540572963",
+      "presentation_image_url": null,
+      "overlay_opacity": 75,
+      "primary_button_text": "Ver planes",
+      "primary_button_url": "#planes",
+      "secondary_button_text": "Conocer la plataforma",
+      "secondary_button_url": "#nosotros",
+      "background_color": "#0B1220",
+      "background_image": "https://slsgkbepewxlsmzmcpri.supabase.co/storage/v1/object/public/branding/baa90a4b-4f1a-440e-a1f1-2bdf4277279e/landing-hero_bg_image-1792629725175.webp?t=1792629727319",
+      "cover_image": "https://slsgkbepewxlsmzmcpri.supabase.co/storage/v1/object/public/branding/baa90a4b-4f1a-440e-a1f1-2bdf4277279e/landing-hero_cover_image-1792540571275.webp?t=1792540572963",
+      "video_url": "",
+      "logo_caption_size": 18,
+      "logo_caption_color": "#00C46A",
+      "title_size": "56",
+      "title_color": "#FFFFFF",
+      "subtitle_size": "22",
+      "subtitle_color": "#D1FAE5",
+      "description_size": "18",
+      "description_color": "#E5E7EB",
+      "background_fixed": false,
+      "background_position": "50% 50%",
+      "cover_position": "50% 50%"
+    },
+    "about": {
+      "title": "Una plataforma pensada para negocios reales",
+      "subtitle": "Qué es BioWebLink",
+      "description": "BioWebLink reúne lo que tu negocio necesita para estar online: un bio link para tus redes, una página web profesional, reservas con pagos online y una tienda simple.\n\nNo necesitás saber de diseño ni de programación. Elegís tu estilo, cargás tu información y publicás. Todo desde un mismo panel, cuando quieras y desde cualquier dispositivo.\n\nTu presencia digital deja de depender de una agencia y pasa a estar en tus manos.",
+      "image_url": "https://slsgkbepewxlsmzmcpri.supabase.co/storage/v1/object/public/branding/baa90a4b-4f1a-440e-a1f1-2bdf4277279e/landing-about_image-1792634511434.webp?t=1792634512891",
+      "alignment": "left",
+      "image_position": "right",
+      "background_image": null,
+      "background_fixed": false,
+      "background_position": "50% 50%",
+      "background_overlay_color": "",
+      "background_overlay_opacity": 0
+    },
+    "main_service": {
+      "icon": "Globe",
+      "title": "Todo tu negocio, en un solo link",
+      "subtitle": "Una plataforma, todas tus herramientas",
+      "description": "Compartí tu página en Instagram, WhatsApp o donde quieras. Tus clientes pueden conocerte, reservar un turno, comprar un producto o contactarte sin salir del mismo lugar.",
+      "image_url": "https://slsgkbepewxlsmzmcpri.supabase.co/storage/v1/object/public/branding/baa90a4b-4f1a-440e-a1f1-2bdf4277279e/landing-hero_cover_image-1792540571275.webp?t=1792540572963",
+      "background_image": null,
+      "background_fixed": false,
+      "background_position": "50% 50%",
+      "background_overlay_color": "",
+      "background_overlay_opacity": 0
+    },
+    "secondary_services": {
+      "title": "Todo lo que podés hacer con BioWebLink",
+      "subtitle": "Elegí las herramientas que tu negocio necesita",
+      "items": [
+        {
+          "icon": "Globe",
+          "image_url": "https://slsgkbepewxlsmzmcpri.supabase.co/storage/v1/object/public/branding/baa90a4b-4f1a-440e-a1f1-2bdf4277279e/landing-secondary_service_0-1792000624170.webp?t=1792000625726",
+          "title": "Bio Link",
+          "description": "Reuní tus redes, links y formas de contacto en una sola página simple de compartir."
+        },
+        {
+          "icon": "Palette",
+          "image_url": "https://slsgkbepewxlsmzmcpri.supabase.co/storage/v1/object/public/branding/baa90a4b-4f1a-440e-a1f1-2bdf4277279e/landing-secondary_service_1-1792000629468.webp?t=1792000631068",
+          "title": "Bio Link Pro",
+          "description": "Personalizá colores, tipografías, foto de perfil, fondo y enlaces sin límites."
+        },
+        {
+          "icon": "Zap",
+          "image_url": "https://slsgkbepewxlsmzmcpri.supabase.co/storage/v1/object/public/branding/baa90a4b-4f1a-440e-a1f1-2bdf4277279e/landing-secondary_service_2-1792001203057.webp?t=1792001204844",
+          "title": "Reservas y pagos",
+          "description": "Agenda turnos, organizá tu disponibilidad y cobrá señas o pagos online con Mercado Pago."
+        },
+        {
+          "icon": "Wrench",
+          "image_url": "https://slsgkbepewxlsmzmcpri.supabase.co/storage/v1/object/public/branding/baa90a4b-4f1a-440e-a1f1-2bdf4277279e/landing-secondary_service_3-1792001432911.webp?t=1792001435436",
+          "title": "Sitio web profesional",
+          "description": "Creá tu página completa con servicios, galería, preguntas frecuentes y contacto."
+        },
+        {
+          "icon": "Star",
+          "image_url": "https://slsgkbepewxlsmzmcpri.supabase.co/storage/v1/object/public/branding/baa90a4b-4f1a-440e-a1f1-2bdf4277279e/landing-secondary_service_4-1792029441823.webp?t=1792029444753",
+          "title": "Tienda simple",
+          "description": "Mostrá tus productos, sumá un carrito simple y vendé online desde tu misma página."
+        },
+        {
+          "icon": "Clock",
+          "image_url": "https://slsgkbepewxlsmzmcpri.supabase.co/storage/v1/object/public/branding/baa90a4b-4f1a-440e-a1f1-2bdf4277279e/landing-secondary_service_5-1792029879045.webp?t=1792029881641",
+          "title": "Automatización de avisos",
+          "description": "Enviá confirmaciones y recordatorios de reservas por WhatsApp sin hacerlo a mano."
+        }
+      ],
+      "background_image": null,
+      "background_fixed": false,
+      "background_position": "50% 50%",
+      "background_overlay_color": "",
+      "background_overlay_opacity": 0
+    },
+    "why_choose_us": {
+      "title": "Por qué elegir BioWebLink",
+      "subtitle": "Menos herramientas sueltas, más tiempo para tu negocio",
+      "items": [
+        {
+          "icon": "Globe",
+          "title": "Todo en un solo lugar",
+          "subtitle": "",
+          "text": "Bio link, sitio web, reservas y tienda conectados desde un mismo panel."
+        },
+        {
+          "icon": "Zap",
+          "title": "Listo en minutos",
+          "subtitle": "",
+          "text": "Elegí un diseño, cargá tus datos y publicá tu página sin conocimientos técnicos."
+        },
+        {
+          "icon": "CheckCircle",
+          "title": "Cobros online",
+          "subtitle": "",
+          "text": "Integración con Mercado Pago para señas, pagos de servicios y ventas de productos."
+        },
+        {
+          "icon": "Heart",
+          "title": "Soporte cercano",
+          "subtitle": "",
+          "text": "Te acompañamos para que puedas resolver dudas y sacarle el máximo provecho."
+        }
+      ],
+      "background_image": null,
+      "background_fixed": false,
+      "background_position": "50% 50%",
+      "background_overlay_color": "",
+      "background_overlay_opacity": 0
+    },
+    "gallery": {
+      "title": "Así se ve tu negocio con BioWebLink",
+      "subtitle": "Una plataforma, muchas formas de mostrar lo que hacés",
+      "images": [
+        {
+          "url": "https://slsgkbepewxlsmzmcpri.supabase.co/storage/v1/object/public/branding/baa90a4b-4f1a-440e-a1f1-2bdf4277279e/landing-gallery_0-1792539987099.webp?t=1792539990238",
+          "title": "Bio Link",
+          "description": "Todos tus links en una página simple."
+        },
+        {
+          "url": "https://slsgkbepewxlsmzmcpri.supabase.co/storage/v1/object/public/branding/baa90a4b-4f1a-440e-a1f1-2bdf4277279e/landing-gallery_1-1792540020033.webp?t=1792540022143",
+          "title": "Bio Link Pro",
+          "description": "Tu identidad visual, sin límites."
+        },
+        {
+          "url": "https://slsgkbepewxlsmzmcpri.supabase.co/storage/v1/object/public/branding/baa90a4b-4f1a-440e-a1f1-2bdf4277279e/landing-gallery_2-1792540062640.webp?t=1792540064250",
+          "title": "Reservas y pagos",
+          "description": "Turnos organizados y cobros online."
+        },
+        {
+          "url": "https://slsgkbepewxlsmzmcpri.supabase.co/storage/v1/object/public/branding/baa90a4b-4f1a-440e-a1f1-2bdf4277279e/landing-gallery_3-1792540125598.webp?t=1792540128617",
+          "title": "Tienda simple",
+          "description": "Tus productos disponibles en tu página."
+        },
+        {
+          "url": "https://slsgkbepewxlsmzmcpri.supabase.co/storage/v1/object/public/branding/baa90a4b-4f1a-440e-a1f1-2bdf4277279e/landing-gallery_4-1792540170751.webp?t=1792540172175",
+          "title": "Avisos automáticos",
+          "description": "Confirmaciones y recordatorios por WhatsApp."
+        },
+        {
+          "url": "https://slsgkbepewxlsmzmcpri.supabase.co/storage/v1/object/public/branding/baa90a4b-4f1a-440e-a1f1-2bdf4277279e/landing-gallery_5-1792540329705.webp?t=1792540331737",
+          "title": "Sitio web",
+          "description": "Tu página completa, editable cuando quieras."
+        }
+      ],
+      "overlay_color": "#0B1220",
+      "background_image": null,
+      "background_fixed": false,
+      "background_position": "50% 50%",
+      "background_overlay_color": "",
+      "background_overlay_opacity": 0
+    },
+    "faq": {
+      "title": "Preguntas frecuentes",
+      "subtitle": "Lo que necesitás saber antes de empezar",
+      "items": [
+        {
+          "question": "¿Qué incluye BioWebLink?",
+          "answer": "BioWebLink reúne bio link, sitio web, reservas con pagos online, tienda simple y herramientas de posicionamiento. Las herramientas disponibles dependen del plan que elijas."
+        },
+        {
+          "question": "¿Necesito saber diseño o programación?",
+          "answer": "No. Elegís un diseño, cargás tus textos, fotos y servicios, y publicás. Podés editar tu página cuando quieras desde el panel."
+        },
+        {
+          "question": "¿Puedo cobrar online?",
+          "answer": "Sí. Los planes con reservas y pagos online permiten cobrar señas o pagos de servicios con Mercado Pago. La tienda simple también permite vender productos online."
+        },
+        {
+          "question": "¿Puedo cambiar mi página después de publicarla?",
+          "answer": "Sí. Tu página y tu bio link son editables desde el panel. Podés actualizar textos, imágenes, servicios, precios y disponibilidad sin volver a empezar."
+        },
+        {
+          "question": "¿Hay prueba gratuita?",
+          "answer": "Sí. Podés probar la plataforma durante 16 días y conocer las herramientas antes de elegir un plan."
+        }
+      ],
+      "background_image": null,
+      "background_fixed": false,
+      "background_position": "50% 50%",
+      "background_overlay_color": "",
+      "background_overlay_opacity": 0
+    },
+    "cta": {
+      "title": "Tu presencia online empieza hoy",
+      "description": "Creá tu cuenta, elegí tu plan y publicá tu página en minutos. Sin agencias, sin complicaciones.",
+      "button_text": "Quiero empezar",
+      "button_action": "info",
+      "image_url": "https://slsgkbepewxlsmzmcpri.supabase.co/storage/v1/object/public/branding/baa90a4b-4f1a-440e-a1f1-2bdf4277279e/landing-cta_image-1792629611209.webp?t=1792629613671",
+      "overlay_color": "#0B1220",
+      "overlay_opacity": 75,
+      "background_fixed": false,
+      "background_position": "50% 50%"
+    },
+    "plans": {
+      "title": "Planes para cada etapa de tu negocio",
+      "items": [
+        {
+          "name": "Bio Pro",
+          "detail": "Tu presencia en un solo link.",
+          "image_url": null,
+          "bg_color": "#FFFFFF",
+          "text_color": "#101828",
+          "button_color": "#00A357",
+          "features": [
+            { "icon": "CheckCircle", "text": "Bio link personalizable" },
+            { "icon": "CheckCircle", "text": "Foto de perfil y fondo" },
+            { "icon": "CheckCircle", "text": "Enlaces ilimitados" },
+            { "icon": "CheckCircle", "text": "Redes sociales integradas" }
+          ],
+          "total": "",
+          "button_text": "Consultar"
+        },
+        {
+          "name": "Bio Pro + Reservas",
+          "detail": "Agenda y cobra sin fricción.",
+          "image_url": null,
+          "bg_color": "#F0FBF6",
+          "text_color": "#101828",
+          "button_color": "#00A357",
+          "features": [
+            { "icon": "CheckCircle", "text": "Todo lo de Bio Pro" },
+            { "icon": "CheckCircle", "text": "Agenda de turnos" },
+            { "icon": "CheckCircle", "text": "Pagos online con Mercado Pago" },
+            { "icon": "CheckCircle", "text": "Clientes y lista de espera" }
+          ],
+          "total": "",
+          "button_text": "Consultar"
+        },
+        {
+          "name": "Bio Pro + Sitio web",
+          "detail": "Tu página completa, sin agenda.",
+          "image_url": null,
+          "bg_color": "#FFFFFF",
+          "text_color": "#101828",
+          "button_color": "#00A357",
+          "features": [
+            { "icon": "CheckCircle", "text": "Todo lo de Bio Pro" },
+            { "icon": "CheckCircle", "text": "Sitio web con secciones" },
+            { "icon": "CheckCircle", "text": "Galería y servicios" },
+            { "icon": "CheckCircle", "text": "Formulario de contacto" }
+          ],
+          "total": "",
+          "button_text": "Consultar"
+        },
+        {
+          "name": "Bio Pro + Reservas + Sitio web",
+          "detail": "La combinación completa para tu negocio.",
+          "image_url": null,
+          "bg_color": "#F0FBF6",
+          "text_color": "#101828",
+          "button_color": "#00A357",
+          "features": [
+            { "icon": "CheckCircle", "text": "Todo lo de Bio Pro" },
+            { "icon": "CheckCircle", "text": "Reservas y pagos online" },
+            { "icon": "CheckCircle", "text": "Sitio web completo" },
+            { "icon": "CheckCircle", "text": "Gestión de clientes" }
+          ],
+          "total": "",
+          "button_text": "Consultar"
+        },
+        {
+          "name": "Bio Pro + Sitio web + Tienda",
+          "detail": "Mostrá y vendé tus productos online.",
+          "image_url": null,
+          "bg_color": "#FFFFFF",
+          "text_color": "#101828",
+          "button_color": "#00A357",
+          "features": [
+            { "icon": "CheckCircle", "text": "Todo lo de Bio Pro" },
+            { "icon": "CheckCircle", "text": "Sitio web completo" },
+            { "icon": "CheckCircle", "text": "Tienda simple" },
+            { "icon": "CheckCircle", "text": "Pagos online" }
+          ],
+          "total": "",
+          "button_text": "Consultar"
+        },
+        {
+          "name": "Todo incluido",
+          "detail": "Todas las herramientas en un solo plan.",
+          "image_url": null,
+          "bg_color": "#0B1220",
+          "text_color": "#FFFFFF",
+          "button_color": "#00C46A",
+          "features": [
+            { "icon": "CheckCircle", "text": "Bio link + Sitio web" },
+            { "icon": "CheckCircle", "text": "Reservas y pagos online" },
+            { "icon": "CheckCircle", "text": "Tienda simple" },
+            { "icon": "CheckCircle", "text": "Herramientas de posicionamiento" }
+          ],
+          "total": "",
+          "button_text": "Consultar"
+        }
+      ],
+      "background_image": null,
+      "background_fixed": false,
+      "background_position": "50% 50%",
+      "background_overlay_color": "",
+      "background_overlay_opacity": 0
+    },
+    "footer": {
+      "address": "",
+      "phone": "",
+      "whatsapp": "+541130207987",
+      "whatsapp_floating_enabled": true,
+      "email": "",
+      "instagram": "",
+      "facebook": "",
+      "tiktok": "",
+      "x": "",
+      "linkedin": "",
+      "youtube": "",
+      "copyright": "© BioWebLink. Todos los derechos reservados.",
+      "logo_title": "BioWebLink",
+      "logo_description": "Tu presencia online en un solo lugar.",
+      "frases": "Tu negocio online, simple y profesional.",
+      "background_image": null,
+      "background_fixed": false,
+      "background_position": "50% 50%",
+      "background_overlay_color": "",
+      "background_overlay_opacity": 0
+    }
+  }
+}

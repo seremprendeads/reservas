@@ -303,13 +303,29 @@ export function PromotionsAdmin() {
         </CardContent></Card>
 
         <Card><CardContent className="space-y-4 p-5">
-          <div className="flex items-center gap-2 font-bold text-foreground"><Globe className="h-4 w-4 text-primary" />Mostrar en el popup del sitio</div>
+          <div className="flex items-center gap-2 font-bold text-foreground"><Globe className="h-4 w-4 text-primary" />Popup de sitio web</div>
           <p className="text-sm text-muted-foreground">Aparece como popup en tu sitio web con la imagen de la promoción y el código para copiar (sin botón de compra). Solo una promoción a la vez puede estar en el popup.</p>
 
           <label className="flex cursor-pointer items-center gap-3">
             <input type="checkbox" className="h-5 w-5 accent-primary" checked={form.show_in_popup} onChange={e => set('show_in_popup', e.target.checked)} />
-            <span className="text-sm font-medium text-foreground">Mostrar esta promoción en el popup</span>
+            <span className="text-sm font-medium text-foreground">Mostrar esta promoción en el popup de sitio web</span>
           </label>
+
+          {form.show_in_popup && (
+            <div>
+              <label className={LABEL}>Dónde se puede usar el código</label>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {(Object.keys(APPLIES_LABEL) as AppliesTo[]).map(v => (
+                  <button key={v} type="button" onClick={() => set('applies_to', v)}
+                    className={`h-10 rounded-xl border text-sm font-semibold transition-colors ${form.applies_to === v ? 'border-primary bg-primary/10 text-primary' : 'border-input text-muted-foreground hover:bg-accent'}`}>
+                    {APPLIES_LABEL[v]}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-1.5 text-xs text-muted-foreground">El popup dirá "Usalo en la tienda", "Usalo al reservar" o "Usalo en la tienda o al reservar" según esta opción.</p>
+            </div>
+          )}
+
           {form.show_in_popup && !form.image_url && (
             <p className="rounded-xl bg-amber-100 px-3 py-2 text-xs text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">Subí una imagen de la promoción para poder mostrarla en el popup.</p>
           )}

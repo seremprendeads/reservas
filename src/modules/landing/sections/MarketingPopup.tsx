@@ -68,6 +68,12 @@ export function MarketingPopup({ promotion, theme }: MarketingPopupProps) {
   if (!visible) return null;
 
   const accent = theme.primary_color || '#059669';
+  const useText =
+    promotion.applies_to === 'shop'
+      ? 'en la tienda'
+      : promotion.applies_to === 'reservas'
+        ? 'al reservar'
+        : 'en la tienda o al reservar';
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4" onClick={close}>
@@ -104,7 +110,7 @@ export function MarketingPopup({ promotion, theme }: MarketingPopupProps) {
                 <p className="truncate text-sm font-bold text-gray-900">{promotion.name}</p>
               )}
               <p className="text-xs text-gray-500">
-                Copiá el código y usalo en la tienda o al reservar.
+                Copiá el código y usalo {useText}.
               </p>
             </div>
           </div>

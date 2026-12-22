@@ -12,6 +12,8 @@ const SLOT_HINTS: Record<string, string> = {
   'Subtítulo de beneficios': 'El subtítulo de cada beneficio.',
   'Pregunta': 'La pregunta de cada ítem.',
   'Respuesta': 'La respuesta de cada ítem.',
+  'Total': 'El monto total de cada plan.',
+  'Precios de servicios': 'Los precios opcionales de los servicios incluidos en cada plan.',
 };
 
 const SLOT_BY_LABEL: Partial<Record<string, Slot>> = {
