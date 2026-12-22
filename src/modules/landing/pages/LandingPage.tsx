@@ -263,9 +263,15 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
 
   // Página en construcción / mantenimiento: reemplaza todo el sitio público.
   // La vista previa del admin sigue mostrando la landing real (o la pantalla de
-  // mantenimiento desde su propia pestaña). Si el admin del negocio tiene la
-  // sesión iniciada, también puede ver la web real en la URL pública.
-  const bypassMaintenance = !isPreview && isLoggedIn() && getBusinessId() === landing.business_id;
+  // mantenimiento desde su propia pestaña). El botón "Ver sitio web" agrega
+  // ?preview=1 para que el admin pueda abrir la web real en otra pestaña;
+  // también se permite si la sesión de admin del negocio está iniciada.
+  const previewFromAdmin = typeof window !== 'undefined'
+    && new URLSearchParams(window.location.search).get('preview') === '1';
+  const bypassMaintenance = !isPreview && (
+    previewFromAdmin
+    || (isLoggedIn() && getBusinessId() === landing.business_id)
+  );
   if (!isPreview && s.maintenance?.enabled && !bypassMaintenance) {
     return (
       <MaintenancePage
