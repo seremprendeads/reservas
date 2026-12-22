@@ -7,6 +7,7 @@ import {
   Globe,
   Info,
   Loader2,
+  MessageCircle,
   RefreshCw,
   Trash2,
   XCircle,
@@ -18,6 +19,7 @@ import { Alert, AlertDescription } from '../../components/ui/alert';
 import { Badge } from '../../components/ui/badge';
 import { Separator } from '../../components/ui/separator';
 import { authInvoke, describeFunctionError } from './helpers';
+import { whatsappLink } from '../../modules/subscription/lib/plans';
 
 interface DnsRecord {
   type: string;
@@ -230,6 +232,20 @@ export function DomainManager({ showSuccess }: { showSuccess: (msg: string) => v
   const meta = domain ? statusMeta(domain.status) : null;
   const dnsRecords = domain?.dns_records || [];
   const challenges = domain?.challenges || [];
+
+  const assistanceLines = ['Hola! Quiero contratar la configuración asistida de mi dominio propio en BiowebLink.'];
+  const domainName = domain?.domain || input.trim();
+  if (domainName) assistanceLines.push(`Dominio: ${domainName}`);
+  if (dnsRecords.length > 0) {
+    assistanceLines.push('', 'Registros DNS que muestra el panel:');
+    for (const record of dnsRecords) assistanceLines.push(`- ${record.type} ${record.name} → ${record.value}`);
+  }
+  if (challenges.length > 0) {
+    assistanceLines.push('', 'Registros de verificación:');
+    for (const record of challenges) assistanceLines.push(`- ${record.type} ${record.name} → ${record.value}`);
+  }
+  assistanceLines.push('', '¿Me ayudan a configurarlo?');
+  const assistanceLink = whatsappLink(assistanceLines.join('\n'));
 
   return (
     <Card className="shadow-[0_8px_30px_rgba(0,0,0,.05)]">
@@ -455,6 +471,25 @@ export function DomainManager({ showSuccess }: { showSuccess: (msg: string) => v
               ¿El dominio ya está en uso en otro lado? Primero desvinculalo de cualquier proyecto anterior (por ejemplo, otra
               cuenta de Vercel o un hosting viejo) y volvé a intentar.
             </p>
+          </div>
+        )}
+
+        {!loading && (
+          <div className="rounded-xl border border-dashed bg-muted/20 p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-foreground">¿No sabés configurar los registros DNS?</p>
+                <p className="text-xs text-muted-foreground">
+                  Podemos configurarlo por vos. Escribinos por WhatsApp y te pasamos una guía o lo hacemos nosotros.
+                </p>
+              </div>
+              <Button asChild variant="outline" size="sm" className="shrink-0 gap-1.5">
+                <a href={assistanceLink} target="_blank" rel="noopener noreferrer">
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  Quiero que lo configuren por mí
+                </a>
+              </Button>
+            </div>
           </div>
         )}
       </CardContent>
