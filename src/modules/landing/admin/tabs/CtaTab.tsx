@@ -1,6 +1,7 @@
 import { Trash2 } from 'lucide-react';
 import { Button } from '../../../../components/ui/button';
 import { Input } from '../../../../components/ui/input';
+import { ColorField } from '../../../../components/ui/color-field';
 import { Separator } from '../../../../components/ui/separator';
 import { SectionTextStyleFields } from '../components/SectionTextStyleFields';
 import { ButtonStyleFields } from '../components/ButtonStyleFields';
@@ -70,12 +71,16 @@ export function CtaTab({ sections, updateSection, triggerUpload, uploadingImage,
           <div>
             <label className="text-sm font-medium text-foreground">Color de capa</label>
             <div className="flex items-center gap-2.5 mt-1.5">
-              <input type="color" value={c.overlay_color}
-                onChange={e => updateSection('cta', { ...c, overlay_color: e.target.value })}
-                className="h-8 w-8 cursor-pointer rounded-xl border bg-transparent p-0.5 shrink-0" />
-              <Input type="text" value={c.overlay_color}
-                onChange={e => updateSection('cta', { ...c, overlay_color: e.target.value })}
-                className="h-9 font-mono text-xs" />
+              <ColorField
+                value={c.overlay_color}
+                fallback="#000000"
+                placeholder="#000000"
+                onChange={v => updateSection('cta', { ...c, overlay_color: v })}
+                className="flex-1 min-w-0"
+                swatchClassName="h-8 w-8"
+                inputClassName="h-9 font-mono text-xs"
+                ariaLabel="Color de capa"
+              />
             </div>
           </div>
           <div>

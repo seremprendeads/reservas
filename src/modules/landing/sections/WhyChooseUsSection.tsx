@@ -2,6 +2,7 @@ import type { LandingSections, LandingTheme } from '../types';
 import type { TEMPLATE_STYLES } from '../config';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
+import { withAlphaHex } from '../../../lib/color';
 
 type TemplateStyles = typeof TEMPLATE_STYLES['creative'];
 
@@ -32,7 +33,7 @@ export function WhyChooseUsSection({ whyChooseUs, theme, ts, headingStyle, bodyS
             const iconSize = theme.why_choose_us_icon_size ? `${theme.why_choose_us_icon_size}px` : undefined;
             return (
               <div key={i} className={`${ts.cardRadius} ${ts.cardShadow} p-8 text-center transition-all duration-200 hover:shadow-[0_8px_30px_rgba(0,0,0,0.08)] hover:-translate-y-0.5`}
-                style={{ backgroundColor: theme.why_choose_us_card_bg_color, border: `1px solid ${theme.text_color}06` }}>
+                style={{ backgroundColor: theme.why_choose_us_card_bg_color, border: `1px solid ${withAlphaHex(theme.text_color, '06')}` }}>
                 {item.icon && (
                   <div
                     className="inline-flex items-center justify-center w-24 h-24 mb-5"

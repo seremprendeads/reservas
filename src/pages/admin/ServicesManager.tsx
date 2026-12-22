@@ -4,6 +4,7 @@ import { supabase, Service, ServicePack } from '../../lib/supabase';
 import { compressImage } from '../../lib/image-utils';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
+import { ColorField } from '../../components/ui/color-field';
 import { Badge } from '../../components/ui/badge';
 import { Card, CardContent } from '../../components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../../components/ui/dialog';
@@ -315,18 +316,30 @@ export function ServicesManager({ appearanceSlot }: { appearanceSlot?: React.Rea
                 <div className="space-y-1">
                   <label className="text-xs text-muted-foreground">Fondo de la tarjeta</label>
                   <div className="flex items-center gap-2">
-                    <input type="color" value={pack.bg_color || '#fff5fa'}
-                      onChange={e => setPackField('bg_color', e.target.value)}
-                      className="h-9 w-9 shrink-0 rounded-lg border border-input cursor-pointer" />
+                    <ColorField
+                      value={pack.bg_color || '#fff5fa'}
+                      fallback="#fff5fa"
+                      placeholder="#fff5fa"
+                      onChange={v => setPackField('bg_color', v)}
+                      swatchClassName="h-9 w-9"
+                      showInput={false}
+                      ariaLabel="Fondo de la tarjeta"
+                    />
                     <span className="text-xs text-muted-foreground font-mono">{pack.bg_color || '#fff5fa'}</span>
                   </div>
                 </div>
                 <div className="space-y-1">
                   <label className="text-xs text-muted-foreground">Texto</label>
                   <div className="flex items-center gap-2">
-                    <input type="color" value={pack.text_color || '#545454'}
-                      onChange={e => setPackField('text_color', e.target.value)}
-                      className="h-9 w-9 shrink-0 rounded-lg border border-input cursor-pointer" />
+                    <ColorField
+                      value={pack.text_color || '#545454'}
+                      fallback="#545454"
+                      placeholder="#545454"
+                      onChange={v => setPackField('text_color', v)}
+                      swatchClassName="h-9 w-9"
+                      showInput={false}
+                      ariaLabel="Color de texto"
+                    />
                     <span className="text-xs text-muted-foreground font-mono">{pack.text_color || '#545454'}</span>
                   </div>
                 </div>

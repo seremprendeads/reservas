@@ -3,6 +3,7 @@ import type { GalleryImage } from '../lib/landing-utils';
 import type { TEMPLATE_STYLES } from '../config';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
+import { withAlphaHex } from '../../../lib/color';
 
 type TemplateStyles = typeof TEMPLATE_STYLES['creative'];
 
@@ -37,7 +38,7 @@ export function GallerySection({ gallery, galleryImages, theme, ts, headingStyle
               <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-200" />
               {(img.title || img.description) && (
                 <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out"
-                  style={{ backgroundColor: `${gallery.overlay_color || theme.text_color}dd` }}>
+                  style={{ backgroundColor: withAlphaHex(gallery.overlay_color || theme.text_color, 'dd') }}>
                   <div className="p-4 text-center sm:text-left">
                     {img.title && (
                       <p style={{ ...headingStyle, color: theme.gallery_title_color || '#ffffff', fontWeight: 500, fontSize: fontSize(theme.gallery_title_size), ...textStyleExtras(theme, 'gallery_title') }} className="text-sm leading-tight">

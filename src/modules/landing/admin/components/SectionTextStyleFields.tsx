@@ -1,4 +1,4 @@
-import { Input } from '../../../../components/ui/input';
+import { ColorField } from '../../../../components/ui/color-field';
 import { Separator } from '../../../../components/ui/separator';
 import { SECTION_TEXT_STYLE_GROUPS, type LandingTheme } from '../../types';
 
@@ -107,18 +107,15 @@ export function SectionTextStyleFields({
                   )}
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] text-muted-foreground">Color</span>
-                    <input
-                      type="color"
-                      value={effectiveColor || '#000000'}
-                      onChange={e => updateTheme(slot.color as string, e.target.value)}
-                      className="h-7 w-7 shrink-0 cursor-pointer rounded-lg border bg-transparent p-0.5"
-                    />
-                    <Input
-                      type="text"
+                    <ColorField
                       value={effectiveColor}
-                      readOnly={!color}
-                      onChange={e => updateTheme(slot.color as string, e.target.value)}
-                      className={`h-8 w-28 font-mono text-xs ${color ? '' : 'opacity-60'}`}
+                      fallback="#000000"
+                      placeholder="#000000"
+                      onChange={v => updateTheme(slot.color as string, v)}
+                      inputReadOnly={!color}
+                      swatchClassName="h-7 w-7"
+                      inputClassName={`h-8 w-28 font-mono text-xs ${color ? '' : 'opacity-60'}`}
+                      ariaLabel={`Color de ${slot.label}`}
                     />
                   </div>
                 </div>

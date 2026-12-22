@@ -1,6 +1,7 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '../../../../components/ui/button';
 import { Input } from '../../../../components/ui/input';
+import { ColorField } from '../../../../components/ui/color-field';
 import { Separator } from '../../../../components/ui/separator';
 import { IconSelector } from '../components/IconSelector';
 import { SectionTextStyleFields } from '../components/SectionTextStyleFields';
@@ -89,17 +90,14 @@ export function WhyChooseUsTab({ sections, updateSection, triggerUpload, uploadi
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border bg-muted/20 p-3">
           <div className="flex items-center gap-2">
             <span className="text-[11px] text-muted-foreground">Color</span>
-            <input
-              type="color"
-              value={theme.why_choose_us_icon_color || '#000000'}
-              onChange={e => updateTheme('why_choose_us_icon_color', e.target.value)}
-              className="h-7 w-7 shrink-0 cursor-pointer rounded-lg border bg-transparent p-0.5"
-            />
-            <Input
-              type="text"
+            <ColorField
               value={theme.why_choose_us_icon_color || ''}
-              onChange={e => updateTheme('why_choose_us_icon_color', e.target.value)}
-              className="h-8 w-28 font-mono text-xs"
+              fallback="#000000"
+              placeholder="#000000"
+              onChange={v => updateTheme('why_choose_us_icon_color', v)}
+              swatchClassName="h-7 w-7"
+              inputClassName="h-8 w-28 font-mono text-xs"
+              ariaLabel="Color de iconos"
             />
           </div>
           <div className="flex items-center gap-1.5">

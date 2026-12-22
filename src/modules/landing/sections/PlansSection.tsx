@@ -3,6 +3,7 @@ import type { TEMPLATE_STYLES } from '../config';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
 import { whatsappLinkFor } from '../lib/landing-utils';
+import { withAlphaHex } from '../../../lib/color';
 
 type TemplateStyles = typeof TEMPLATE_STYLES['creative'];
 
@@ -62,7 +63,7 @@ export function PlansSection({ plans, whatsapp, reservasUrl, theme, ts, headingS
                   </ul>
                 )}
                 {plan.total && (
-                  <div className="flex items-center justify-between gap-3 border-t pt-4 mb-6" style={{ borderColor: `${text}1a`, color: text }}>
+                  <div className="flex items-center justify-between gap-3 border-t pt-4 mb-6" style={{ borderColor: withAlphaHex(text, '1a'), color: text }}>
                     <span className="text-sm font-medium">Total</span>
                     <span style={{ ...bodyStyle, color: button, fontWeight: 800, fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em' }} className="text-2xl sm:text-3xl leading-none whitespace-nowrap">{plan.total}</span>
                   </div>

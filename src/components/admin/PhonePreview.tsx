@@ -1,4 +1,5 @@
 import { ExternalLink } from 'lucide-react';
+import { withAlphaHex, withAlphaPercent } from '../../lib/color';
 
 interface PhonePreviewProps {
   bgColor: string;
@@ -67,7 +68,7 @@ export function PhonePreview({
 
               {/* Header */}
               <div style={{
-                backgroundColor: `${headerColor}${Math.round((headerOpacity / 100) * 255).toString(16).padStart(2, '0')}`,
+                backgroundColor: withAlphaPercent(headerColor, headerOpacity),
               }}>
                 <div className="px-4 py-3 flex items-center gap-2.5">
                   {logoUrl ? (
@@ -98,7 +99,7 @@ export function PhonePreview({
                   <div className="absolute inset-0 bg-cover bg-center z-0"
                     style={{ backgroundImage: `url(${bgImageUrl})` }}>
                     <div className="absolute inset-0"
-                      style={{ backgroundColor: `${overlayColor}${Math.round((bgOpacity / 100) * 255).toString(16).padStart(2, '0')}` }} />
+                      style={{ backgroundColor: withAlphaPercent(overlayColor, bgOpacity) }} />
                   </div>
                 )}
 
@@ -146,7 +147,7 @@ export function PhonePreview({
 
                   {/* Mock service card */}
                   <div className="rounded-xl overflow-hidden" style={{ backgroundColor: cardBgColor }}>
-                    <div className="h-16 w-full" style={{ background: `linear-gradient(135deg, ${primaryColor}33, ${primaryColor}11)` }} />
+                    <div className="h-16 w-full" style={{ background: `linear-gradient(135deg, ${withAlphaHex(primaryColor, '33')}, ${withAlphaHex(primaryColor, '11')})` }} />
                     <div className="p-3 space-y-2">
                       <p className="text-[11px] font-bold" style={{ color: mainTitleColor }}>Corte de pelo</p>
                       <p className="text-[9px]" style={{ color: mainDescriptionColor }}>30 min</p>
@@ -158,10 +159,10 @@ export function PhonePreview({
 
                   {/* Mock form fields */}
                   <div className="rounded-xl p-3 space-y-2" style={{ backgroundColor: cardBgColor }}>
-                    <div className="h-2.5 w-20 rounded" style={{ backgroundColor: `${textColor}22` }} />
-                    <div className="h-6 w-full rounded-lg" style={{ backgroundColor: `${textColor}11`, border: `1px solid ${textColor}15` }} />
-                    <div className="h-2.5 w-16 rounded mt-1" style={{ backgroundColor: `${textColor}22` }} />
-                    <div className="h-6 w-full rounded-lg" style={{ backgroundColor: `${textColor}11`, border: `1px solid ${textColor}15` }} />
+                    <div className="h-2.5 w-20 rounded" style={{ backgroundColor: withAlphaHex(textColor, '22') }} />
+                    <div className="h-6 w-full rounded-lg" style={{ backgroundColor: withAlphaHex(textColor, '11'), border: `1px solid ${withAlphaHex(textColor, '15')}` }} />
+                    <div className="h-2.5 w-16 rounded mt-1" style={{ backgroundColor: withAlphaHex(textColor, '22') }} />
+                    <div className="h-6 w-full rounded-lg" style={{ backgroundColor: withAlphaHex(textColor, '11'), border: `1px solid ${withAlphaHex(textColor, '15')}` }} />
                   </div>
                 </div>
               </div>
@@ -173,7 +174,7 @@ export function PhonePreview({
 
               {/* Home indicator */}
               <div className="h-4 flex items-center justify-center" style={{ backgroundColor: bgColor }}>
-                <div className="w-20 h-1 rounded-full" style={{ backgroundColor: `${textColor}30` }} />
+                <div className="w-20 h-1 rounded-full" style={{ backgroundColor: withAlphaHex(textColor, '30') }} />
               </div>
 
             </div>

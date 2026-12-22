@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { X, Copy, Check, Gift } from 'lucide-react';
 import type { LandingPopupPromotion, LandingTheme } from '../types';
+import { withAlphaHex } from '../../../lib/color';
 
 interface MarketingPopupProps {
   promotion: LandingPopupPromotion;
@@ -94,7 +95,7 @@ export function MarketingPopup({ promotion, theme }: MarketingPopupProps) {
           <div className="flex items-center gap-2.5">
             <span
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
-              style={{ backgroundColor: `${accent}1a`, color: accent }}
+              style={{ backgroundColor: withAlphaHex(accent, '1a'), color: accent }}
             >
               <Gift className="h-4 w-4" />
             </span>

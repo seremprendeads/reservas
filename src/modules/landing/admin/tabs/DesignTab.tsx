@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
-import { Input } from '../../../../components/ui/input';
+import { ColorField } from '../../../../components/ui/color-field';
 import { Button } from '../../../../components/ui/button';
 import { Separator } from '../../../../components/ui/separator';
 import { supabase } from '../../../../lib/supabase';
@@ -28,8 +28,8 @@ interface DesignTabProps {
 }
 
 // Igual que la fila de color normal pero con estado "Auto" (vacio), que un
-// <input type="color"> no puede representar. Mientras esta en Auto no se emite
-// la propiedad CSS y el separador sigue tomando el fondo de la seccion de
+// selector de color solido no puede representar. Mientras esta en Auto no se
+// emite la propiedad CSS y el separador sigue tomando el fondo de la seccion de
 // abajo.
 function AutoColorRow({
   label, value, fallback, onChange,
@@ -53,18 +53,16 @@ function AutoColorRow({
         </button>
       </div>
       <div className="flex items-center gap-2">
-        <input
-          type="color"
-          value={effective || '#000000'}
-          onChange={e => onChange(e.target.value)}
-          className="h-7 w-7 cursor-pointer rounded-lg border bg-transparent p-0.5 shrink-0"
-        />
-        <Input
-          type="text"
+        <ColorField
           value={effective}
-          readOnly={isAuto}
-          onChange={e => onChange(e.target.value)}
-          className={`h-8 font-mono text-xs ${isAuto ? 'opacity-60' : ''}`}
+          fallback={fallback || '#000000'}
+          placeholder="#000000"
+          onChange={onChange}
+          inputReadOnly={isAuto}
+          className="flex-1 min-w-0"
+          swatchClassName="h-7 w-7"
+          inputClassName={`h-8 font-mono text-xs ${isAuto ? 'opacity-60' : ''}`}
+          ariaLabel={label}
         />
       </div>
       {isAuto && (
@@ -117,7 +115,7 @@ function SpacingControl({
 }
 
 function isLightColor(hex: string): boolean {
-  const h = hex.replace('#', '');
+  const h = hex.replace('#', '').slice(0, 6);
   if (h.length !== 6) return true;
   const r = parseInt(h.slice(0, 2), 16);
   const g = parseInt(h.slice(2, 4), 16);
@@ -257,12 +255,16 @@ export function DesignTab({ theme, updateTheme, businessId }: DesignTabProps) {
             <div key={c.key} className="space-y-1">
               <label className="text-xs text-muted-foreground">{c.label}</label>
               <div className="flex items-center gap-2">
-                <input type="color" value={(theme[c.key as keyof LandingTheme] as string) || '#000000'}
-                  onChange={e => updateTheme(c.key, e.target.value)}
-                  className="h-7 w-7 cursor-pointer rounded-lg border bg-transparent p-0.5 shrink-0" />
-                <Input type="text" value={theme[c.key as keyof LandingTheme] as string}
-                  onChange={e => updateTheme(c.key, e.target.value)}
-                  className="h-8 font-mono text-xs" />
+                <ColorField
+                  value={(theme[c.key as keyof LandingTheme] as string) || ''}
+                  fallback="#000000"
+                  placeholder="#000000"
+                  onChange={v => updateTheme(c.key, v)}
+                  className="flex-1 min-w-0"
+                  swatchClassName="h-7 w-7"
+                  inputClassName="h-8 font-mono text-xs"
+                  ariaLabel={c.label}
+                />
               </div>
             </div>
           ))}

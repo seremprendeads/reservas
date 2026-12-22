@@ -6,6 +6,7 @@ import { fontSize } from '../../lib/font-size';
 import { textStyleExtras } from '../../lib/text-style';
 import { safeHref } from '../../lib/url-safety';
 import { ParallaxImage } from '../../components/ParallaxImage';
+import { withAlphaHex } from '../../../../lib/color';
 
 type TemplateStyles = typeof TEMPLATE_STYLES['creative'];
 
@@ -79,9 +80,9 @@ export function HeroImage({ data, theme, ts, headingStyle, bodyStyle, handleSmoo
             ) : (
               <div
                 className={`w-full ${ts.cardRadius} aspect-square flex items-center justify-center`}
-                style={{ backgroundColor: hasBgImage ? 'rgba(255,255,255,0.06)' : `${theme.primary_color}08` }}
+                style={{ backgroundColor: hasBgImage ? 'rgba(255,255,255,0.06)' : withAlphaHex(theme.primary_color, '08') }}
               >
-                <Sparkles className="h-24 w-24" style={{ color: hasBgImage ? 'rgba(255,255,255,0.2)' : `${theme.primary_color}20` }} />
+                <Sparkles className="h-24 w-24" style={{ color: hasBgImage ? 'rgba(255,255,255,0.2)' : withAlphaHex(theme.primary_color, '20') }} />
               </div>
             )}
           </div>
@@ -105,7 +106,7 @@ export function HeroImage({ data, theme, ts, headingStyle, bodyStyle, handleSmoo
                 className={`inline-flex items-center justify-center px-8 py-4 ${theme.button_border_radius} font-medium text-lg transition-all duration-200 border-2 ${hasBgImage ? 'border-white/25 text-white hover:border-white/50 hover:bg-white/[0.05]' : ''}`}
                 style={{
                   backgroundColor: theme.hero_secondary_bg || undefined,
-                  borderColor: !hasBgImage ? `${theme.primary_color}40` : undefined,
+                  borderColor: !hasBgImage ? withAlphaHex(theme.primary_color, '40') : undefined,
                   color: theme.hero_secondary_color || (!hasBgImage ? theme.primary_color : undefined),
                   fontSize: fontSize(theme.hero_secondary_size),
                   ...textStyleExtras(theme, 'hero_secondary'),

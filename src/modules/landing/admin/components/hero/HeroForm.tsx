@@ -1,6 +1,7 @@
 import { Trash2 } from 'lucide-react';
 import { Button } from '../../../../../components/ui/button';
 import { Input } from '../../../../../components/ui/input';
+import { ColorField } from '../../../../../components/ui/color-field';
 import { Separator } from '../../../../../components/ui/separator';
 import type { HeroData } from '../../../sections/hero/types';
 import { isValidVideoUrl } from '../../../sections/hero/helpers';
@@ -51,11 +52,14 @@ function TextStyleRow({
         </div>
         <div className="flex items-center gap-1.5">
           <label className="text-xs text-muted-foreground">Color</label>
-          <input
-            type="color"
-            value={color || '#000000'}
-            onChange={e => onColorChange(e.target.value)}
-            className="h-7 w-7 cursor-pointer rounded-lg border bg-transparent p-0.5"
+          <ColorField
+            value={color}
+            fallback="#000000"
+            placeholder="#000000"
+            onChange={onColorChange}
+            swatchClassName="h-7 w-7"
+            showInput={false}
+            ariaLabel="Color del texto"
           />
           <button
             type="button"
@@ -254,12 +258,15 @@ export function HeroForm({ data, onChange, triggerUpload, uploadingImage, theme,
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-foreground">Color</label>
             <div className="flex items-center gap-2.5">
-              <input type="color" value={data.background_color}
-                onChange={e => update('background_color', e.target.value)}
-                className="h-8 w-8 cursor-pointer rounded-xl border bg-transparent p-0.5 shrink-0" />
-              <Input type="text" value={data.background_color}
-                onChange={e => update('background_color', e.target.value)}
-                className="h-9 font-mono text-xs w-28" />
+              <ColorField
+                value={data.background_color}
+                fallback="#ffffff"
+                placeholder="#ffffff"
+                onChange={v => update('background_color', v)}
+                swatchClassName="h-8 w-8"
+                inputClassName="h-9 w-28 font-mono text-xs"
+                ariaLabel="Color de fondo"
+              />
             </div>
           </div>
         </div>

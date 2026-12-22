@@ -1,6 +1,7 @@
 import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '../../../../components/ui/button';
 import { Input } from '../../../../components/ui/input';
+import { ColorField } from '../../../../components/ui/color-field';
 import { Separator } from '../../../../components/ui/separator';
 import { IconSelector } from '../components/IconSelector';
 import { SectionTextStyleFields } from '../components/SectionTextStyleFields';
@@ -166,27 +167,42 @@ export function PlansTab({ sections, updateSection, triggerUpload, uploadingImag
             <div className="space-y-1">
               <label className="text-xs text-muted-foreground">Fondo de la tarjeta</label>
               <div className="flex items-center gap-2">
-                <input type="color" value={item.bg_color || NEW_ITEM_DEFAULTS.bg_color}
-                  onChange={e => updateItem(i, 'bg_color', e.target.value)}
-                  className="h-9 w-9 shrink-0 rounded-lg border border-input cursor-pointer" />
+                <ColorField
+                  value={item.bg_color || NEW_ITEM_DEFAULTS.bg_color}
+                  fallback={NEW_ITEM_DEFAULTS.bg_color}
+                  onChange={v => updateItem(i, 'bg_color', v)}
+                  swatchClassName="h-9 w-9"
+                  showInput={false}
+                  ariaLabel="Fondo de la tarjeta"
+                />
                 <span className="text-xs text-muted-foreground font-mono">{item.bg_color || NEW_ITEM_DEFAULTS.bg_color}</span>
               </div>
             </div>
             <div className="space-y-1">
               <label className="text-xs text-muted-foreground">Texto</label>
               <div className="flex items-center gap-2">
-                <input type="color" value={item.text_color || NEW_ITEM_DEFAULTS.text_color}
-                  onChange={e => updateItem(i, 'text_color', e.target.value)}
-                  className="h-9 w-9 shrink-0 rounded-lg border border-input cursor-pointer" />
+                <ColorField
+                  value={item.text_color || NEW_ITEM_DEFAULTS.text_color}
+                  fallback={NEW_ITEM_DEFAULTS.text_color}
+                  onChange={v => updateItem(i, 'text_color', v)}
+                  swatchClassName="h-9 w-9"
+                  showInput={false}
+                  ariaLabel="Color de texto"
+                />
                 <span className="text-xs text-muted-foreground font-mono">{item.text_color || NEW_ITEM_DEFAULTS.text_color}</span>
               </div>
             </div>
             <div className="space-y-1">
               <label className="text-xs text-muted-foreground">Botón</label>
               <div className="flex items-center gap-2">
-                <input type="color" value={item.button_color || NEW_ITEM_DEFAULTS.button_color}
-                  onChange={e => updateItem(i, 'button_color', e.target.value)}
-                  className="h-9 w-9 shrink-0 rounded-lg border border-input cursor-pointer" />
+                <ColorField
+                  value={item.button_color || NEW_ITEM_DEFAULTS.button_color}
+                  fallback={NEW_ITEM_DEFAULTS.button_color}
+                  onChange={v => updateItem(i, 'button_color', v)}
+                  swatchClassName="h-9 w-9"
+                  showInput={false}
+                  ariaLabel="Color de botón"
+                />
                 <span className="text-xs text-muted-foreground font-mono">{item.button_color || NEW_ITEM_DEFAULTS.button_color}</span>
               </div>
             </div>

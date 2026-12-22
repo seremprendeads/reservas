@@ -3,6 +3,7 @@ import type { LandingSections, LandingTheme } from '../types';
 import type { TEMPLATE_STYLES } from '../config';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
+import { withAlphaHex } from '../../../lib/color';
 
 type TemplateStyles = typeof TEMPLATE_STYLES['creative'];
 
@@ -33,7 +34,7 @@ export function AboutSection({ about, theme, ts, headingStyle, bodyStyle, showTo
   const imageOnRight = about.image_position === 'right';
 
   return (
-    <section id="nosotros" className={`${ts.sectionSpacing} px-5 sm:px-8 lg:px-12`} style={{ backgroundColor: theme.about_bg_color, ...(showTopBorder ? { borderTop: `1px solid ${theme.text_color}08` } : {}) }}>
+    <section id="nosotros" className={`${ts.sectionSpacing} px-5 sm:px-8 lg:px-12`} style={{ backgroundColor: theme.about_bg_color, ...(showTopBorder ? { borderTop: `1px solid ${withAlphaHex(theme.text_color, '08')}` } : {}) }}>
       <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
         {about.image_url && (
           <div className={`${ts.cardRadius} overflow-hidden ${ts.cardShadow} ${imageOnRight && !isMobile ? 'md:order-2' : ''}`}>

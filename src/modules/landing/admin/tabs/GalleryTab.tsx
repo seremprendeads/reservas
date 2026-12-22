@@ -1,6 +1,7 @@
 import { Plus, Trash2, Loader2 } from 'lucide-react';
 import { Button } from '../../../../components/ui/button';
 import { Input } from '../../../../components/ui/input';
+import { ColorField } from '../../../../components/ui/color-field';
 import { Separator } from '../../../../components/ui/separator';
 import { normalizeImages } from '../../lib/landing-utils';
 import { SectionTextStyleFields } from '../components/SectionTextStyleFields';
@@ -54,12 +55,16 @@ export function GalleryTab({ sections, updateSection, triggerUpload, uploadingIm
       <div>
         <label className="text-sm font-medium text-foreground">Color de fondo hover</label>
         <div className="flex items-center gap-2.5 mt-1.5">
-          <input type="color" value={g.overlay_color || '#111827'}
-            onChange={e => updateSection('gallery', { ...g, overlay_color: e.target.value })}
-            className="h-8 w-8 cursor-pointer rounded-xl border bg-transparent p-0.5 shrink-0" />
-          <Input type="text" value={g.overlay_color || '#111827'}
-            onChange={e => updateSection('gallery', { ...g, overlay_color: e.target.value })}
-            className="h-9 font-mono text-xs" />
+          <ColorField
+            value={g.overlay_color || '#111827'}
+            fallback="#111827"
+            placeholder="#111827"
+            onChange={v => updateSection('gallery', { ...g, overlay_color: v })}
+            className="flex-1 min-w-0"
+            swatchClassName="h-8 w-8"
+            inputClassName="h-9 font-mono text-xs"
+            ariaLabel="Color de fondo hover"
+          />
         </div>
       </div>
       <Separator />

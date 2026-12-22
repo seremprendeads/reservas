@@ -3,6 +3,7 @@ import type { LandingSections, LandingTheme } from '../types';
 import type { TEMPLATE_STYLES } from '../config';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
+import { withAlphaHex } from '../../../lib/color';
 
 type TemplateStyles = typeof TEMPLATE_STYLES['creative'];
 
@@ -29,7 +30,7 @@ export function FaqSection({ faq, theme, ts, headingStyle, bodyStyle }: FaqSecti
         <div className="space-y-3">
           {faq.items.map((item, i) => (
             <details key={i} className={`group ${ts.cardRadius} ${ts.cardShadow} overflow-hidden`}
-              style={{ backgroundColor: theme.faq_item_bg_color, border: `1px solid ${theme.text_color}06` }}>
+              style={{ backgroundColor: theme.faq_item_bg_color, border: `1px solid ${withAlphaHex(theme.text_color, '06')}` }}>
               <summary style={{ ...headingStyle, color: theme.faq_title_color || theme.text_color, fontWeight: 500, fontSize: fontSize(theme.faq_title_size), ...textStyleExtras(theme, 'faq_title') }}
                 className="flex items-center justify-center sm:justify-between p-6 cursor-pointer list-none select-none text-center sm:text-left gap-3 transition-colors hover:bg-black/[0.01]">
                 {item.question}

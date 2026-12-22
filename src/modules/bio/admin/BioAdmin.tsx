@@ -18,6 +18,8 @@ import { getBioTextStyle } from '../text-styles';
 import { allThemes } from '../../../themes';
 import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
+import { ColorField } from '../../../components/ui/color-field';
+import { opaqueHex } from '../../../lib/color';
 import { Card, CardContent } from '../../../components/ui/card';
 import { Separator } from '../../../components/ui/separator';
 import {
@@ -1033,47 +1035,59 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Color fondo botones</label>
                   <div className="flex items-center gap-3">
-                    <input type="color" value={profile?.primary_color || '#059669'}
-                      onChange={e => { handleFieldChange('primary_color', e.target.value); debouncedSave(); }}
-                      className="h-10 w-10 rounded-lg border cursor-pointer" />
-                    <Input value={profile?.primary_color || '#059669'}
-                      onChange={e => { handleFieldChange('primary_color', e.target.value); debouncedSave(); }}
-                      className="w-32 font-mono text-sm" />
+                    <ColorField
+                      value={profile?.primary_color || '#059669'}
+                      fallback="#059669"
+                      placeholder="#059669"
+                      onChange={v => { handleFieldChange('primary_color', v); debouncedSave(); }}
+                      swatchClassName="h-10 w-10"
+                      inputClassName="w-32 font-mono text-sm"
+                      ariaLabel="Color fondo botones"
+                    />
                   </div>
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Color del título</label>
                   <p className="text-xs text-muted-foreground">Color del nombre en tu bio</p>
                   <div className="flex items-center gap-3">
-                    <input type="color" value={profile?.title_color || '#ffffff'}
-                      onChange={e => { handleFieldChange('title_color', e.target.value); debouncedSave(); }}
-                      className="h-10 w-10 rounded-lg border cursor-pointer" />
-                    <Input value={profile?.title_color || ''}
-                      onChange={e => { handleFieldChange('title_color', e.target.value); debouncedSave(); }}
-                      className="w-32 font-mono text-sm" placeholder="#ffffff" />
+                    <ColorField
+                      value={profile?.title_color || ''}
+                      fallback="#ffffff"
+                      placeholder="#ffffff"
+                      onChange={v => { handleFieldChange('title_color', v); debouncedSave(); }}
+                      swatchClassName="h-10 w-10"
+                      inputClassName="w-32 font-mono text-sm"
+                      ariaLabel="Color del título"
+                    />
                   </div>
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Color de descripción</label>
                   <p className="text-xs text-muted-foreground">Color de la descripción y ciudad</p>
                   <div className="flex items-center gap-3">
-                    <input type="color" value={profile?.description_color || '#ffffff'}
-                      onChange={e => { handleFieldChange('description_color', e.target.value); debouncedSave(); }}
-                      className="h-10 w-10 rounded-lg border cursor-pointer" />
-                    <Input value={profile?.description_color || ''}
-                      onChange={e => { handleFieldChange('description_color', e.target.value); debouncedSave(); }}
-                      className="w-32 font-mono text-sm" placeholder="#ffffff" />
+                    <ColorField
+                      value={profile?.description_color || ''}
+                      fallback="#ffffff"
+                      placeholder="#ffffff"
+                      onChange={v => { handleFieldChange('description_color', v); debouncedSave(); }}
+                      swatchClassName="h-10 w-10"
+                      inputClassName="w-32 font-mono text-sm"
+                      ariaLabel="Color de descripción"
+                    />
                   </div>
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Color de íconos sociales</label>
                   <div className="flex items-center gap-3">
-                    <input type="color" value={profile?.social_icon_color || '#9ca3af'}
-                      onChange={e => { handleFieldChange('social_icon_color', e.target.value || null); debouncedSave(); }}
-                      className="h-10 w-10 rounded-lg border cursor-pointer" />
-                    <Input value={profile?.social_icon_color || ''}
-                      onChange={e => { handleFieldChange('social_icon_color', e.target.value || null); debouncedSave(); }}
-                      className="w-32 font-mono text-sm" placeholder="#9ca3af" />
+                    <ColorField
+                      value={profile?.social_icon_color || ''}
+                      fallback="#9ca3af"
+                      placeholder="#9ca3af"
+                      onChange={v => { handleFieldChange('social_icon_color', v || null); debouncedSave(); }}
+                      swatchClassName="h-10 w-10"
+                      inputClassName="w-32 font-mono text-sm"
+                      ariaLabel="Color de íconos sociales"
+                    />
                   </div>
                 </div>
                 <Separator />
@@ -1120,12 +1134,15 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                       </p>
                     )}
                     <div className="flex items-center gap-3">
-                      <input type="color" value={profile?.bg_solid_color || '#ffffff'}
-                        onChange={e => { handleFieldChange('bg_solid_color', e.target.value); debouncedSave(); }}
-                        className="h-10 w-10 rounded-lg border cursor-pointer" />
-                      <Input value={profile?.bg_solid_color || '#ffffff'}
-                        onChange={e => { handleFieldChange('bg_solid_color', e.target.value); debouncedSave(); }}
-                        className="w-32 font-mono text-sm" />
+                      <ColorField
+                        value={profile?.bg_solid_color || '#ffffff'}
+                        fallback="#ffffff"
+                        placeholder="#ffffff"
+                        onChange={v => { handleFieldChange('bg_solid_color', v); debouncedSave(); }}
+                        swatchClassName="h-10 w-10"
+                        inputClassName="w-32 font-mono text-sm"
+                        ariaLabel="Color de fondo"
+                      />
                     </div>
                   </div>
                 )}
@@ -1145,21 +1162,31 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                       <div className="space-y-1 flex-1">
                         <label className="text-xs text-muted-foreground">Desde</label>
                         <div className="flex items-center gap-2">
-                          <input type="color" value={profile.bg_gradient_from}
-                            onChange={e => { handleFieldChange('bg_gradient_from', e.target.value); debouncedSave(); }}
-                            className="h-8 w-8 rounded border cursor-pointer" />
-                          <Input value={profile.bg_gradient_from} onChange={e => { handleFieldChange('bg_gradient_from', e.target.value); debouncedSave(); }}
-                            className="text-xs font-mono" />
+                          <ColorField
+                            value={profile.bg_gradient_from}
+                            fallback="#f0fdf4"
+                            placeholder="#f0fdf4"
+                            onChange={v => { handleFieldChange('bg_gradient_from', v); debouncedSave(); }}
+                            className="flex-1 min-w-0"
+                            swatchClassName="h-8 w-8"
+                            inputClassName="text-xs font-mono"
+                            ariaLabel="Degradado desde"
+                          />
                         </div>
                       </div>
                       <div className="space-y-1 flex-1">
                         <label className="text-xs text-muted-foreground">Hasta</label>
                         <div className="flex items-center gap-2">
-                          <input type="color" value={profile.bg_gradient_to}
-                            onChange={e => { handleFieldChange('bg_gradient_to', e.target.value); debouncedSave(); }}
-                            className="h-8 w-8 rounded border cursor-pointer" />
-                          <Input value={profile.bg_gradient_to} onChange={e => { handleFieldChange('bg_gradient_to', e.target.value); debouncedSave(); }}
-                            className="text-xs font-mono" />
+                          <ColorField
+                            value={profile.bg_gradient_to}
+                            fallback="#dcfce7"
+                            placeholder="#dcfce7"
+                            onChange={v => { handleFieldChange('bg_gradient_to', v); debouncedSave(); }}
+                            className="flex-1 min-w-0"
+                            swatchClassName="h-8 w-8"
+                            inputClassName="text-xs font-mono"
+                            ariaLabel="Degradado hasta"
+                          />
                         </div>
                       </div>
                     </div>
@@ -1210,10 +1237,15 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                     <div className="space-y-2">
                       <label className="text-sm font-medium">Capa de color sobre el fondo</label>
                       <div className="flex items-center gap-3">
-                        <input type="color"
+                        <ColorField
                           value={profile?.bg_overlay_color || '#000000'}
-                          onChange={e => { handleFieldChange('bg_overlay_color', e.target.value); debouncedSave(); }}
-                          className="h-10 w-10 rounded-lg border cursor-pointer" />
+                          fallback="#000000"
+                          placeholder="#000000"
+                          onChange={v => { handleFieldChange('bg_overlay_color', v); debouncedSave(); }}
+                          swatchClassName="h-10 w-10"
+                          showInput={false}
+                          ariaLabel="Capa de color sobre el fondo"
+                        />
                         <Button variant="outline" size="sm"
                           onClick={() => { handleFieldChange('bg_overlay_color', '#000000'); debouncedSave(); }}>
                           Negro
@@ -1533,8 +1565,15 @@ function EditLinkDialog({ link, isPro, onClose, onSave }: { link: BioLink; isPro
             <div className="space-y-2">
               <label className="text-sm font-medium">Color del botón (opcional)</label>
               <div className="flex items-center gap-3">
-                <input type="color" value={color || '#059669'} onChange={e => setColor(e.target.value)}
-                  className="h-10 w-10 rounded-lg border cursor-pointer" />
+                <ColorField
+                  value={color}
+                  fallback="#059669"
+                  placeholder="#059669"
+                  onChange={setColor}
+                  swatchClassName="h-10 w-10"
+                  inputClassName="w-32 font-mono text-sm"
+                  ariaLabel="Color del botón"
+                />
                 <Button variant="outline" size="sm" onClick={() => setColor('')}>Usar color principal</Button>
               </div>
             </div>
@@ -1559,7 +1598,7 @@ function QrCodeFromUrl({ url, color }: { url: string; color: string }) {
   useEffect(() => {
     let cancelled = false;
     setSrc(null);
-    QRCode.toDataURL(url, { width: 200, margin: 1, color: { dark: color, light: '#ffffff' } })
+    QRCode.toDataURL(url, { width: 200, margin: 1, color: { dark: opaqueHex(color, '#059669'), light: '#ffffff' } })
       .then(dataUrl => { if (!cancelled) setSrc(dataUrl); })
       .catch(() => { if (!cancelled) setSrc(null); });
     return () => { cancelled = true; };
@@ -1577,7 +1616,7 @@ function QrCodeFromUrl({ url, color }: { url: string; color: string }) {
 }
 
 async function downloadQR(url: string, color: string): Promise<void> {
-  const dataUrl = await QRCode.toDataURL(url, { width: 512, margin: 2, color: { dark: color, light: '#ffffff' } });
+  const dataUrl = await QRCode.toDataURL(url, { width: 512, margin: 2, color: { dark: opaqueHex(color, '#059669'), light: '#ffffff' } });
   const link = document.createElement('a');
   link.download = 'qr-bio.png';
   link.href = dataUrl;

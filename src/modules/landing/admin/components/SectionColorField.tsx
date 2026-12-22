@@ -1,4 +1,4 @@
-import { Input } from '../../../../components/ui/input';
+import { ColorField } from '../../../../components/ui/color-field';
 
 interface SectionColorFieldProps {
   label: string;
@@ -26,17 +26,14 @@ export function SectionColorField({
         <p className="text-xs text-muted-foreground mb-2">{description}</p>
       )}
       <div className="flex items-center gap-2">
-        <input
-          type="color"
-          value={effective || '#000000'}
-          onChange={e => onChange(e.target.value)}
-          className="h-9 w-9 shrink-0 cursor-pointer rounded-lg border bg-transparent p-0.5"
-        />
-        <Input
-          type="text"
+        <ColorField
           value={effective}
-          onChange={e => onChange(e.target.value)}
-          className="h-9 w-32 font-mono text-xs"
+          fallback={fallback || '#000000'}
+          placeholder="#000000"
+          onChange={onChange}
+          swatchClassName="h-9 w-9"
+          inputClassName="h-9 w-32 font-mono text-xs"
+          ariaLabel={label}
         />
         <button
           type="button"

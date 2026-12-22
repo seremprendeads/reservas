@@ -5,6 +5,7 @@ import { Branding } from '../../lib/supabase';
 import { compressImage as compressImageUtil } from '../../lib/image-utils';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
+import { ColorField } from '../../components/ui/color-field';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Separator } from '../../components/ui/separator';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -168,12 +169,16 @@ export function AppearanceManager({
     <div key={label} className="space-y-2">
       <label className="text-xs font-medium text-foreground">{label}</label>
       <div className="flex items-center gap-2.5">
-        <input type="color" value={value}
-          onChange={(e) => { set(e.target.value); setSelectedThemeId(''); }}
-          className="h-8 w-8 cursor-pointer rounded-xl border bg-transparent p-0.5 shrink-0" />
-        <Input type="text" value={value}
-          onChange={(e) => { set(e.target.value); setSelectedThemeId(''); }}
-          className="h-12 rounded-xl font-mono text-xs" />
+        <ColorField
+          value={value}
+          fallback="#000000"
+          placeholder="#000000"
+          onChange={(v) => { set(v); setSelectedThemeId(''); }}
+          className="flex-1 min-w-0"
+          swatchClassName="h-8 w-8 rounded-xl"
+          inputClassName="h-12 rounded-xl font-mono text-xs"
+          ariaLabel={label}
+        />
       </div>
     </div>
   );
@@ -383,10 +388,16 @@ export function AppearanceManager({
                   <div className="space-y-3">
                     <label className="text-xs font-medium text-foreground">color de capa</label>
                     <div className="flex items-center gap-3">
-                      <input type="color" value={overlayColor} onChange={(e) => setOverlayColor(e.target.value)}
-                        className="h-8 w-8 cursor-pointer rounded-xl border bg-transparent p-0.5 shrink-0" />
-                      <Input type="text" value={overlayColor} onChange={(e) => setOverlayColor(e.target.value)}
-                        className="h-12 rounded-xl font-mono text-xs" />
+                      <ColorField
+                        value={overlayColor}
+                        fallback="#000000"
+                        placeholder="#000000"
+                        onChange={setOverlayColor}
+                        className="flex-1 min-w-0"
+                        swatchClassName="h-8 w-8 rounded-xl"
+                        inputClassName="h-12 rounded-xl font-mono text-xs"
+                        ariaLabel="color de capa"
+                      />
                     </div>
                   </div>
                   <div className="space-y-3">

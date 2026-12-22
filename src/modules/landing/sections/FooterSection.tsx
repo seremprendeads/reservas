@@ -5,6 +5,7 @@ import { BiowebLinkWatermark } from '../../../components/BiowebLinkWatermark';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
 import { safeHref } from '../lib/url-safety';
+import { withAlphaHex } from '../../../lib/color';
 
 type TemplateStyles = { buttonRadius: string; cardRadius: string };
 
@@ -207,7 +208,7 @@ export function FooterSection({ footer, menuItems, logoUrl, logoShape, logoSize,
           </div>
         </div>
 
-        <div style={{ borderTop: `1px solid ${footerTextColor}10` }} className="pt-8 text-center">
+        <div style={{ borderTop: `1px solid ${withAlphaHex(footerTextColor, '10')}` }} className="pt-8 text-center">
                 <p style={{ ...bodyStyle, opacity: 0.3, fontSize: fontSize(theme.footer_text_size), ...textStyleExtras(theme, 'footer_text') }} className="text-sm">
             {footer.copyright || `\u00A9 ${new Date().getFullYear()} ${slug}. Todos los derechos reservados.`}
           </p>

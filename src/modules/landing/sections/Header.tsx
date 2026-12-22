@@ -4,6 +4,7 @@ import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
 import { safeHref } from '../lib/url-safety';
 import { autoHeaderTextColor, headerScrolledBackground } from '../lib/header-colors';
+import { withAlphaHex } from '../../../lib/color';
 
 type TemplateStyles = { headerStyle: string; buttonRadius: string };
 
@@ -137,7 +138,7 @@ export function Header({ s, theme, ts, scrolled, mobileMenuOpen, setMobileMenuOp
         <div className="md:hidden border-t backdrop-blur-xl"
           style={{
             backgroundColor: mobileMenuBg,
-            borderColor: `${mobileTextColor}0a`,
+            borderColor: withAlphaHex(mobileTextColor, '0a'),
           }}>
           <div className="px-5 py-5 space-y-1">
             {(s.header.menu_items || []).map((item, i) => (

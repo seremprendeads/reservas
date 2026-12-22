@@ -3,6 +3,7 @@ import type { LandingSections, LandingTheme } from '../types';
 import type { TEMPLATE_STYLES } from '../config';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
+import { withAlphaHex } from '../../../lib/color';
 
 type TemplateStyles = typeof TEMPLATE_STYLES['creative'];
 
@@ -29,7 +30,7 @@ export function TestimonialsSection({ testimonials, theme, ts, headingStyle, bod
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {testimonials.items.map((t, i) => (
             <div key={i} className={`${ts.cardRadius} ${ts.cardShadow} p-8 text-center sm:text-left`}
-              style={{ backgroundColor: theme.testimonials_card_bg_color, border: `1px solid ${theme.text_color}06` }}>
+              style={{ backgroundColor: theme.testimonials_card_bg_color, border: `1px solid ${withAlphaHex(theme.text_color, '06')}` }}>
               <div className="flex gap-0.5 mb-5 justify-center sm:justify-start">
                 {Array.from({ length: 5 }).map((_, j) => {
                   const active = j < t.rating;
@@ -71,7 +72,7 @@ export function TestimonialsSection({ testimonials, theme, ts, headingStyle, bod
           <div className="text-center mt-12">
             <a href={testimonials.google_review_url} target="_blank" rel="noopener noreferrer"
               className={`inline-flex items-center gap-2 px-6 py-3 ${theme.button_border_radius} font-medium text-sm transition-all duration-200 border-2 hover:shadow-lg`}
-              style={{ borderColor: `${theme.primary_color}40`, color: theme.primary_color }}>
+              style={{ borderColor: withAlphaHex(theme.primary_color, '40'), color: theme.primary_color }}>
               Dejanos tu reseña en Google
             </a>
           </div>

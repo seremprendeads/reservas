@@ -1,6 +1,7 @@
 import { Trash2 } from 'lucide-react';
 import { Button } from '../../../../components/ui/button';
 import { Input } from '../../../../components/ui/input';
+import { ColorField } from '../../../../components/ui/color-field';
 import { Separator } from '../../../../components/ui/separator';
 import { IconSelector } from '../components/IconSelector';
 import { SectionTextStyleFields } from '../components/SectionTextStyleFields';
@@ -32,18 +33,14 @@ export function MainServiceTab({ sections, updateSection, triggerUpload, uploadi
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border bg-muted/20 p-3">
           <div className="flex items-center gap-2">
             <span className="text-[11px] text-muted-foreground">Color</span>
-            <input
-              type="color"
-              value={theme.main_service_icon_color || theme.service_icon_color || '#000000'}
-              onChange={e => updateTheme('main_service_icon_color', e.target.value)}
-              className="h-7 w-7 shrink-0 cursor-pointer rounded-lg border bg-transparent p-0.5"
-            />
-            <Input
-              type="text"
+            <ColorField
               value={theme.main_service_icon_color || ''}
-              onChange={e => updateTheme('main_service_icon_color', e.target.value)}
+              fallback={theme.service_icon_color || '#000000'}
               placeholder="Auto"
-              className="h-8 w-28 font-mono text-xs"
+              onChange={v => updateTheme('main_service_icon_color', v)}
+              swatchClassName="h-7 w-7"
+              inputClassName="h-8 w-28 font-mono text-xs"
+              ariaLabel="Color del ícono"
             />
             <button
               type="button"

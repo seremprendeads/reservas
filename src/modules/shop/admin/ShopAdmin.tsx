@@ -8,6 +8,7 @@ import { PLAN_LIMITS, SHOP_STORAGE_BUCKET } from '../config';
 import { authInvoke } from '../../../pages/admin/helpers';
 import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
+import { ColorField } from '../../../components/ui/color-field';
 import { Card, CardContent } from '../../../components/ui/card';
 import { Badge } from '../../../components/ui/badge';
 import { Progress } from '../../../components/ui/progress';
@@ -976,12 +977,16 @@ function ShopPopupTab() {
               <div>
                 <label className="text-sm font-medium">Color de capa</label>
                 <div className="flex items-center gap-2.5 mt-1.5">
-                  <input type="color" value={config.overlay_color}
-                    onChange={e => setConfig(prev => ({ ...prev, overlay_color: e.target.value }))}
-                    className="h-8 w-8 cursor-pointer rounded-xl border bg-transparent p-0.5 shrink-0" />
-                  <Input type="text" value={config.overlay_color}
-                    onChange={e => setConfig(prev => ({ ...prev, overlay_color: e.target.value }))}
-                    className="h-9 font-mono text-xs" />
+                  <ColorField
+                    value={config.overlay_color}
+                    fallback="#000000"
+                    placeholder="#000000"
+                    onChange={v => setConfig(prev => ({ ...prev, overlay_color: v }))}
+                    className="flex-1 min-w-0"
+                    swatchClassName="h-8 w-8"
+                    inputClassName="h-9 font-mono text-xs"
+                    ariaLabel="Color de capa"
+                  />
                 </div>
               </div>
               <div>
@@ -1165,21 +1170,39 @@ function ShopBannerTab() {
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2">
                 <label className="text-xs text-muted-foreground">Desde</label>
-                <input type="color" value={config.gradient_from}
-                  onChange={e => setConfig(prev => ({ ...prev, gradient_from: e.target.value }))}
-                  className="h-8 w-8 cursor-pointer rounded-xl border bg-transparent p-0.5" />
+                <ColorField
+                  value={config.gradient_from}
+                  fallback="#000000"
+                  placeholder="#000000"
+                  onChange={v => setConfig(prev => ({ ...prev, gradient_from: v }))}
+                  swatchClassName="h-8 w-8"
+                  showInput={false}
+                  ariaLabel="Gradiente desde"
+                />
               </div>
               <div className="flex items-center gap-2">
                 <label className="text-xs text-muted-foreground">Hasta</label>
-                <input type="color" value={config.gradient_to}
-                  onChange={e => setConfig(prev => ({ ...prev, gradient_to: e.target.value }))}
-                  className="h-8 w-8 cursor-pointer rounded-xl border bg-transparent p-0.5" />
+                <ColorField
+                  value={config.gradient_to}
+                  fallback="#000000"
+                  placeholder="#000000"
+                  onChange={v => setConfig(prev => ({ ...prev, gradient_to: v }))}
+                  swatchClassName="h-8 w-8"
+                  showInput={false}
+                  ariaLabel="Gradiente hasta"
+                />
               </div>
               <div className="flex items-center gap-2">
                 <label className="text-xs text-muted-foreground">Texto</label>
-                <input type="color" value={config.text_color}
-                  onChange={e => setConfig(prev => ({ ...prev, text_color: e.target.value }))}
-                  className="h-8 w-8 cursor-pointer rounded-xl border bg-transparent p-0.5" />
+                <ColorField
+                  value={config.text_color}
+                  fallback="#000000"
+                  placeholder="#000000"
+                  onChange={v => setConfig(prev => ({ ...prev, text_color: v }))}
+                  swatchClassName="h-8 w-8"
+                  showInput={false}
+                  ariaLabel="Color de texto del banner"
+                />
               </div>
             </div>
             <div className="mt-3 rounded-xl overflow-hidden h-14 flex items-center justify-center" style={{ background: `linear-gradient(135deg, ${config.gradient_from}, ${config.gradient_to})` }}>

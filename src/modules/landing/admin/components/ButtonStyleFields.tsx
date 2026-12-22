@@ -1,4 +1,4 @@
-import { Input } from '../../../../components/ui/input';
+import { ColorField } from '../../../../components/ui/color-field';
 import { Separator } from '../../../../components/ui/separator';
 import type { LandingTheme } from '../../types';
 
@@ -63,19 +63,15 @@ export function ButtonStyleFields({
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <div className="flex items-center gap-2">
               <span className="text-[11px] text-muted-foreground">Fondo</span>
-              <input
-                type="color"
-                value={bg || defaultBg || '#000000'}
-                onChange={e => updateTheme(bgKey, e.target.value)}
-                className="h-7 w-7 shrink-0 cursor-pointer rounded-lg border bg-transparent p-0.5"
-              />
-              <Input
-                type="text"
+              <ColorField
                 value={bg}
-                readOnly={!bg}
+                fallback={defaultBg || '#000000'}
                 placeholder="Automático"
-                onChange={e => updateTheme(bgKey, e.target.value)}
-                className={`h-8 w-28 font-mono text-xs ${bg ? '' : 'opacity-60'}`}
+                onChange={v => updateTheme(bgKey, v)}
+                inputReadOnly={!bg}
+                swatchClassName="h-7 w-7"
+                inputClassName={`h-8 w-28 font-mono text-xs ${bg ? '' : 'opacity-60'}`}
+                ariaLabel={`Fondo de ${label}`}
               />
             </div>
             <div className="flex items-center gap-1.5">
@@ -93,18 +89,15 @@ export function ButtonStyleFields({
             </div>
             <div className="flex items-center gap-2">
               <span className="text-[11px] text-muted-foreground">Color</span>
-              <input
-                type="color"
-                value={effectiveColor || '#000000'}
-                onChange={e => updateTheme(colorKey, e.target.value)}
-                className="h-7 w-7 shrink-0 cursor-pointer rounded-lg border bg-transparent p-0.5"
-              />
-              <Input
-                type="text"
+              <ColorField
                 value={effectiveColor}
-                readOnly={!color}
-                onChange={e => updateTheme(colorKey, e.target.value)}
-                className={`h-8 w-28 font-mono text-xs ${color ? '' : 'opacity-60'}`}
+                fallback={defaultColor || '#000000'}
+                placeholder="#000000"
+                onChange={v => updateTheme(colorKey, v)}
+                inputReadOnly={!color}
+                swatchClassName="h-7 w-7"
+                inputClassName={`h-8 w-28 font-mono text-xs ${color ? '' : 'opacity-60'}`}
+                ariaLabel={`Color de texto de ${label}`}
               />
             </div>
           </div>

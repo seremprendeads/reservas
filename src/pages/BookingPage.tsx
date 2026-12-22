@@ -6,6 +6,7 @@ import { Payment } from '../components/Payment';
 import { Confirmation } from '../components/Confirmation';
 import { BookingProvider, useBooking } from '../contexts/BookingContext';
 import { MapPin, Check, Store, Clock, XCircle } from 'lucide-react';
+import { opaqueHex, withAlphaHex, withAlphaPercent } from '../lib/color';
 import { supabase, Branding, Service } from '../lib/supabase';
 import { getLucideIcon } from '../lib/lucide-icon-map';
 import { useBusiness } from '../contexts/BusinessContext';
@@ -292,7 +293,7 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
   const b = branding;
   const primaryColor = b?.primary_color || '#059669';
   const primaryHover = b?.primary_color ? (() => {
-    const num = parseInt(b.primary_color.replace('#', ''), 16);
+    const num = parseInt(opaqueHex(b.primary_color).replace('#', ''), 16);
     const r = Math.max(0, (num >> 16) - 30);
     const g = Math.max(0, ((num >> 8) & 0xFF) - 30);
     const b2 = Math.max(0, (num & 0xFF) - 30);
@@ -323,7 +324,7 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
   useLayoutEffect(() => {
     if (!b) return;
     const root = document.documentElement;
-    const primaryLight = primaryColor + '1a';
+    const primaryLight = withAlphaHex(primaryColor, '1a');
     root.style.setProperty('--booking-primary', primaryColor);
     root.style.setProperty('--booking-primary-hover', primaryHover);
     root.style.setProperty('--booking-primary-light', primaryLight);
@@ -334,7 +335,7 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
     root.style.setProperty('--booking-caption', captionColor);
     root.style.setProperty('--booking-main-title', mainTitleColor);
     root.style.setProperty('--booking-main-description', mainDescriptionColor);
-    root.style.setProperty('--booking-border', mutedColor + '33');
+    root.style.setProperty('--booking-border', withAlphaHex(mutedColor, '33'));
     root.style.setProperty('--booking-ring', primaryColor);
     root.style.setProperty('--booking-input-bg', cardBg);
     root.style.setProperty('--booking-success', '#22c55e');
@@ -377,7 +378,7 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
   const bookingCssVars = {
     '--booking-primary': primaryColor,
     '--booking-primary-hover': primaryHover,
-    '--booking-primary-light': primaryColor + '1a',
+    '--booking-primary-light': withAlphaHex(primaryColor, '1a'),
     '--booking-bg': bgColor,
     '--booking-card-bg': cardBg,
     '--booking-text': textColor,
@@ -385,7 +386,7 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
     '--booking-caption': captionColor,
     '--booking-main-title': mainTitleColor,
     '--booking-main-description': mainDescriptionColor,
-    '--booking-border': mutedColor + '33',
+    '--booking-border': withAlphaHex(mutedColor, '33'),
     '--booking-ring': primaryColor,
     '--booking-input-bg': cardBg,
     '--booking-font-heading': brandingFontStack(fontHeading, 'heading'),
@@ -397,13 +398,13 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
       {/* Fondo global detrás de todo */}
       {bgImageUrl && (
         <div className="fixed inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${bgImageUrl})` }}>
-          <div className="absolute inset-0" style={{ backgroundColor: `${overlayColor}${Math.round((bgOpacity / 100) * 255).toString(16).padStart(2, '0')}` }} />
+          <div className="absolute inset-0" style={{ backgroundColor: withAlphaPercent(overlayColor, bgOpacity) }} />
         </div>
       )}
 
       {/* Header fijo con blur */}
       <header className="sticky top-0 z-50 backdrop-blur-xl border-b border-black/5" style={{
-        backgroundColor: `${headerColor}${Math.round((headerOpacity / 100) * 255).toString(16).padStart(2, '0')}`,
+        backgroundColor: withAlphaPercent(headerColor, headerOpacity),
       }}>
         <div className="max-w-6xl mx-auto px-6 py-5 flex items-center justify-center">
           <div className="flex items-center gap-4">
@@ -437,7 +438,7 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
               // Fondo translúcido + borde: contrasta con cualquier color de header.
               backgroundColor: 'rgba(255,255,255,0.18)',
               color: headerTitleColor,
-              border: `1px solid ${headerTitleColor}55`,
+              border: `1px solid ${withAlphaHex(headerTitleColor, '55')}`,
               boxShadow: '0 2px 8px rgba(0,0,0,0.12)',
             }}
           >
@@ -498,7 +499,7 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
       </div>
 
       {/* Footer */}
-      <footer className="relative z-10 py-5 border-t" style={{ backgroundColor: cardBg, borderColor: `${textColor}10` }}>
+      <footer className="relative z-10 py-5 border-t" style={{ backgroundColor: cardBg, borderColor: withAlphaHex(textColor, '10') }}>
         <div className="max-w-6xl mx-auto px-6 flex items-center justify-between">
           <div className="flex items-center gap-1.5 text-xs" style={{ color: captionColor }}>
             <MapPin className="w-3 h-3" />
