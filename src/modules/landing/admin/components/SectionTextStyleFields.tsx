@@ -2,7 +2,7 @@ import { ColorField } from '../../../../components/ui/color-field';
 import { Separator } from '../../../../components/ui/separator';
 import { SECTION_TEXT_STYLE_GROUPS, type LandingTheme } from '../../types';
 
-type Slot = 'title' | 'subtitle' | 'text';
+type Slot = 'title' | 'subtitle' | 'text' | 'question';
 
 const SLOT_HINTS: Record<string, string> = {
   'Título': 'Los encabezados de la sección.',
@@ -10,12 +10,16 @@ const SLOT_HINTS: Record<string, string> = {
   'Texto': 'El cuerpo de texto (descripciones, tarjetas, listas).',
   'Título de beneficios': 'El título de cada beneficio.',
   'Subtítulo de beneficios': 'El subtítulo de cada beneficio.',
+  'Pregunta': 'La pregunta de cada ítem.',
+  'Respuesta': 'La respuesta de cada ítem.',
 };
 
 const SLOT_BY_LABEL: Partial<Record<string, Slot>> = {
   'Título': 'title',
   'Subtítulo': 'subtitle',
   'Texto': 'text',
+  'Pregunta': 'question',
+  'Respuesta': 'text',
 };
 
 interface SectionTextStyleFieldsProps {

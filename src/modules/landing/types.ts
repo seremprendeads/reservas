@@ -524,6 +524,7 @@ export interface LandingTheme {
   testimonials_text_size?: string;
   faq_title_size?: string;
   faq_subtitle_size?: string;
+  faq_question_size?: string;
   faq_text_size?: string;
   map_title_size?: string;
   map_subtitle_size?: string;
@@ -581,6 +582,7 @@ export interface LandingTheme {
   testimonials_text_color?: string;
   faq_title_color?: string;
   faq_subtitle_color?: string;
+  faq_question_color?: string;
   faq_text_color?: string;
   map_title_color?: string;
   map_subtitle_color?: string;
@@ -701,7 +703,8 @@ export const SECTION_TEXT_STYLE_GROUPS: SectionTextStyleGroup[] = [
     key: 'faq', label: 'Preguntas Frecuentes', slots: [
       { label: 'Título', color: 'faq_title_color', size: 'faq_title_size' },
       { label: 'Subtítulo', color: 'faq_subtitle_color', size: 'faq_subtitle_size' },
-      { label: 'Texto', color: 'faq_text_color', size: 'faq_text_size' },
+      { label: 'Pregunta', color: 'faq_question_color', size: 'faq_question_size' },
+      { label: 'Respuesta', color: 'faq_text_color', size: 'faq_text_size' },
     ],
   },
   {

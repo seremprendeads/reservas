@@ -85,7 +85,17 @@ export function FaqTab({ sections, updateSection, triggerUpload, uploadingImage,
         onBackgroundPositionChange={v => updateSection('faq', { ...f, background_position: v })}
       />
 
-      <SectionTextStyleFields sectionKey="faq" theme={theme} updateTheme={updateTheme} />
+      <SectionTextStyleFields
+        sectionKey="faq"
+        theme={theme}
+        updateTheme={updateTheme}
+        fallbacks={{
+          title: theme.text_color,
+          subtitle: theme.text_color,
+          question: theme.faq_title_color || theme.text_color,
+          text: '#666666',
+        }}
+      />
     </div>
   );
 }
