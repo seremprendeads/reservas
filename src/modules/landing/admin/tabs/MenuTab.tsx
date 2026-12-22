@@ -3,24 +3,30 @@ import { Button } from '../../../../components/ui/button';
 import { Input } from '../../../../components/ui/input';
 import { SectionTextStyleFields } from '../components/SectionTextStyleFields';
 import { SectionColorField } from '../components/SectionColorField';
+import { HeaderScrolledTextStyleFields } from '../components/HeaderScrolledTextStyleFields';
 import { ButtonStyleFields } from '../components/ButtonStyleFields';
 import { Separator } from '../../../../components/ui/separator';
 import { cn } from '../../../../lib/utils';
-import { autoHeaderTextColor } from '../../lib/header-colors';
-import type { LandingSections, LandingTheme } from '../../types';
+import { TEMPLATE_STYLES } from '../../config';
+import { autoHeaderTextColor, headerScrolledBackground, headerTopTextColor } from '../../lib/header-colors';
+import type { LandingSections, LandingTemplate, LandingTheme } from '../../types';
 
 interface MenuTabProps {
   sections: LandingSections; updateSection: (k: string, v: unknown) => void;
   theme: LandingTheme; updateTheme: (k: string, v: string) => void;
+  template: LandingTemplate;
   logoUrl: string; triggerUpload: (t: string) => void; uploadingImage: string | null;
 }
 
-export function MenuTab({ sections, updateSection, theme, updateTheme, logoUrl, triggerUpload, uploadingImage }: MenuTabProps) {
+export function MenuTab({ sections, updateSection, theme, updateTheme, template, logoUrl, triggerUpload, uploadingImage }: MenuTabProps) {
   const header = sections.header;
   const menuItems = header.menu_items || [];
   const logoSize = header.logo_size || 100;
-  const scrolledBgFallback = theme.header_bg_scrolled_color || '#ffffff';
-  const scrolledTextFallback = autoHeaderTextColor(theme, scrolledBgFallback);
+  const headerStyle = TEMPLATE_STYLES[template]?.headerStyle ?? 'transparent';
+  const scrolledBgFallback = theme.header_bg_scrolled_color || (headerStyle === 'gradient' ? theme.primary_color : '#ffffff');
+  const scrolledAutoTextFallback = autoHeaderTextColor(theme, headerScrolledBackground(theme, headerStyle));
+  const scrolledTitleFallback = theme.header_scrolled_text_color || scrolledAutoTextFallback;
+  const topTextFallback = theme.header_text_color || headerTopTextColor(theme, headerStyle);
   const setHeader = (patch: Partial<LandingSections['header']>) => updateSection('header', { ...header, ...patch });
 
   const addItem = () => {
@@ -161,9 +167,9 @@ export function MenuTab({ sections, updateSection, theme, updateTheme, logoUrl, 
         <SectionColorField
           allowAuto
           label="Fondo al hacer scroll"
-          description="Vacío = automático (blanco translúcido)."
+          description="Vacío = automático según la plantilla (blanco translúcido)."
           value={theme.header_bg_scrolled_color || ''}
-          fallback="#ffffff"
+          fallback={scrolledBgFallback}
           onChange={v => updateTheme('header_bg_scrolled_color', v)}
         />
       </div>
@@ -174,37 +180,27 @@ export function MenuTab({ sections, updateSection, theme, updateTheme, logoUrl, 
         <div>
           <label className="text-sm font-medium text-foreground">Letras del menú</label>
           <p className="text-[11px] text-muted-foreground leading-snug">
-            Colores y tamaños de los textos del menú cuando está arriba del sitio.
+            Colores, tamaños y estilos de los textos cuando el menú está arriba del sitio.
           </p>
         </div>
-        <SectionTextStyleFields sectionKey="header" theme={theme} updateTheme={updateTheme} hideSeparator />
+        <SectionTextStyleFields
+          sectionKey="header"
+          theme={theme}
+          updateTheme={updateTheme}
+          fallbacks={{ title: topTextFallback, subtitle: topTextFallback, text: topTextFallback }}
+          hideSeparator
+        />
         <div className="space-y-3">
           <div>
             <label className="text-sm font-medium text-foreground">Letras al hacer scroll</label>
             <p className="text-[11px] text-muted-foreground leading-snug">
-              Se usan cuando el menú cambia de fondo al hacer scroll. En Automático se elige un color que contraste con el fondo.
+              Se usan cuando el menú cambia de fondo al hacer scroll. En Automático, el color contrasta con el fondo y el tamaño/estilo usa lo configurado arriba.
             </p>
           </div>
-          <SectionColorField
-            allowAuto
-            label="Título"
-            value={theme.header_scrolled_title_color || ''}
-            fallback={scrolledTextFallback}
-            onChange={v => updateTheme('header_scrolled_title_color', v)}
-          />
-          <SectionColorField
-            allowAuto
-            label="Subtítulo"
-            value={theme.header_scrolled_subtitle_color || ''}
-            fallback={scrolledTextFallback}
-            onChange={v => updateTheme('header_scrolled_subtitle_color', v)}
-          />
-          <SectionColorField
-            allowAuto
-            label="Texto"
-            value={theme.header_scrolled_text_color || ''}
-            fallback={scrolledTextFallback}
-            onChange={v => updateTheme('header_scrolled_text_color', v)}
+          <HeaderScrolledTextStyleFields
+            theme={theme}
+            updateTheme={updateTheme}
+            colorFallbacks={{ title: scrolledTitleFallback, subtitle: scrolledTitleFallback, text: scrolledAutoTextFallback }}
           />
         </div>
       </div>

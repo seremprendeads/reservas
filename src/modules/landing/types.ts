@@ -492,6 +492,9 @@ export interface LandingTheme {
   header_title_size?: string;
   header_subtitle_size?: string;
   header_text_size?: string;
+  header_scrolled_title_size?: string;
+  header_scrolled_subtitle_size?: string;
+  header_scrolled_text_size?: string;
   hero_title_size?: string;
   hero_subtitle_size?: string;
   hero_text_size?: string;

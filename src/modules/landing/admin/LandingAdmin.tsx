@@ -189,6 +189,7 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                   <MenuTab
                     sections={sections} updateSection={updateSection}
                     theme={theme} updateTheme={updateTheme}
+                    template={template}
                     logoUrl={logoUrl} triggerUpload={triggerUpload} uploadingImage={uploadingImage}
                   />
                 )}

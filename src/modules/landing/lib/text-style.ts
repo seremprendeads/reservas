@@ -10,10 +10,12 @@ const TRANSFORMS = new Set(['uppercase', 'lowercase', 'capitalize']);
  * `about_title_italic`, `about_title_transform`). Vacío = automático: no se
  * emite la propiedad y el estilo de la sección sigue mandando.
  */
-export function textStyleExtras(theme: LandingTheme, baseKey: string): CSSProperties {
-  const weight = theme[`${baseKey}_weight`];
-  const italic = theme[`${baseKey}_italic`];
-  const transform = theme[`${baseKey}_transform`];
+export function textStyleExtras(theme: LandingTheme, baseKey: string, fallbackBaseKey?: string): CSSProperties {
+  const pick = (suffix: 'weight' | 'italic' | 'transform') =>
+    theme[`${baseKey}_${suffix}`] || (fallbackBaseKey ? theme[`${fallbackBaseKey}_${suffix}`] : '');
+  const weight = pick('weight');
+  const italic = pick('italic');
+  const transform = pick('transform');
 
   return {
     ...(weight ? { fontWeight: weight } : {}),

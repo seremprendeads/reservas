@@ -3,7 +3,7 @@ import type { LandingSections, LandingPage as LandingPageType, LandingTheme } fr
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
 import { safeHref } from '../lib/url-safety';
-import { autoHeaderTextColor, headerScrolledBackground } from '../lib/header-colors';
+import { autoHeaderTextColor, headerScrolledBackground, headerTopTextColor } from '../lib/header-colors';
 import { withAlphaHex } from '../../../lib/color';
 
 type TemplateStyles = { headerStyle: string; buttonRadius: string };
@@ -28,11 +28,7 @@ export function Header({ s, theme, ts, scrolled, mobileMenuOpen, setMobileMenuOp
   const topBackgroundColor = theme.header_bg_color
     || (!scrolled && ts.headerStyle === 'solid' ? theme.bg_color : 'transparent');
 
-  const baseHeaderTextColor = theme.header_bg_color
-    ? autoHeaderTextColor(theme, theme.header_bg_color)
-    : ts.headerStyle === 'gradient' || ts.headerStyle === 'transparent'
-      ? '#ffffff'
-      : theme.text_color;
+  const baseHeaderTextColor = headerTopTextColor(theme, ts.headerStyle);
   const scrolledTextColor = theme.header_scrolled_text_color
     || autoHeaderTextColor(theme, scrolledHeaderBg);
 
@@ -46,6 +42,26 @@ export function Header({ s, theme, ts, scrolled, mobileMenuOpen, setMobileMenuOp
     : (theme.header_subtitle_color || menuTextColor);
   const hasCustomText = scrolled ? !!theme.header_scrolled_text_color : !!theme.header_text_color;
   const hasCustomSubtitle = scrolled ? !!theme.header_scrolled_subtitle_color : !!theme.header_subtitle_color;
+
+  const menuTitleSize = scrolled
+    ? (fontSize(theme.header_scrolled_title_size) ?? fontSize(theme.header_title_size))
+    : fontSize(theme.header_title_size);
+  const menuSubtitleSize = scrolled
+    ? (fontSize(theme.header_scrolled_subtitle_size) ?? fontSize(theme.header_subtitle_size))
+    : fontSize(theme.header_subtitle_size);
+  const menuTextSize = scrolled
+    ? (fontSize(theme.header_scrolled_text_size) ?? fontSize(theme.header_text_size))
+    : fontSize(theme.header_text_size);
+
+  const menuTitleExtras = scrolled
+    ? textStyleExtras(theme, 'header_scrolled_title', 'header_title')
+    : textStyleExtras(theme, 'header_title');
+  const menuSubtitleExtras = scrolled
+    ? textStyleExtras(theme, 'header_scrolled_subtitle', 'header_subtitle')
+    : textStyleExtras(theme, 'header_subtitle');
+  const menuTextExtras = scrolled
+    ? textStyleExtras(theme, 'header_scrolled_text', 'header_text')
+    : textStyleExtras(theme, 'header_text');
 
   const isTransparent = ts.headerStyle === 'transparent' && !scrolled && !theme.header_bg_color;
 
@@ -85,17 +101,17 @@ export function Header({ s, theme, ts, scrolled, mobileMenuOpen, setMobileMenuOp
                 }
               />
             ) : (
-              <span style={{ ...headingStyle, color: menuTitleColor, fontWeight: 500, ...textStyleExtras(theme, 'header_title') }} className="text-lg tracking-tight">
+              <span style={{ ...headingStyle, color: menuTitleColor, fontSize: menuTitleSize, fontWeight: 500, ...menuTitleExtras }} className="text-lg tracking-tight">
                 {landing.slug}
               </span>
             )}
             {(s.header.logo_title || s.header.logo_description) && (
               <div className="min-w-0">
                 {s.header.logo_title && (
-                  <p style={{ ...headingStyle, color: menuTitleColor, fontSize: fontSize(theme.header_title_size), ...textStyleExtras(theme, 'header_title') }} className="text-sm leading-tight truncate">{s.header.logo_title}</p>
+                  <p style={{ ...headingStyle, color: menuTitleColor, fontSize: menuTitleSize, ...menuTitleExtras }} className="text-sm leading-tight truncate">{s.header.logo_title}</p>
                 )}
                 {s.header.logo_description && (
-                  <p style={{ ...bodyStyle, color: menuSubtitleColor, fontSize: fontSize(theme.header_subtitle_size), ...textStyleExtras(theme, 'header_subtitle') }} className={`text-xs leading-tight truncate ${hasCustomSubtitle ? '' : 'opacity-50'}`}>{s.header.logo_description}</p>
+                  <p style={{ ...bodyStyle, color: menuSubtitleColor, fontSize: menuSubtitleSize, ...menuSubtitleExtras }} className={`text-xs leading-tight truncate ${hasCustomSubtitle ? '' : 'opacity-50'}`}>{s.header.logo_description}</p>
                 )}
               </div>
             )}
@@ -105,7 +121,7 @@ export function Header({ s, theme, ts, scrolled, mobileMenuOpen, setMobileMenuOp
           <nav className="hidden md:flex items-center gap-1">
             {(s.header.menu_items || []).map((item, i) => (
               <a key={i} href={safeHref(item.href, '#inicio')} onClick={handleSmoothScroll}
-                style={{ ...bodyStyle, color: menuTextColor, fontSize: fontSize(theme.header_text_size), ...textStyleExtras(theme, 'header_text') }}
+                style={{ ...bodyStyle, color: menuTextColor, fontSize: menuTextSize, ...menuTextExtras }}
                 className={`px-4 py-2 text-sm font-medium ${hasCustomText ? '' : 'opacity-60'} hover:opacity-100 transition-all duration-150 rounded-lg hover:bg-black/[0.03]`}>
                 {formatLabel(item.label)}
               </a>
@@ -143,7 +159,7 @@ export function Header({ s, theme, ts, scrolled, mobileMenuOpen, setMobileMenuOp
           <div className="px-5 py-5 space-y-1">
             {(s.header.menu_items || []).map((item, i) => (
               <a key={i} href={safeHref(item.href, '#inicio')} onClick={handleSmoothScroll}
-                style={{ color: mobileTextColor, ...bodyStyle, fontSize: fontSize(theme.header_text_size), ...textStyleExtras(theme, 'header_text') }}
+                style={{ color: mobileTextColor, ...bodyStyle, fontSize: menuTextSize, ...menuTextExtras }}
                 className="block px-4 py-3 text-sm font-medium rounded-xl hover:bg-black/[0.03] transition-colors">
                 {formatLabel(item.label)}
               </a>

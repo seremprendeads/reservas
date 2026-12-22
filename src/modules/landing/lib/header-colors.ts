@@ -38,6 +38,12 @@ export function autoHeaderTextColor(theme: LandingTheme, background: string): st
   return themeTextIsLight ? '#ffffff' : themeText;
 }
 
+export function headerTopTextColor(theme: LandingTheme, headerStyle: string): string {
+  if (theme.header_bg_color) return autoHeaderTextColor(theme, theme.header_bg_color);
+  if (headerStyle === 'gradient' || headerStyle === 'transparent') return '#ffffff';
+  return theme.text_color;
+}
+
 export function headerScrolledBackground(theme: LandingTheme, headerStyle: string): string {
   if (theme.header_bg_scrolled_color) return theme.header_bg_scrolled_color;
   return headerStyle === 'gradient' ? theme.primary_color : 'rgba(255,255,255,0.92)';
