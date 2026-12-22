@@ -56,7 +56,7 @@ export function MaintenanceTab({ sections, updateSection, triggerUpload, uploadi
         </div>
 
         <p className="text-xs text-muted-foreground">
-          Mientras esté habilitada, los visitantes verán esta pantalla en lugar de tu sitio. Vos seguís viendo el constructor y la vista previa normalmente.
+          Mientras esté habilitada, los visitantes verán esta pantalla en lugar de tu sitio. Con tu sesión de admin iniciada vas a seguir viendo tu web normal, también desde “Ver sitio web”.
         </p>
       </div>
 

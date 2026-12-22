@@ -13,6 +13,7 @@ import type {
   LandingPopupPromotion,
 } from '../types';
 import { supabase } from '../../../lib/supabase';
+import { getBusinessId, isLoggedIn } from '../../../lib/admin-session';
 import { DEFAULT_THEME } from '../config';
 import { normalizeImages, injectScriptsFromHtml } from '../lib/landing-utils';
 import { fontSize } from '../lib/font-size';
@@ -262,8 +263,10 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
 
   // Página en construcción / mantenimiento: reemplaza todo el sitio público.
   // La vista previa del admin sigue mostrando la landing real (o la pantalla de
-  // mantenimiento desde su propia pestaña).
-  if (!isPreview && s.maintenance?.enabled) {
+  // mantenimiento desde su propia pestaña). Si el admin del negocio tiene la
+  // sesión iniciada, también puede ver la web real en la URL pública.
+  const bypassMaintenance = !isPreview && isLoggedIn() && getBusinessId() === landing.business_id;
+  if (!isPreview && s.maintenance?.enabled && !bypassMaintenance) {
     return (
       <MaintenancePage
         maintenance={s.maintenance}
