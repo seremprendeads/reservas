@@ -154,8 +154,9 @@ function buildNoscript(opts: {
   mainService: Record<string, Json>;
   secondary: Record<string, Json>;
   footer: Record<string, Json>;
+  customDomain: boolean;
 }): string {
-  const { slug, title, description, mainService, secondary, footer } = opts;
+  const { slug, title, description, mainService, secondary, footer, customDomain } = opts;
 
   const services = asArr(secondary.items)
     .map((raw) => {
@@ -179,9 +180,9 @@ function buildNoscript(opts: {
   ].filter(Boolean);
 
   const links = [
-    `<a href="/reservas/${esc(slug)}">Reservar un turno</a>`,
-    `<a href="/tienda/${esc(slug)}">Tienda</a>`,
-    `<a href="/bio/${esc(slug)}">Bio / links</a>`,
+    `<a href="${customDomain ? '/reservas' : `/reservas/${esc(slug)}`}">Reservar un turno</a>`,
+    `<a href="${customDomain ? '/tienda' : `/tienda/${esc(slug)}`}">Tienda</a>`,
+    `<a href="${customDomain ? '/bio' : `/bio/${esc(slug)}`}">Bio / links</a>`,
   ].join(' &middot; ');
 
   return [
@@ -241,6 +242,7 @@ export default async function handler(req: Request): Promise<Response> {
   const url = new URL(req.url);
   const slug = (url.searchParams.get('slug') || '').trim();
   const path = (url.searchParams.get('path') || (slug ? `/landing/${slug}` : '/')).trim();
+  const customDomain = url.searchParams.get('custom') === '1';
 
   if (!SUPABASE_URL || !ANON_KEY || !slug) {
     try {
@@ -359,7 +361,7 @@ export default async function handler(req: Request): Promise<Response> {
       .filter(Boolean)
       .join('\n    ');
 
-    const noscript = buildNoscript({ slug, title, description, mainService, secondary, footer });
+    const noscript = buildNoscript({ slug, title, description, mainService, secondary, footer, customDomain });
 
     let html = await fetchIndexHtml(req);
     html = stripBaseTags(html);

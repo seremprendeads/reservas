@@ -42,6 +42,7 @@ import { SectionDivider } from '../components/SectionDivider';
 
 import { useModuleAccess, ModuleBlockedScreen } from '../../subscription';
 import { LegalFooterLinks } from '../../../components/legal/LegalFooterLinks';
+import { publicPath, usePublicDomain } from '../../../contexts/PublicDomainContext';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Star, Wrench, Palette, Zap, Shield, Clock, Heart, Award, CheckCircle,
@@ -58,6 +59,7 @@ function getIcon(name: string) {
 export function LandingPage({ initialData, isPreview, slug }: { initialData?: LandingPageType; isPreview?: boolean; slug?: string } = {}) {
   const { landing, loading, notFound, s, theme, seo, ts, hasSection, headingStyle, bodyStyle } = useLandingData({ initialData, slug });
   const { isModuleEnabled } = useModuleAccess();
+  const { isCustomDomain } = usePublicDomain();
   // Por defecto las imágenes de fondo usan efecto parallax; cada sección
   // puede desactivarlo desde el constructor.
   const parallaxEnabled = true;
@@ -65,7 +67,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
   // negocio cuando su plan incluye reservas + sitio web (los módulos están
   // habilitados). En el resto de los casos siguen abriendo WhatsApp.
   const reservasUrl = landing && isModuleEnabled('reservas') && isModuleEnabled('landing')
-    ? `/reservas/${landing.slug}`
+    ? publicPath(isCustomDomain, '/reservas', landing.slug)
     : null;
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -521,7 +523,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
           ts={ts}
           headingStyle={headingStyle}
           bodyStyle={bodyStyle}
-          shopUrl={isModuleEnabled('shop') ? `/tienda/${landing.slug}` : null}
+          shopUrl={isModuleEnabled('shop') ? publicPath(isCustomDomain, '/tienda', landing.slug) : null}
           parallax={(s.shop_invite.background_fixed ?? parallaxEnabled)}
         />
       )}

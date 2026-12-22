@@ -12,6 +12,7 @@ import {
 } from '../../lib/legal';
 import { LegalFooterLinks } from '../../components/legal/LegalFooterLinks';
 import { BiowebLinkWatermark } from '../../components/BiowebLinkWatermark';
+import { usePublicDomain } from '../../contexts/PublicDomainContext';
 import { BusinessIdentity, LegalDocument } from './documents';
 
 function lastUpdated(infoDate: string | null): string {
@@ -21,8 +22,10 @@ function lastUpdated(infoDate: string | null): string {
   return date.toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-export function LegalPage({ doc }: { doc: LegalDocKey }) {
-  const { slug } = useParams<{ slug: string }>();
+export function LegalPage({ doc, slug: forcedSlug }: { doc: LegalDocKey; slug?: string }) {
+  const { slug: urlSlug } = useParams<{ slug: string }>();
+  const slug = forcedSlug || urlSlug;
+  const { isCustomDomain } = usePublicDomain();
   const navigate = useNavigate();
   const location = useLocation();
   const [info, setInfo] = useState<PublicLegalInfo | null>(null);
@@ -121,7 +124,7 @@ export function LegalPage({ doc }: { doc: LegalDocKey }) {
               return (
                 <Link
                   key={d.key}
-                  to={legalPath(info.slug, d.key)}
+                  to={legalPath(info.slug, d.key, isCustomDomain)}
                   replace
                   aria-current={active ? 'page' : undefined}
                   className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${

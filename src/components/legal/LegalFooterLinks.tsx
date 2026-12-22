@@ -1,6 +1,7 @@
 import { useEffect, useState, Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { LEGAL_DOCS, availableLegalDocs, legalPath, fetchPublicSlugById, fetchPublicLegalInfo } from '../../lib/legal';
+import { usePublicDomain } from '../../contexts/PublicDomainContext';
 
 interface LegalFooterLinksProps {
   // Slug del negocio. Se usa directamente si no hay businessId.
@@ -15,6 +16,7 @@ interface LegalFooterLinksProps {
 }
 
 export function LegalFooterLinks({ slug, businessId, className = '', style, linkClassName = '', newTab = false }: LegalFooterLinksProps) {
+  const { isCustomDomain } = usePublicDomain();
   const [resolvedSlug, setResolvedSlug] = useState<string | null>(null);
   const [docs, setDocs] = useState(LEGAL_DOCS);
 
@@ -51,7 +53,7 @@ export function LegalFooterLinks({ slug, businessId, className = '', style, link
         <Fragment key={doc.key}>
           {i > 0 && <span aria-hidden="true" style={{ opacity: 0.4 }}>|</span>}
           <Link
-            to={legalPath(finalSlug, doc.key)}
+            to={legalPath(finalSlug, doc.key, isCustomDomain)}
             target={newTab ? '_blank' : undefined}
             rel={newTab ? 'noopener noreferrer' : undefined}
             className={`underline-offset-4 hover:underline transition-opacity ${linkClassName}`}

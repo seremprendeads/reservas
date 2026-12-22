@@ -246,10 +246,10 @@ export function DomainManager({ showSuccess }: { showSuccess: (msg: string) => v
         <Alert variant="info">
           <Info className="h-4 w-4" />
           <AlertDescription className="pl-7">
-            Acá podés registrar y verificar tu dominio. Las direcciones propias como <span className="font-mono">tudominio.com</span>,{' '}
-            <span className="font-mono">/bio</span>, <span className="font-mono">/reservas</span> y{' '}
-            <span className="font-mono">/tienda</span> sin slug se activan cuando terminemos la configuración de rutas.
-            Mientras tanto, tus links actuales siguen funcionando normalmente.
+            Acá podés registrar y verificar tu dominio. Cuando figure como verificado, tu página ya funciona en{' '}
+            <span className="font-mono">tudominio.com</span>, <span className="font-mono">/bio</span>,{' '}
+            <span className="font-mono">/reservas</span> y <span className="font-mono">/tienda</span> sin slug.
+            Tus links actuales con slug siguen funcionando normalmente.
           </AlertDescription>
         </Alert>
 
@@ -338,8 +338,17 @@ export function DomainManager({ showSuccess }: { showSuccess: (msg: string) => v
               <Alert variant="success">
                 <CheckCircle2 className="h-4 w-4" />
                 <AlertDescription className="pl-7">
-                  El dominio está verificado y conectado a Vercel. Las direcciones propias sin slug se habilitan en la
-                  siguiente etapa de la configuración.
+                  El dominio está verificado y activo. Tu página ya está disponible en{' '}
+                  <a
+                    href={domain.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-mono font-medium underline underline-offset-2"
+                  >
+                    {domain.url}
+                  </a>{' '}
+                  y también en las rutas <span className="font-mono">/bio</span>,{' '}
+                  <span className="font-mono">/reservas</span> y <span className="font-mono">/tienda</span> sin slug.
                 </AlertDescription>
               </Alert>
             ) : domain.status === 'error' ? (

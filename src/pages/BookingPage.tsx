@@ -12,6 +12,7 @@ import { useBusiness } from '../contexts/BusinessContext';
 import { useModuleAccess, ModuleBlockedScreen } from '../modules/subscription';
 import { LegalFooterLinks } from '../components/legal/LegalFooterLinks';
 import { BiowebLinkWatermark } from '../components/BiowebLinkWatermark';
+import { publicPath, usePublicDomain } from '../contexts/PublicDomainContext';
 import { brandingFontStack, ensureGoogleFonts } from '../lib/google-fonts';
 
 // Paleta del ticket: recuadro crema con texto negro grisaceo. Se define acá y
@@ -142,6 +143,7 @@ function ServiceCards({ services, onSelect }: { services: Service[]; onSelect: (
 // esta pantalla se arma solo con lo que viene en la URL.
 // ============================================================================
 function ResultadoPago({ estado, codigo, slug }: { estado: string; codigo: string | null; slug?: string }) {
+  const { isCustomDomain } = usePublicDomain();
   const config = {
     exito: {
       icono: <Check className="h-8 w-8 text-emerald-600" />,
@@ -183,7 +185,7 @@ function ResultadoPago({ estado, codigo, slug }: { estado: string; codigo: strin
           </div>
         )}
         <a
-          href={slug ? `/reservas/${slug}` : '/reservas'}
+          href={publicPath(isCustomDomain, '/reservas', slug)}
           className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-xl bg-gray-900 px-5 text-sm font-semibold text-white transition-colors hover:bg-gray-800"
         >
           {estado === 'error' ? 'Intentar de nuevo' : 'Volver'}
@@ -219,6 +221,7 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
   const slug = forcedSlug || urlSlug;
   const { business, setBusinessBySlug } = useBusiness();
   const { isModuleEnabled } = useModuleAccess();
+  const { isCustomDomain } = usePublicDomain();
   const [branding, setBranding] = useState<Branding | null>(() => readCachedBranding(slug));
   const [brandingLoaded, setBrandingLoaded] = useState(() => !!readCachedBranding(slug));
   const [services, setServices] = useState<Service[]>([]);
@@ -426,7 +429,7 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
           </div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
             {showShopButton && (
             <a
-            href={`/tienda/${slug || business?.slug}`}
+            href={publicPath(isCustomDomain, '/tienda', slug || business?.slug)}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 hover:scale-[1.03] hover:shadow-lg active:scale-[0.98]"
             style={{
               // Antes usaba primaryColor de fondo, el mismo color del encabezado,

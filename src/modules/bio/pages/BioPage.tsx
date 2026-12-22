@@ -15,8 +15,9 @@ function getButtonRadius(style: string) {
   return '16px';
 }
 
-export function BioPage() {
-  const { slug } = useParams<{ slug: string }>();
+export function BioPage({ slug: forcedSlug }: { slug?: string } = {}) {
+  const { slug: urlSlug } = useParams<{ slug: string }>();
+  const slug = forcedSlug || urlSlug;
   const [profile, setProfile] = useState<BioProfile | null>(null);
   const [links, setLinks] = useState<BioLink[]>([]);
   const [loading, setLoading] = useState(true);

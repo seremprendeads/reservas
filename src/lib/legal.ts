@@ -35,8 +35,8 @@ export function availableLegalDocs(m: LegalModules) {
   return LEGAL_DOCS.filter((d) => d.key !== 'condiciones' || m.reservas || m.shop);
 }
 
-export function legalPath(slug: string, doc: LegalDocKey): string {
-  return `/${doc}/${encodeURIComponent(slug)}`;
+export function legalPath(slug: string, doc: LegalDocKey, customDomain = false): string {
+  return customDomain ? `/${doc}` : `/${doc}/${encodeURIComponent(slug)}`;
 }
 
 export type LegalInfoFields = {
