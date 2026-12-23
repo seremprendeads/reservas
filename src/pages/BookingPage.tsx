@@ -313,7 +313,7 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
   const logoUrl = b?.logo_url || '';
   const logoShape = b?.logo_shape || 'circle';
   const title = b?.title || 'Reserva tu Turno';
-  const subtitle = b?.subtitle || 'Sistema de Reserva';
+  const subtitle = b?.subtitle || 'Implementación digital para servicios';
   const bgImageUrl = b?.background_image_url || '';
   const bgOpacity = b?.bg_opacity ?? 80;
   const overlayColor = b?.overlay_color || b?.background_color || '#111827';

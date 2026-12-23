@@ -32,7 +32,7 @@ export function AppearanceManager({
   const [logoUrl, setLogoUrl] = useState(branding?.logo_url || '');
   const [logoShape, setLogoShape] = useState<'circle' | 'square'>(branding?.logo_shape || 'circle');
   const [title, setTitle] = useState(branding?.title || 'Reserva tu Turno');
-  const [subtitle, setSubtitle] = useState(branding?.subtitle || 'Sistema de Reserva');
+  const [subtitle, setSubtitle] = useState(branding?.subtitle || 'Implementación digital para servicios');
   const [primaryColor, setPrimaryColor] = useState(branding?.primary_color || '#059669');
   const [bgColor, setBgColor] = useState(branding?.background_color || '#111827');
   const [cardBgColor, setCardBgColor] = useState(branding?.card_bg_color || '#1f2937');
@@ -290,7 +290,7 @@ export function AppearanceManager({
                 </div>
                 <div className="space-y-3">
                   <label className="text-sm font-medium text-foreground">Subtítulo</label>
-                  <Input type="text" value={subtitle} onChange={(e) => setSubtitle(e.target.value)} className="h-12 rounded-xl" placeholder="Sistema de Reserva" />
+                  <Input type="text" value={subtitle} onChange={(e) => setSubtitle(e.target.value)} className="h-12 rounded-xl" placeholder="Implementación digital para servicios" />
                 </div>
               </div>
               <Separator />

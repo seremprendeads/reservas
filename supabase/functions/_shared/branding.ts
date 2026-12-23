@@ -10,7 +10,7 @@ const MAX_SUBTITLE = 200;
 
 const DEFAULTS = {
   title: "Reserva tu Turno",
-  subtitle: "Sistema de Reserva",
+  subtitle: "Implementación digital para servicios",
   primary_color: "#059669",
   background_color: "#111827",
   card_bg_color: "#1f2937",
