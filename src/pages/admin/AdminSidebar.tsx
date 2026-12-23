@@ -125,7 +125,7 @@ export function AdminSidebar({
           />
           {!collapsed && (
             <div className="flex-1 min-w-0">
-              <span className="text-base font-display leading-tight block truncate">{businessName || 'Reserva Única'}</span>
+              <span className="text-base font-display leading-tight block truncate">{businessName || 'BiowebLink'}</span>
               <span className="text-xs text-muted-foreground truncate block mt-0.5">{adminName || adminEmail}</span>
             </div>
           )}
