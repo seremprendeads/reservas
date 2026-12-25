@@ -316,15 +316,16 @@ function buildFormText(form: FormState): string {
   lines.push(`  - Imagen para el CTA final: ${image(form.images.cta)}`);
   lines.push(`  - Imágenes para los planes: ${splitList(form.images.plans) || 'sin imágenes'}`);
   lines.push(`  - Video de cabecera: ${value(form.images.video, 'sin video')}`);
+  lines.push('  - Galería demo (exactamente 6 URLs demo, para la galería del sitio):');
+  form.demo.gallery.forEach((url, index) => {
+    lines.push(`    ${index + 1}. ${image(url)}`);
+  });
   lines.push('');
   lines.push('- Plantilla demo (opcional; incluir el bloque "demo" SOLO si TODOS estos datos están completos):');
   lines.push('  - Todas las URLs demo deben ser HTTPS de images.unsplash.com o images.pexels.com.');
   lines.push(`  - Branding: logo ${image(form.demo.brandingLogo)}; fondo ${image(form.demo.brandingBackground)}`);
   lines.push(`  - Bio: avatar ${image(form.demo.bioAvatar)}; fondo ${image(form.demo.bioBackground)}`);
-  lines.push('  - Galería demo (exactamente 6 URLs):');
-  form.demo.gallery.forEach((url, index) => {
-    lines.push(`    ${index + 1}. ${image(url)}`);
-  });
+  lines.push('  - Galería demo: usar las 6 URLs indicadas en "Galería demo" de Imágenes y videos para el sitio web.');
   lines.push('  - Productos demo (exactamente 3; nombre, descripción, precio numérico, imagen principal y hasta 4 imágenes adicionales):');
   form.demo.products.forEach((product, index) => {
     const extraImages = splitList(product.images.filter(Boolean).join('\n')) || 'sin imágenes adicionales';
@@ -335,8 +336,8 @@ function buildFormText(form: FormState): string {
     lines.push(`      - Imagen principal: ${image(product.image)}`);
     lines.push(`      - Imágenes adicionales: ${extraImages}`);
   });
-  lines.push('  - Logo de landing demo: usar la misma URL de "Logo" de Imágenes y video.');
-  lines.push('  - Fondo de landing demo: usar la misma URL de "Imagen de portada o fondo de cabecera" de Imágenes y video.');
+  lines.push('  - Logo de landing demo: usar la misma URL de "Logo" de Imágenes y videos para el sitio web.');
+  lines.push('  - Fondo de landing demo: usar la misma URL de "Imagen de portada o fondo de cabecera" de Imágenes y videos para el sitio web.');
   lines.push('  - Si falta cualquiera de los datos mínimos (logo/fondo de branding, avatar/fondo de Bio, 6 URLs de galería, o los 3 productos con nombre, descripción, precio numérico e imagen principal), NO incluyas la propiedad "demo" en el JSON.');
   lines.push('');
   lines.push('- Secciones que querés en la landing:');
@@ -734,7 +735,7 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
       <Card>
         <CardContent className="p-6 space-y-4">
           <div>
-            <h4 className="text-base font-medium text-foreground">Imágenes y video (opcional)</h4>
+            <h4 className="text-base font-medium text-foreground">Imágenes y videos para el sitio web (opcional)</h4>
             <p className="text-xs text-muted-foreground mt-1">
               Si no tenés una URL ahora, dejá el campo vacío: después podés subir las imágenes desde el constructor. Para video, podés dejar el link vacío y completarlo después.
             </p>
@@ -799,15 +800,31 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
               />
             </div>
           </div>
+          <div className="rounded-xl border border-primary/15 bg-primary/5 p-4 space-y-3">
+            <div>
+              <span className="block text-sm font-medium text-foreground">Galería demo (exactamente 6 URLs)</span>
+              <p className="text-xs text-muted-foreground mt-1">
+                Para la plantilla demo: URLs HTTPS de <code>images.unsplash.com</code> o <code>images.pexels.com</code>.
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {form.demo.gallery.map((url, index) => (
+                <div key={index}>
+                  <label className="text-xs text-muted-foreground">Imagen {index + 1}</label>
+                  <Input value={url} onChange={e => updateDemoGallery(index, e.target.value)} className={`mt-1 ${inputClass}`} placeholder="https://images.unsplash.com/..." />
+                </div>
+              ))}
+            </div>
+          </div>
         </CardContent>
       </Card>
 
       <Card>
         <CardContent className="p-6 space-y-5">
           <div>
-            <h4 className="text-base font-medium text-foreground">Plantilla demo: branding, Bio, galería y productos</h4>
+            <h4 className="text-base font-medium text-foreground">Plantilla demo: branding, Bio y productos</h4>
             <p className="text-xs text-muted-foreground mt-1">
-              Opcional. Usá URLs HTTPS de <code>images.unsplash.com</code> o <code>images.pexels.com</code>. Para que la IA incluya el bloque <code>demo</code> tienen que estar completos: branding (logo y fondo), Bio (avatar y fondo), las 6 imágenes de galería y los 3 productos con nombre, descripción, precio numérico e imagen principal. Si falta algo, la IA no debe generar <code>demo</code>.
+              Opcional. Usá URLs HTTPS de <code>images.unsplash.com</code> o <code>images.pexels.com</code>. Para que la IA incluya el bloque <code>demo</code> tienen que estar completos: branding (logo y fondo), Bio (avatar y fondo), los 3 productos con nombre, descripción, precio numérico e imagen principal, y las 6 imágenes de <strong>Galería demo</strong> cargadas arriba en Imágenes y videos para el sitio web. Si falta algo, la IA no debe generar <code>demo</code>.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -826,18 +843,6 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
             <div>
               <label className="text-sm font-medium text-foreground">Fondo de Bio (URL demo)</label>
               <Input value={form.demo.bioBackground} onChange={e => updateDemoField('bioBackground', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://images.unsplash.com/..." />
-            </div>
-          </div>
-
-          <div>
-            <span className="block text-sm font-medium text-foreground">Galería demo (exactamente 6 URLs)</span>
-            <div className="mt-2 grid gap-3 sm:grid-cols-2">
-              {form.demo.gallery.map((url, index) => (
-                <div key={index}>
-                  <label className="text-xs text-muted-foreground">Imagen {index + 1}</label>
-                  <Input value={url} onChange={e => updateDemoGallery(index, e.target.value)} className={`mt-1 ${inputClass}`} placeholder="https://images.unsplash.com/..." />
-                </div>
-              ))}
             </div>
           </div>
 
