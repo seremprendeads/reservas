@@ -29,7 +29,9 @@ import { MaintenanceTab } from './tabs/MaintenanceTab';
 import { ShopInviteTab } from './tabs/ShopInviteTab';
 import { SeoMarketingTab } from './tabs/SeoMarketingTab';
 import { parseLandingTemplateJson } from '../lib/template-security';
+import { parseDemoTemplateJson, type DemoBlock } from '../lib/demo-template-security';
 import { ClientFormPage } from './components/ClientFormPage';
+import { useDemoTemplate } from './hooks/useDemoTemplate';
 
 interface Props {
   business: Business | null;
@@ -43,11 +45,21 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
     loading, saving, saveMessage,
     setSections, setTheme, setTemplate, setVisibleSections, setLogoUrl, setSaveMessage,
     updateSection, updateTheme, toggleVisibleSection, handleSave, syncThemeToModules,
+    reloadLanding, clearBrandingCache,
   } = useLandingCrud({ business });
 
   const { uploadingImage, uploadError, clearUploadError, fileInputRef, handleImageUpload, triggerUpload } = useLandingUpload({ business, setLogoUrl, setSections });
 
+  const {
+    state: demoState,
+    loading: demoLoading,
+    applying: demoApplying,
+    refresh: refreshDemoState,
+    applyWithConfirmation: applyDemoWithConfirmation,
+  } = useDemoTemplate();
+
   const [localActiveTab, setLocalActiveTab] = useState<AdminTab | null>(null);
+  const [appliedDemo, setAppliedDemo] = useState<DemoBlock | null>(null);
   const activeTab = externalActiveTab !== undefined ? externalActiveTab : localActiveTab;
   const setActiveTab = externalSetActiveTab ?? setLocalActiveTab;
 
@@ -60,6 +72,10 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
     container.scrollTo({ top: container.scrollTop + offset - 16, behavior: 'smooth' });
   }, [activeTab]);
 
+  useEffect(() => {
+    if (business?.id) refreshDemoState();
+  }, [business?.id, refreshDemoState]);
+
   const handleSaveAndClose = async () => {
     await handleSave();
     setActiveTab(null);
@@ -67,9 +83,46 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
 
   const handleApplyTemplate = async () => {
     const ta = document.getElementById('preset-json-textarea') as HTMLTextAreaElement | null;
-    const result = parseLandingTemplateJson(ta?.value || '');
+    const text = ta?.value || '';
+    const result = parseLandingTemplateJson(text);
     if (!result.ok) { alert(result.error); return; }
 
+    const demoResult = parseDemoTemplateJson(text);
+    if (!demoResult.ok) { alert(demoResult.error); return; }
+
+    const warningText = result.warnings.length
+      ? `\n\nAvisos de seguridad:\n${result.warnings.slice(0, 6).join('\n')}${result.warnings.length > 6 ? '\n…' : ''}`
+      : '';
+
+    if (demoResult.demo) {
+      if (!business?.id) { alert('No hay un negocio activo.'); return; }
+
+      let rawTemplate: unknown;
+      try {
+        rawTemplate = JSON.parse(text);
+      } catch {
+        alert('JSON inválido.');
+        return;
+      }
+
+      const applied = await applyDemoWithConfirmation(rawTemplate);
+      if (applied.cancelled) return;
+      if (!applied.ok) {
+        alert(applied.message || 'No se pudo aplicar la plantilla demo.');
+        return;
+      }
+
+      setAppliedDemo(demoResult.demo);
+      clearBrandingCache();
+      await reloadLanding();
+      if (ta) ta.value = '';
+      alert(
+        `Plantilla demo aplicada: la landing quedó publicada y se actualizaron branding, Bio, productos demo y planes.${warningText}`,
+      );
+      return;
+    }
+
+    setAppliedDemo(null);
     if (result.value.template) setTemplate(result.value.template);
     if (result.value.sections) setSections(result.value.sections);
     if (result.value.theme) setTheme(result.value.theme);
@@ -83,15 +136,18 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
         : `\n\nNo se pudieron sincronizar los estilos: ${synced.message || 'error'}`;
     }
 
-    const warningText = result.warnings.length
-      ? `\n\nAvisos de seguridad:\n${result.warnings.slice(0, 6).join('\n')}${result.warnings.length > 6 ? '\n…' : ''}`
-      : '';
     alert(`Plantilla aplicada correctamente. Guardá desde el constructor.${syncText}${warningText}`);
     if (ta) ta.value = '';
   };
 
   const handleDownloadJson = () => {
-    const preset = { template, sections, theme, visible_sections: visibleSections };
+    const preset = {
+      template,
+      sections,
+      theme,
+      visible_sections: visibleSections,
+      ...(appliedDemo ? { demo: appliedDemo } : {}),
+    };
     const blob = new Blob([JSON.stringify(preset, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -258,7 +314,7 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                         <h3 className="text-base font-medium text-foreground">Plantilla JSON</h3>
                       </div>
                       <p className="text-sm text-foreground/60">
-                        Pegá solo el JSON con <code className="text-xs bg-muted px-1 py-0.5 rounded">template</code>, <code className="text-xs bg-muted px-1 py-0.5 rounded">sections</code>, <code className="text-xs bg-muted px-1 py-0.5 rounded">theme</code>, <code className="text-xs bg-muted px-1 py-0.5 rounded">visible_sections</code>. Se aplica únicamente a esta landing.
+                        Pegá solo el JSON con <code className="text-xs bg-muted px-1 py-0.5 rounded">template</code>, <code className="text-xs bg-muted px-1 py-0.5 rounded">sections</code>, <code className="text-xs bg-muted px-1 py-0.5 rounded">theme</code>, <code className="text-xs bg-muted px-1 py-0.5 rounded">visible_sections</code> y, si viene completo, el bloque <code className="text-xs bg-muted px-1 py-0.5 rounded">demo</code> (branding, Bio, galería de 6 y 3 productos). Se aplica únicamente a este negocio.
                       </p>
                     </div>
                     <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 space-y-3">
@@ -297,15 +353,28 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                       <Download className="h-4 w-4" />
                       Descargar JSON actual
                     </Button>
-                    <Button onClick={handleApplyTemplate} className="w-full">
+                    {(demoLoading || demoState) && (
+                      <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-foreground/70">
+                        {demoLoading ? (
+                          <span>Leyendo el estado actual de la plantilla demo…</span>
+                        ) : demoState ? (
+                          <span>
+                            Estado actual: Landing {demoState.landing ? (demoState.landing.status === 'published' ? 'publicada' : `en estado ${demoState.landing.status}`) : 'sin crear'} · Branding {demoState.branding ? 'listo' : 'sin crear'} · Bio {demoState.bio_profiles.length} · Productos demo {demoState.demo_products.filter(product => !product.deleted_at).length}/3 · Activos {demoState.active_products}/{demoState.product_limit} · Planes {demoState.services.length}
+                          </span>
+                        ) : null}
+                      </div>
+                    )}
+                    <Button onClick={handleApplyTemplate} disabled={demoApplying} className="w-full gap-1.5">
+                      {demoApplying && <Loader2 className="h-4 w-4 animate-spin" />}
                       Aplicar a esta landing
                     </Button>
                     <div className="text-xs text-foreground/50 space-y-1">
-                      <p>• La descarga incluye plantilla, secciones, tema y secciones visibles</p>
-                      <p>• Las imágenes se guardan como URLs, no como archivos</p>
-                      <p>• Solo afecta esta landing, no a otros negocios</p>
-                      <p>• El cliente podrá modificar textos, imágenes, equipo, FAQ, etc. desde las otras pestañas</p>
-                      <p>• Después de aplicar, guardá desde el constructor normal</p>
+                      <p>• La descarga incluye plantilla, secciones, tema, secciones visibles y el bloque demo si se aplicó en esta sesión</p>
+                      <p>• Las imágenes se guardan como URLs de Unsplash o Pexels en el bloque demo; no se suben archivos</p>
+                      <p>• Solo afecta este negocio, no a otros</p>
+                      <p>• Con <code>demo</code> completo se publica la landing y se actualizan branding, Bio, productos demo y planes de forma atómica</p>
+                      <p>• Sin <code>demo</code> se mantiene el flujo anterior: aplicar, revisar y guardar desde el constructor</p>
+                      <p>• Si ya tenías imágenes propias, te pide confirmación antes de reemplazarlas</p>
                     </div>
                   </div>
                 )}

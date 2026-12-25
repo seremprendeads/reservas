@@ -14,6 +14,7 @@ export type Product = {
   is_active: boolean;
   featured: boolean;
   sort_order: number;
+  demo_key?: string | null;
   created_at: string;
   deleted_at: string | null;
 };

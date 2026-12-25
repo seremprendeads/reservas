@@ -32,6 +32,8 @@ interface UseLandingCrudResult {
   handleSave: () => Promise<string | null>;
   handlePublish: () => Promise<void>;
   syncThemeToModules: (theme: LandingTheme) => Promise<{ ok: boolean; message?: string }>;
+  reloadLanding: () => Promise<void>;
+  clearBrandingCache: () => void;
 }
 
 function clearBookingBrandingCache() {
@@ -217,5 +219,7 @@ export function useLandingCrud({ business }: UseLandingCrudOptions): UseLandingC
     handleSave,
     handlePublish,
     syncThemeToModules,
+    reloadLanding: loadLanding,
+    clearBrandingCache: clearBookingBrandingCache,
   };
 }
