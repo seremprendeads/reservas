@@ -11,7 +11,6 @@ type UploadStatus = 'idle' | 'selected' | 'compressing' | 'uploading' | 'saving'
 interface ImageUploaderProps {
   currentImageUrl?: string | null;
   onUploadComplete: (url: string) => void;
-  onOldImageDelete?: (oldUrl: string) => void;
   disabled?: boolean;
 }
 
@@ -83,7 +82,6 @@ async function uploadToStorage(
 export function ImageUploader({
   currentImageUrl,
   onUploadComplete,
-  onOldImageDelete,
   disabled,
 }: ImageUploaderProps) {
   const [status, setStatus] = useState<UploadStatus>('idle');
@@ -127,17 +125,12 @@ export function ImageUploader({
     }
     publicUrl += `?t=${Date.now()}`;
 
-    // Delete old image if replacing
     setStatus('saving');
-    if (currentImageUrl && onOldImageDelete) {
-      onOldImageDelete(currentImageUrl);
-    }
-
     setPreview(publicUrl);
     setStatus('done');
     setProgress(100);
     onUploadComplete(publicUrl);
-  }, [currentImageUrl, onUploadComplete, onOldImageDelete]);
+  }, [onUploadComplete]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -157,9 +150,6 @@ export function ImageUploader({
     setStatus('idle');
     setProgress(0);
     setErrorMessage('');
-    if (currentImageUrl && onOldImageDelete) {
-      onOldImageDelete(currentImageUrl);
-    }
     onUploadComplete('');
   };
 

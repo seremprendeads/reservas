@@ -4,8 +4,8 @@ import { supabase, ShopBannerConfig, ShopPopupConfig, ShopSocialConfig, ShopGene
 import { allThemes } from '../../../themes';
 import { useBusiness } from '../../../contexts/BusinessContext';
 import { Product, Category, Order } from '../types';
-import { PLAN_LIMITS, SHOP_STORAGE_BUCKET } from '../config';
-import { authInvoke } from '../../../pages/admin/helpers';
+import { PLAN_LIMITS } from '../config';
+import { authInvoke, describeFunctionError } from '../../../pages/admin/helpers';
 import { Button } from '../../../components/ui/button';
 import { Input } from '../../../components/ui/input';
 import { ColorField } from '../../../components/ui/color-field';
@@ -19,7 +19,7 @@ import {
 } from '../../../components/ui/dialog';
 import { ImageUploader } from './ImageUploader';
 import { MultiImageUploader } from './MultiImageUploader';
-import { deleteStorageFile } from './storage-utils';
+import { buildDuplicateProductPayload, purgeProductFromTrash, purgeTrashProducts } from './product-lifecycle';
 import { uploadStorageFile } from '../../../lib/storage-upload';
 
 export function ShopAdmin() {
@@ -402,6 +402,7 @@ function ProductsManager() {
   const [newSize, setNewSize] = useState('');
   const [categories, setCategories] = useState<Category[]>([]);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [showLimitDialog, setShowLimitDialog] = useState(false);
 
   const productLimit = business?.product_limit ?? PLAN_LIMITS.products;
@@ -426,16 +427,17 @@ function ProductsManager() {
       setShowLimitDialog(true);
       return;
     }
-    setEditing(null); setName(''); setDescription(''); setPrice(''); setStock(''); setSku(''); setImageUrl(''); setGalleryImages([]); setCategoryId(''); setFeatured(false); setSizes([]); setNewSize(''); setShowDialog(true);
+    setEditing(null); setName(''); setDescription(''); setPrice(''); setStock(''); setSku(''); setImageUrl(''); setGalleryImages([]); setCategoryId(''); setFeatured(false); setSizes([]); setNewSize(''); setSaveError(''); setShowDialog(true);
   };
 
   const openEdit = (p: Product) => {
-    setEditing(p); setName(p.name); setDescription(p.description); setPrice(String(p.price)); setStock(String(p.stock)); setSku(p.sku || ''); setImageUrl(p.image || ''); setGalleryImages(p.images || []); setCategoryId(p.category_id || ''); setFeatured(p.featured); setSizes(p.sizes || []); setNewSize(''); setShowDialog(true);
+    setEditing(p); setName(p.name); setDescription(p.description); setPrice(String(p.price)); setStock(String(p.stock)); setSku(p.sku || ''); setImageUrl(p.image || ''); setGalleryImages(p.images || []); setCategoryId(p.category_id || ''); setFeatured(p.featured); setSizes(p.sizes || []); setNewSize(''); setSaveError(''); setShowDialog(true);
   };
 
   const save = async () => {
     if (!name.trim() || !price || !business?.id) return;
     setSaving(true);
+    setSaveError('');
     const payload = { name: name.trim(), description: description.trim(), price: parseFloat(price), currency, stock: parseInt(stock) || 0, sku: sku.trim() || null, image: imageUrl || null, images: galleryImages, category_id: categoryId || null, featured, sizes };
     try {
       const { data, error } = await authInvoke('admin-manage-shop', {
@@ -443,13 +445,18 @@ function ProductsManager() {
         id: editing ? editing.id : undefined,
         product: payload,
       });
-      if (error || !data?.success) console.error('Error al guardar el producto', error);
+      if (error || !data?.success) {
+        setSaveError(await describeFunctionError(error, 'No se pudo guardar el producto. Intentá de nuevo.'));
+        return;
+      }
+      setShowDialog(false);
+      reload();
     } catch (e) {
       console.error('Save error:', e);
+      setSaveError(await describeFunctionError(e, 'No se pudo guardar el producto. Intentá de nuevo.'));
+    } finally {
+      setSaving(false);
     }
-    setShowDialog(false);
-    setSaving(false);
-    reload();
   };
 
   const toggleActive = async (p: Product) => {
@@ -472,15 +479,15 @@ function ProductsManager() {
       return;
     }
     if (!business?.id) return;
-    const { data } = await authInvoke('admin-manage-shop', {
+    const { data, error } = await authInvoke('admin-manage-shop', {
       action: 'product_save',
-      product: { name: `${p.name} (copia)`, description: p.description, price: p.price, currency: p.currency, stock: 0, image: p.image, category_id: p.category_id, sizes: p.sizes || [] },
+      product: buildDuplicateProductPayload(p),
     });
-    if (data?.success) reload();
-  };
-
-  const handleOldImageDelete = (oldUrl: string) => {
-    deleteStorageFile(oldUrl, SHOP_STORAGE_BUCKET);
+    if (error || !data?.success) {
+      console.error('Error al duplicar el producto', error);
+      return;
+    }
+    reload();
   };
 
   const filtered = products.filter(p => p.name.toLowerCase().includes(search.toLowerCase()));
@@ -616,7 +623,6 @@ function ProductsManager() {
               <ImageUploader
                 currentImageUrl={imageUrl}
                 onUploadComplete={setImageUrl}
-                onOldImageDelete={handleOldImageDelete}
               />
             </div>
             <div className="col-span-2 space-y-1.5">
@@ -628,6 +634,7 @@ function ProductsManager() {
               />
             </div>
           </div>
+          {saveError && <p className="text-sm text-destructive">{saveError}</p>}
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowDialog(false)}>Cancelar</Button>
             <Button onClick={save} disabled={!name.trim() || !price || saving}>
@@ -789,6 +796,7 @@ function ProductsTrash() {
   const { business } = useBusiness();
   const [deleted, setDeleted] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [actionError, setActionError] = useState('');
 
   const load = () => {
     if (!business?.id) return;
@@ -805,23 +813,29 @@ function ProductsTrash() {
   };
 
   const purge = async (p: Product) => {
-    if (p.image) await deleteStorageFile(p.image, SHOP_STORAGE_BUCKET);
-    for (const img of (p.images || [])) {
-      await deleteStorageFile(img, SHOP_STORAGE_BUCKET);
+    setActionError('');
+    const result = await purgeProductFromTrash(authInvoke, p.id);
+    if (!result.ok) {
+      setActionError(await describeFunctionError(result.error, 'No se pudo eliminar el producto permanentemente. Intentá de nuevo.'));
+      return;
     }
-    await authInvoke('admin-manage-shop', { action: 'product_purge', id: p.id });
     setDeleted(prev => prev.filter(x => x.id !== p.id));
   };
 
   const purgeAll = async () => {
-    for (const p of deleted) {
-      if (p.image) await deleteStorageFile(p.image, SHOP_STORAGE_BUCKET);
-      for (const img of (p.images || [])) {
-        await deleteStorageFile(img, SHOP_STORAGE_BUCKET);
-      }
-    await authInvoke('admin-manage-shop', { action: 'product_purge', id: p.id });
+    setActionError('');
+    const result = await purgeTrashProducts(authInvoke, deleted);
+    const succeeded = new Set(result.succeededIds);
+    if (succeeded.size > 0) {
+      setDeleted(prev => prev.filter(x => !succeeded.has(x.id)));
     }
-    setDeleted([]);
+    if (result.failed.length > 0) {
+      const message = await describeFunctionError(
+        result.failed[0]?.error,
+        'No se pudieron eliminar algunos productos. Intentá de nuevo.',
+      );
+      setActionError(result.failed.length === 1 ? message : `${message} (${result.failed.length} productos no se eliminaron)`);
+    }
   };
 
   if (loading) return <div className="text-center py-10"><Loader2 className="w-6 h-6 animate-spin mx-auto" /></div>;
@@ -836,6 +850,7 @@ function ProductsTrash() {
           </Button>
         )}
       </div>
+      {actionError && <p className="text-sm text-destructive">{actionError}</p>}
       <Card>
         <CardContent className="p-0">
           {deleted.length === 0 ? (

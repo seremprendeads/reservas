@@ -3,7 +3,6 @@ import { X, Loader2, Plus } from 'lucide-react';
 import { uploadStorageFile } from '../../../lib/storage-upload';
 import { SHOP_STORAGE_BUCKET, IMAGE_CONFIG } from '../config';
 import { Progress } from '../../../components/ui/progress';
-import { deleteStorageFile } from './storage-utils';
 
 type UploadStatus = 'idle' | 'compressing' | 'uploading' | 'done' | 'error';
 
@@ -101,9 +100,6 @@ export function MultiImageUploader({ images, onImagesChange, maxImages = 4, disa
   };
 
   const handleRemove = (index: number) => {
-    if (images[index]) {
-      deleteStorageFile(images[index], SHOP_STORAGE_BUCKET);
-    }
     const updated = images.filter((_, i) => i !== index);
     onImagesChange(updated);
   };
