@@ -275,6 +275,34 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
     saveTimerRef.current = setTimeout(saveDraft, 800);
   };
 
+  const resetAppearance = () => {
+    if (!profileRef.current) return;
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    setBioThemeId('');
+    const defaults: Partial<BioProfile> = {
+      primary_color: '#059669',
+      title_color: null,
+      description_color: null,
+      social_icon_color: null,
+      text_styles: {},
+      bg_type: 'solid',
+      bg_solid_color: '#ffffff',
+      bg_gradient_from: '#f0fdf4',
+      bg_gradient_to: '#dcfce7',
+      bg_image_url: null,
+      bg_position: '50% 50%',
+      bg_opacity: 0,
+      bg_overlay_color: '#000000',
+      button_style: 'rounded',
+      button_shadow: true,
+    };
+    const next = { ...profileRef.current, ...defaults };
+    profileRef.current = next;
+    draftRef.current = { ...draftRef.current, ...defaults };
+    setProfile(next);
+    void saveDraft();
+  };
+
   const uploadLogo = async (file: File) => {
     if (!file.type.startsWith('image/')) return;
     setUploading(true);
@@ -968,36 +996,7 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
             <Card className="border-border/50">
               <CardContent className="p-6 space-y-6">
                 <div className="flex items-center gap-2">
-                  <Button variant="outline" size="sm" onClick={async () => {
-                    if (!business?.id) return;
-                    setBioThemeId('');
-                    const { data } = await supabase.from('branding').select('*').eq('business_id', business.id).maybeSingle();
-                    if (!data) return;
-                    handleFieldChange('primary_color', data.primary_color || '#059669');
-                    handleFieldChange('title_color', data.text_color || '#ffffff');
-                    handleFieldChange('description_color', data.muted_color || data.text_color || '#e6e6e6');
-                    handleFieldChange('social_icon_color', data.muted_color || '#9ca3af');
-                    handleFieldChange('bg_solid_color', data.background_color || '#ffffff');
-                    handleFieldChange('bg_gradient_from', data.background_color || '#f0fdf4');
-                    handleFieldChange('bg_gradient_to', data.card_bg_color || '#dcfce7');
-                    saveDraft();
-                  }}>Copiar paleta de Apariencia</Button>
-                  <Button variant="outline" size="sm" onClick={() => {
-                    setBioThemeId('');
-                    handleFieldChange('primary_color', '#059669');
-                    handleFieldChange('title_color', null);
-                    handleFieldChange('description_color', null);
-                    handleFieldChange('social_icon_color', null);
-                    handleFieldChange('bg_type', 'solid');
-                    handleFieldChange('bg_solid_color', '#ffffff');
-                    handleFieldChange('bg_gradient_from', '#f0fdf4');
-                    handleFieldChange('bg_gradient_to', '#dcfce7');
-                    handleFieldChange('bg_position', '50% 50%');
-                    handleFieldChange('bg_opacity', 0);
-                    handleFieldChange('button_style', 'rounded');
-                    handleFieldChange('button_shadow', true);
-                    saveDraft();
-                  }} title="Restaurar valores predeterminados"><RotateCcw className="w-4 h-4" /></Button>
+                  <Button variant="outline" size="sm" onClick={resetAppearance} title="Restaurar valores predeterminados" aria-label="Restaurar apariencia predeterminada"><RotateCcw className="w-4 h-4" /></Button>
                 </div>
 
                 <div>
