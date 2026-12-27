@@ -15,10 +15,10 @@ interface MenuTabProps {
   sections: LandingSections; updateSection: (k: string, v: unknown) => void;
   theme: LandingTheme; updateTheme: (k: string, v: string) => void;
   template: LandingTemplate;
-  logoUrl: string; triggerUpload: (t: string) => void; uploadingImage: string | null;
+  logoUrl: string; setLogoUrl: (v: string) => void; triggerUpload: (t: string) => void; uploadingImage: string | null;
 }
 
-export function MenuTab({ sections, updateSection, theme, updateTheme, template, logoUrl, triggerUpload, uploadingImage }: MenuTabProps) {
+export function MenuTab({ sections, updateSection, theme, updateTheme, template, logoUrl, setLogoUrl, triggerUpload, uploadingImage }: MenuTabProps) {
   const header = sections.header;
   const menuItems = header.menu_items || [];
   const logoSize = header.logo_size || 100;
@@ -28,6 +28,10 @@ export function MenuTab({ sections, updateSection, theme, updateTheme, template,
   const scrolledTitleFallback = theme.header_scrolled_text_color || scrolledAutoTextFallback;
   const topTextFallback = theme.header_text_color || headerTopTextColor(theme, headerStyle);
   const setHeader = (patch: Partial<LandingSections['header']>) => updateSection('header', { ...header, ...patch });
+  const handleDeleteLogo = () => {
+    setLogoUrl('');
+    setHeader({ logo_image_url: null });
+  };
 
   const addItem = () => {
     updateSection('header', { ...header, menu_items: [...menuItems, { label: '', href: '' }] });
@@ -66,6 +70,16 @@ export function MenuTab({ sections, updateSection, theme, updateTheme, template,
           >
             {uploadingImage === 'logo' ? 'Subiendo...' : logoUrl ? 'Cambiar logo' : 'Subir logo'}
           </button>
+          {logoUrl && (
+            <button
+              type="button"
+              onClick={handleDeleteLogo}
+              disabled={!!uploadingImage}
+              className="inline-flex items-center justify-center rounded-xl text-sm font-medium transition-all duration-200 text-destructive hover:bg-destructive/10 h-12 px-4 py-2"
+            >
+              Eliminar
+            </button>
+          )}
           <div className="flex items-center gap-1 rounded-xl border p-1">
             <button
               type="button"

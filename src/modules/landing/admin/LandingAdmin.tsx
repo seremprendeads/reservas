@@ -247,7 +247,7 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                     sections={sections} updateSection={updateSection}
                     theme={theme} updateTheme={updateTheme}
                     template={template}
-                    logoUrl={logoUrl} triggerUpload={triggerUpload} uploadingImage={uploadingImage}
+                    logoUrl={logoUrl} setLogoUrl={setLogoUrl} triggerUpload={triggerUpload} uploadingImage={uploadingImage}
                   />
                 )}
                 {activeTab === 'hero' && (
