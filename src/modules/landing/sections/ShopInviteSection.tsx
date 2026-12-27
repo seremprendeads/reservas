@@ -5,6 +5,7 @@ import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
 import { sanitizeCssClassList } from '../lib/custom-code';
 import { ParallaxImage } from '../components/ParallaxImage';
+import { backgroundGradient } from '../lib/section-bg';
 
 interface ShopInviteSectionProps {
   shopInvite: LandingSections['shop_invite'];
@@ -18,13 +19,14 @@ interface ShopInviteSectionProps {
 
 export function ShopInviteSection({ shopInvite, theme, ts, headingStyle, bodyStyle, shopUrl, parallax = true }: ShopInviteSectionProps) {
   const customClass = sanitizeCssClassList(shopInvite.custom_class);
+  const bgGradient = backgroundGradient(theme, 'shop_invite_bg', shopInvite.overlay_color);
   return (
     <section className={`${customClass ? `${customClass} ` : ''}relative py-24 sm:py-32 px-5 sm:px-8 lg:px-12 overflow-hidden`}>
       <ParallaxImage imageUrl={shopInvite.image_url} backgroundPosition={shopInvite.background_position} enabled={parallax}>
         {!customClass && (shopInvite.image_url ? (
           <div className="absolute inset-0" style={{ backgroundColor: shopInvite.overlay_color, opacity: shopInvite.overlay_opacity / 100 }} />
         ) : (
-          <div className="absolute inset-0" style={{ backgroundColor: shopInvite.overlay_color }} />
+          <div className="absolute inset-0" style={{ backgroundColor: shopInvite.overlay_color, ...(bgGradient ? { backgroundImage: bgGradient } : {}) }} />
         ))}
       </ParallaxImage>
       <div className="relative z-10 max-w-3xl mx-auto text-center">

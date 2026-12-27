@@ -82,6 +82,10 @@ export function AboutTab({ sections, updateSection, triggerUpload, uploadingImag
         value={theme.about_bg_color}
         fallback={DEFAULT_THEME.about_bg_color}
         onChange={v => updateTheme('about_bg_color', v)}
+        gradientBase="about_bg"
+        theme={theme}
+        updateTheme={updateTheme}
+        hasImage={!!a.background_image}
       />
 
       <SectionBackgroundFields

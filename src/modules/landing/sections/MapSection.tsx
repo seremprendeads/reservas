@@ -3,6 +3,7 @@ import type { LandingSections, LandingTheme } from '../types';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
 import { sanitizeCssClassList } from '../lib/custom-code';
+import { sectionBgStyle } from '../lib/section-bg';
 import { safeIframeSrc } from '../lib/url-safety';
 
 type TemplateStyles = { sectionSpacing: string; cardRadius: string };
@@ -42,7 +43,7 @@ export function MapSection({ map, theme, ts, headingStyle, bodyStyle }: MapSecti
   if (!safeEmbedUrl) return null;
 
   return (
-    <section className={`${customClass ? `${customClass} ` : ''}relative ${ts.sectionSpacing} px-5 sm:px-8 lg:px-12`} style={customClass ? undefined : { backgroundColor: map.background_image ? 'transparent' : theme.map_bg_color }}>
+    <section className={`${customClass ? `${customClass} ` : ''}relative ${ts.sectionSpacing} px-5 sm:px-8 lg:px-12`} style={customClass ? undefined : sectionBgStyle(theme, 'map_bg', theme.map_bg_color, !!map.background_image)}>
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-10">
           <MapPin className="h-7 w-7 mx-auto mb-4" style={{ color: theme.primary_color }} />

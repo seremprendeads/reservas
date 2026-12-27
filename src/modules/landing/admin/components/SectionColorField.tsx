@@ -1,4 +1,6 @@
 import { ColorField } from '../../../../components/ui/color-field';
+import type { LandingTheme } from '../../types';
+import { SectionGradientFields } from './SectionGradientFields';
 
 interface SectionColorFieldProps {
   label: string;
@@ -7,6 +9,11 @@ interface SectionColorFieldProps {
   onChange: (v: string) => void;
   description?: string;
   allowAuto?: boolean;
+  /** Base de las claves de degradado en el theme (ej. "about_bg"). Activa el control de degradado. */
+  gradientBase?: string;
+  theme?: LandingTheme;
+  updateTheme?: (k: string, v: string) => void;
+  hasImage?: boolean;
 }
 
 /**
@@ -15,7 +22,7 @@ interface SectionColorFieldProps {
  * que ir a Diseño. Si el valor está vacío se muestra el color por defecto.
  */
 export function SectionColorField({
-  label, value, fallback, onChange, description, allowAuto,
+  label, value, fallback, onChange, description, allowAuto, gradientBase, theme, updateTheme, hasImage,
 }: SectionColorFieldProps) {
   const effective = value || fallback;
 
@@ -46,6 +53,15 @@ export function SectionColorField({
           <span className="text-[11px] text-muted-foreground">Automático</span>
         )}
       </div>
+      {gradientBase && theme && updateTheme && (
+        <SectionGradientFields
+          theme={theme}
+          updateTheme={updateTheme}
+          base={gradientBase}
+          color={effective}
+          hasImage={hasImage}
+        />
+      )}
     </div>
   );
 }

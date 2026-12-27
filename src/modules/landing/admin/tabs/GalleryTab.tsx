@@ -51,6 +51,10 @@ export function GalleryTab({ sections, updateSection, triggerUpload, uploadingIm
         value={theme.gallery_bg_color}
         fallback={DEFAULT_THEME.gallery_bg_color}
         onChange={v => updateTheme('gallery_bg_color', v)}
+        gradientBase="gallery_bg"
+        theme={theme}
+        updateTheme={updateTheme}
+        hasImage={!!g.background_image}
       />
       <div>
         <label className="text-sm font-medium text-foreground">Color de fondo hover</label>

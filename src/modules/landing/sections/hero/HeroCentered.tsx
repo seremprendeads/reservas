@@ -4,6 +4,7 @@ import type { TEMPLATE_STYLES } from '../../config';
 import { fontSize } from '../../lib/font-size';
 import { textStyleExtras } from '../../lib/text-style';
 import { heroTitleGradientStyle } from '../../lib/title-gradient';
+import { cssGradient } from '../../lib/section-bg';
 import { safeHref } from '../../lib/url-safety';
 import { ParallaxImage } from '../../components/ParallaxImage';
 
@@ -26,6 +27,14 @@ export function HeroCentered({ data, theme, headingStyle, bodyStyle, handleSmoot
   const subtitleColor = theme.hero_subtitle_color || data.subtitle_color || 'rgba(255,255,255,0.65)';
   const descriptionColor = theme.hero_text_color || data.description_color || 'rgba(255,255,255,0.5)';
   const titleGradient = heroTitleGradientStyle(theme, titleColor);
+  const bgGradient = cssGradient({
+    enabled: !!data.background_gradient_enabled,
+    from: data.background_gradient_from_color,
+    mid: data.background_gradient_mid_color,
+    to: data.background_gradient_to_color,
+    angle: data.background_gradient_angle,
+    fallback: data.background_color,
+  });
   return (
     <section id="inicio" className={`${customClass ? `${customClass} ` : ''}relative overflow-hidden`}>
       <div className="relative min-h-screen flex items-center justify-center pt-24 pb-20">
@@ -35,7 +44,7 @@ export function HeroCentered({ data, theme, headingStyle, bodyStyle, handleSmoot
           </ParallaxImage>
         )}
         {!data.background_image && !customClass && (
-          <div className="absolute inset-0" style={{ backgroundColor: data.background_color }} />
+          <div className="absolute inset-0" style={{ backgroundColor: data.background_color, ...(bgGradient ? { backgroundImage: bgGradient } : {}) }} />
         )}
         <div className="relative z-10 max-w-5xl mx-auto text-center px-6 sm:px-8">
           {data.logo_url && (

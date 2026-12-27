@@ -49,6 +49,10 @@ export function ServicesTab({ sections, updateSection, triggerUpload, uploadingI
         value={theme.secondary_services_bg_color}
         fallback={DEFAULT_THEME.bg_color}
         onChange={v => updateTheme('secondary_services_bg_color', v)}
+        gradientBase="secondary_services_bg"
+        theme={theme}
+        updateTheme={updateTheme}
+        hasImage={!!ss.background_image}
       />
       <SectionColorField
         label="Fondo de las tarjetas"

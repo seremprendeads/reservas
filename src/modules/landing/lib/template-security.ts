@@ -588,7 +588,7 @@ function sanitizeSections(input: Obj, warnings: string[]): LandingSections {
 function isAllowedThemeKey(key: string): boolean {
   if (Object.prototype.hasOwnProperty.call(DEFAULT_THEME, key)) return true;
   if (!/^[a-z][a-z0-9_]{0,63}$/.test(key)) return false;
-  return /(?:_color|_bg|_size|_weight|_italic|_transform|_tracking|_line_height)$/.test(key);
+  return /(?:_color|_bg|_size|_weight|_italic|_transform|_tracking|_line_height|_gradient_enabled|_gradient_from|_gradient_mid|_gradient_to|_gradient_angle)$/.test(key);
 }
 
 function sanitizeTheme(input: Obj, warnings: string[]): LandingTheme {

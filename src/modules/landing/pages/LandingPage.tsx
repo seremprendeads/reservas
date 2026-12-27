@@ -41,6 +41,7 @@ import { ShopInviteSection } from '../sections/ShopInviteSection';
 import { ParallaxImage } from '../components/ParallaxImage';
 import { Header } from '../sections/Header';
 import { SectionDivider } from '../components/SectionDivider';
+import { backgroundGradient } from '../lib/section-bg';
 
 import { useModuleAccess, ModuleBlockedScreen } from '../../subscription';
 import { LegalFooterLinks } from '../../../components/legal/LegalFooterLinks';
@@ -288,6 +289,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
   const customCss = buildScopedCustomCss(s.advanced?.custom_css);
   const customCssUrl = sanitizeStylesheetUrl(s.advanced?.custom_css_url);
   const bannerCustomClass = sanitizeCssClassList(s.banner.custom_class);
+  const bannerGradient = backgroundGradient(theme, 'banner_bg', s.banner.overlay_color);
   const popupCustomClass = sanitizeCssClassList(s.popup?.custom_class);
 
   return (
@@ -477,7 +479,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
             {!bannerCustomClass && (s.banner.image_url ? (
               <div className="absolute inset-0" style={{ backgroundColor: s.banner.overlay_color, opacity: s.banner.overlay_opacity / 100 }} />
             ) : (
-              <div className="absolute inset-0" style={{ backgroundColor: s.banner.overlay_color }} />
+              <div className="absolute inset-0" style={{ backgroundColor: s.banner.overlay_color, ...(bannerGradient ? { backgroundImage: bannerGradient } : {}) }} />
             ))}
           </ParallaxImage>
           <div className="relative z-10 max-w-4xl mx-auto text-center">

@@ -45,6 +45,10 @@ export function WhyChooseUsTab({ sections, updateSection, triggerUpload, uploadi
         value={theme.why_choose_us_bg_color}
         fallback={DEFAULT_THEME.why_choose_us_bg_color}
         onChange={v => updateTheme('why_choose_us_bg_color', v)}
+        gradientBase="why_choose_us_bg"
+        theme={theme}
+        updateTheme={updateTheme}
+        hasImage={!!w.background_image}
       />
       <SectionColorField
         label="Fondo de las tarjetas"

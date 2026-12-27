@@ -6,6 +6,7 @@ import { safeHref } from '../lib/url-safety';
 import { autoHeaderTextColor, headerScrolledBackground, headerTopTextColor } from '../lib/header-colors';
 import { sanitizeCssClassList } from '../lib/custom-code';
 import { withAlphaHex } from '../../../lib/color';
+import { backgroundGradient } from '../lib/section-bg';
 
 type TemplateStyles = { headerStyle: string; buttonRadius: string };
 
@@ -26,7 +27,10 @@ interface HeaderProps {
 export function Header({ s, theme, ts, scrolled, mobileMenuOpen, setMobileMenuOpen, handleSmoothScroll, headingStyle, bodyStyle, landing, isPreview }: HeaderProps) {
   const customClass = sanitizeCssClassList(s.header.custom_class);
   const scrolledHeaderBg = headerScrolledBackground(theme, ts.headerStyle);
-  const useTopGradient = !scrolled && !theme.header_bg_color && ts.headerStyle === 'gradient';
+  const headerGradient = !scrolled
+    ? backgroundGradient(theme, 'header_bg', theme.header_bg_color || theme.bg_color)
+    : undefined;
+  const useTopGradient = !scrolled && !theme.header_bg_color && !headerGradient && ts.headerStyle === 'gradient';
   const topBackgroundColor = theme.header_bg_color
     || (!scrolled && ts.headerStyle === 'solid' ? theme.bg_color : 'transparent');
 
@@ -65,7 +69,7 @@ export function Header({ s, theme, ts, scrolled, mobileMenuOpen, setMobileMenuOp
     ? textStyleExtras(theme, 'header_scrolled_text', 'header_text')
     : textStyleExtras(theme, 'header_text');
 
-  const isTransparent = ts.headerStyle === 'transparent' && !scrolled && !theme.header_bg_color;
+  const isTransparent = ts.headerStyle === 'transparent' && !scrolled && !theme.header_bg_color && !headerGradient;
 
   const mobileMenuBg = theme.header_bg_scrolled_color
     || (ts.headerStyle === 'gradient' ? theme.primary_color : 'rgba(255,255,255,0.96)');
@@ -78,12 +82,13 @@ export function Header({ s, theme, ts, scrolled, mobileMenuOpen, setMobileMenuOp
   return (
     <header className={`${customClass ? `${customClass} ` : ''}${isPreview ? 'absolute' : 'fixed'} top-0 left-0 right-0 z-50 transition-all duration-200 ${scrolled ? 'shadow-[0_1px_20px_rgba(0,0,0,0.06)]' : ''} ${scrolled ? 'backdrop-blur-xl' : ''}`}
       style={{
-        backgroundColor: customClass ? undefined : (scrolled ? scrolledHeaderBg : topBackgroundColor),
+        backgroundColor: customClass ? undefined : (scrolled ? scrolledHeaderBg : (headerGradient ? 'transparent' : topBackgroundColor)),
         backgroundImage: customClass
           ? undefined
-          : (useTopGradient
-            ? `linear-gradient(135deg, ${theme.primary_color}, ${theme.secondary_color})`
-            : 'none'),
+          : (headerGradient
+            ?? (useTopGradient
+              ? `linear-gradient(135deg, ${theme.primary_color}, ${theme.secondary_color})`
+              : 'none')),
         color: menuTextColor,
       }}>
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">

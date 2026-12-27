@@ -5,6 +5,7 @@ import { ColorField } from '../../../../components/ui/color-field';
 import { Separator } from '../../../../components/ui/separator';
 import { SectionTextStyleFields } from '../components/SectionTextStyleFields';
 import { SectionBackgroundFields } from '../components/SectionBackgroundFields';
+import { SectionGradientFields } from '../components/SectionGradientFields';
 import type { LandingSections, LandingTheme } from '../../types';
 
 interface BannerTabProps {
@@ -73,6 +74,14 @@ export function BannerTab({ sections, updateSection, triggerUpload, uploadingIma
           </div>
         </>
       )}
+
+      <SectionGradientFields
+        base="banner_bg"
+        color={b.overlay_color}
+        theme={theme}
+        updateTheme={updateTheme}
+        hasImage={!!b.image_url}
+      />
 
       <SectionBackgroundFields
         imageUrl={b.image_url}

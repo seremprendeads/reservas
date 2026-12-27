@@ -4,6 +4,7 @@ import type { TEMPLATE_STYLES } from '../config';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
 import { sanitizeCssClassList } from '../lib/custom-code';
+import { sectionBgStyle } from '../lib/section-bg';
 
 type TemplateStyles = typeof TEMPLATE_STYLES['creative'];
 
@@ -35,7 +36,7 @@ export function AboutTextSection({ aboutText, theme, ts, headingStyle, bodyStyle
   const imageOnRight = aboutText.image_position === 'right';
   const sectionStyle = customClass
     ? {}
-    : { backgroundColor: aboutText.background_image ? 'transparent' : (theme.about_text_bg_color || theme.bg_color) };
+    : sectionBgStyle(theme, 'about_text_bg', theme.about_text_bg_color || theme.bg_color, !!aboutText.background_image);
   const sectionClass = `${customClass ? `${customClass} ` : ''}relative`;
 
   const textBlock = (

@@ -3,6 +3,7 @@ import type { TEMPLATE_STYLES } from '../config';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
 import { sanitizeCssClassList } from '../lib/custom-code';
+import { sectionBgStyle } from '../lib/section-bg';
 
 type TemplateStyles = typeof TEMPLATE_STYLES['creative'];
 
@@ -21,7 +22,7 @@ export function MainServiceSection({ mainService, theme, ts, headingStyle, bodyS
   const iconSize = theme.main_service_icon_size ? `${theme.main_service_icon_size}px` : undefined;
   const iconColor = theme.main_service_icon_color || theme.service_icon_color;
   return (
-    <section className={`${customClass ? `${customClass} ` : ''}relative ${ts.sectionSpacing} px-5 sm:px-8 lg:px-12`} style={customClass ? undefined : { backgroundColor: mainService.background_image ? 'transparent' : theme.main_service_bg_color }}>
+    <section className={`${customClass ? `${customClass} ` : ''}relative ${ts.sectionSpacing} px-5 sm:px-8 lg:px-12`} style={customClass ? undefined : sectionBgStyle(theme, 'main_service_bg', theme.main_service_bg_color, !!mainService.background_image)}>
       <div className="max-w-5xl mx-auto text-center">
         {Icon && (
           <div

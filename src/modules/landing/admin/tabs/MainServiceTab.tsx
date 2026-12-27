@@ -117,6 +117,10 @@ export function MainServiceTab({ sections, updateSection, triggerUpload, uploadi
         value={theme.main_service_bg_color}
         fallback={DEFAULT_THEME.main_service_bg_color}
         onChange={v => updateTheme('main_service_bg_color', v)}
+        gradientBase="main_service_bg"
+        theme={theme}
+        updateTheme={updateTheme}
+        hasImage={!!ms.background_image}
       />
 
       <SectionBackgroundFields

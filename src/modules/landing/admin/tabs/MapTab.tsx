@@ -47,6 +47,10 @@ export function MapTab({ sections, updateSection, triggerUpload, uploadingImage,
         value={theme.map_bg_color}
         fallback={DEFAULT_THEME.map_bg_color}
         onChange={v => updateTheme('map_bg_color', v)}
+        gradientBase="map_bg"
+        theme={theme}
+        updateTheme={updateTheme}
+        hasImage={!!m.background_image}
       />
 
       <SectionBackgroundFields

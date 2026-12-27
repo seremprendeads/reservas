@@ -6,6 +6,7 @@ import { Separator } from '../../../../components/ui/separator';
 import { SectionTextStyleFields } from '../components/SectionTextStyleFields';
 import { ButtonStyleFields } from '../components/ButtonStyleFields';
 import { SectionBackgroundFields } from '../components/SectionBackgroundFields';
+import { SectionGradientFields } from '../components/SectionGradientFields';
 import type { LandingSections, LandingTheme } from '../../types';
 import { DEFAULT_SECTIONS } from '../../config';
 
@@ -81,6 +82,14 @@ export function ShopInviteTab({ sections, updateSection, triggerUpload, uploadin
           </div>
         </>
       )}
+
+      <SectionGradientFields
+        base="shop_invite_bg"
+        color={si.overlay_color}
+        theme={theme}
+        updateTheme={updateTheme}
+        hasImage={!!si.image_url}
+      />
 
       <SectionBackgroundFields
         imageUrl={si.image_url}

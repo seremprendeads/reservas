@@ -81,6 +81,9 @@ export function FooterTab({ sections, updateSection, triggerUpload, uploadingIma
         value={theme.footer_bg_color}
         fallback={DEFAULT_THEME.footer_bg_color}
         onChange={v => updateTheme('footer_bg_color', v)}
+        gradientBase="footer_bg"
+        theme={theme}
+        updateTheme={updateTheme}
       />
       <Separator />
       <div>

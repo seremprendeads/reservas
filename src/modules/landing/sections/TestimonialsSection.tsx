@@ -4,6 +4,7 @@ import type { TEMPLATE_STYLES } from '../config';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
 import { sanitizeCssClassList } from '../lib/custom-code';
+import { sectionBgStyle } from '../lib/section-bg';
 import { withAlphaHex } from '../../../lib/color';
 
 type TemplateStyles = typeof TEMPLATE_STYLES['creative'];
@@ -19,7 +20,7 @@ interface TestimonialsSectionProps {
 export function TestimonialsSection({ testimonials, theme, ts, headingStyle, bodyStyle }: TestimonialsSectionProps) {
   const customClass = sanitizeCssClassList(testimonials.custom_class);
   return (
-    <section className={`${customClass ? `${customClass} ` : ''}${ts.sectionSpacing} px-5 sm:px-8 lg:px-12`} style={customClass ? undefined : { backgroundColor: theme.testimonials_bg_color }}>
+    <section className={`${customClass ? `${customClass} ` : ''}${ts.sectionSpacing} px-5 sm:px-8 lg:px-12`} style={customClass ? undefined : sectionBgStyle(theme, 'testimonials_bg', theme.testimonials_bg_color, !!testimonials.background_image)}>
       <div className="max-w-6xl mx-auto">
         <h2 style={{ ...headingStyle, fontWeight: 700, color: theme.testimonials_title_color || undefined, fontSize: fontSize(theme.testimonials_title_size), ...textStyleExtras(theme, 'testimonials_title') }} className={`text-4xl sm:text-5xl tracking-tight text-center ${testimonials.subtitle ? 'mb-4' : 'mb-16'}`}>
           {testimonials.title || 'Testimonios'}

@@ -80,6 +80,10 @@ export function AboutTextTab({ sections, updateSection, triggerUpload, uploading
         value={theme.about_text_bg_color}
         fallback={DEFAULT_THEME.bg_color}
         onChange={v => updateTheme('about_text_bg_color', v)}
+        gradientBase="about_text_bg"
+        theme={theme}
+        updateTheme={updateTheme}
+        hasImage={!!at.background_image}
       />
 
       <SectionBackgroundFields

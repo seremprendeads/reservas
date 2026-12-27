@@ -177,6 +177,9 @@ export function MenuTab({ sections, updateSection, theme, updateTheme, template,
           value={theme.header_bg_color || ''}
           fallback={theme.bg_color || '#ffffff'}
           onChange={v => updateTheme('header_bg_color', v)}
+          gradientBase="header_bg"
+          theme={theme}
+          updateTheme={updateTheme}
         />
         <SectionColorField
           allowAuto

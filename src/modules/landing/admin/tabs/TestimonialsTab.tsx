@@ -43,6 +43,10 @@ export function TestimonialsTab({ sections, updateSection, triggerUpload, upload
         value={theme.testimonials_bg_color}
         fallback={DEFAULT_THEME.testimonials_bg_color}
         onChange={v => updateTheme('testimonials_bg_color', v)}
+        gradientBase="testimonials_bg"
+        theme={theme}
+        updateTheme={updateTheme}
+        hasImage={!!t.background_image}
       />
       <SectionColorField
         label="Fondo de las tarjetas"

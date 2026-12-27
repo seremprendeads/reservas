@@ -8,6 +8,7 @@ import { isValidVideoUrl } from '../../../sections/hero/helpers';
 import type { LandingTheme } from '../../../types';
 import { ButtonStyleFields } from '../ButtonStyleFields';
 import { SectionBackgroundFields } from '../SectionBackgroundFields';
+import { BackgroundGradientFields } from '../BackgroundGradientFields';
 
 interface HeroFormProps {
   data: HeroData;
@@ -414,6 +415,31 @@ export function HeroForm({ data, onChange, triggerUpload, uploadingImage, theme,
             </div>
           </div>
         </div>
+
+        <BackgroundGradientFields
+          enabled={!!data.background_gradient_enabled}
+          from={data.background_gradient_from_color || ''}
+          mid={data.background_gradient_mid_color || ''}
+          to={data.background_gradient_to_color || ''}
+          angle={data.background_gradient_angle ?? 90}
+          fallback={data.background_color || '#ffffff'}
+          hasImage={hasBgImage}
+          onChange={patch => {
+            if (patch.reset) {
+              update('background_gradient_enabled', false);
+              update('background_gradient_from_color', '');
+              update('background_gradient_mid_color', '');
+              update('background_gradient_to_color', '');
+              update('background_gradient_angle', 90);
+              return;
+            }
+            if (patch.enabled !== undefined) update('background_gradient_enabled', patch.enabled);
+            if (patch.from !== undefined) update('background_gradient_from_color', patch.from);
+            if (patch.mid !== undefined) update('background_gradient_mid_color', patch.mid);
+            if (patch.to !== undefined) update('background_gradient_to_color', patch.to);
+            if (patch.angle !== undefined) update('background_gradient_angle', Math.min(360, Math.max(0, patch.angle)));
+          }}
+        />
 
         {(data.hero_template === 'centered' || data.hero_template === 'video' || data.hero_template === 'image') && (
           <div>

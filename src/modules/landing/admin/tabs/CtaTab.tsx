@@ -48,6 +48,10 @@ export function CtaTab({ sections, updateSection, triggerUpload, uploadingImage,
         value={theme.cta_bg_color}
         fallback={DEFAULT_THEME.cta_bg_color}
         onChange={v => updateTheme('cta_bg_color', v)}
+        gradientBase="cta_bg"
+        theme={theme}
+        updateTheme={updateTheme}
+        hasImage={!!c.image_url}
       />
 
       <div>

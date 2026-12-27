@@ -12,6 +12,11 @@ export interface HeroBaseData {
   secondary_button_text: string;
   secondary_button_url: string;
   background_color: string;
+  background_gradient_enabled?: boolean;
+  background_gradient_from_color?: string;
+  background_gradient_mid_color?: string;
+  background_gradient_to_color?: string;
+  background_gradient_angle?: number;
   background_image: string | null;
   background_fixed?: boolean;
   // Que parte de la foto de fondo queda a la vista. Formato CSS
@@ -78,6 +83,11 @@ export function createDefaultHeroData(template: HeroTemplate, existing?: Partial
     secondary_button_text: existing?.secondary_button_text ?? 'Conocer más',
     secondary_button_url: existing?.secondary_button_url ?? '#nosotros',
     background_color: existing?.background_color ?? '#111827',
+    background_gradient_enabled: existing?.background_gradient_enabled ?? false,
+    background_gradient_from_color: existing?.background_gradient_from_color ?? '',
+    background_gradient_mid_color: existing?.background_gradient_mid_color ?? '',
+    background_gradient_to_color: existing?.background_gradient_to_color ?? '',
+    background_gradient_angle: existing?.background_gradient_angle ?? 90,
     background_image: existing?.background_image ?? null,
     background_fixed: existing?.background_fixed,
     background_position: existing?.background_position,

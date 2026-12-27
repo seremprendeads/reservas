@@ -43,6 +43,10 @@ export function FaqTab({ sections, updateSection, triggerUpload, uploadingImage,
         value={theme.faq_bg_color}
         fallback={DEFAULT_THEME.faq_bg_color}
         onChange={v => updateTheme('faq_bg_color', v)}
+        gradientBase="faq_bg"
+        theme={theme}
+        updateTheme={updateTheme}
+        hasImage={!!f.background_image}
       />
       <SectionColorField
         label="Fondo de cada pregunta y respuesta"

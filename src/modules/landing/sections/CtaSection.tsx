@@ -4,6 +4,7 @@ import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
 import { whatsappLinkFor } from '../lib/landing-utils';
 import { sanitizeCssClassList } from '../lib/custom-code';
+import { sectionBgStyle } from '../lib/section-bg';
 import { ParallaxImage } from '../components/ParallaxImage';
 import { withAlphaHex } from '../../../lib/color';
 
@@ -34,7 +35,7 @@ export function CtaSection({ cta, logoUrl, logoShape, theme, ts, headingStyle, b
 
   return (
     <section id="contacto" className={`${customClass ? `${customClass} ` : ''}${ts.sectionSpacing} px-5 sm:px-8 lg:px-12 relative overflow-hidden`}
-      style={customClass ? undefined : { backgroundColor: cta.image_url ? 'transparent' : theme.cta_bg_color }}>
+      style={customClass ? undefined : sectionBgStyle(theme, 'cta_bg', theme.cta_bg_color, !!cta.image_url)}>
       {cta.image_url && (
         <ParallaxImage imageUrl={cta.image_url} backgroundPosition={cta.background_position} enabled={parallax}>
           <div className="absolute inset-0" style={{ backgroundColor: cta.overlay_color, opacity: cta.overlay_opacity / 100 }} />
@@ -47,7 +48,7 @@ export function CtaSection({ cta, logoUrl, logoShape, theme, ts, headingStyle, b
             alt=""
             className={
               logoShape === 'square'
-                ? 'h-28 sm:h-36 w-auto max-w-[380px] object-contain mx-auto mb-8'
+                ? 'h-28 sm:h-36 w-auto max-w-[380px] rounded-2xl object-contain mx-auto mb-8'
                 : 'h-28 w-28 sm:h-36 sm:w-36 rounded-full object-cover mx-auto mb-8'
             }
           />

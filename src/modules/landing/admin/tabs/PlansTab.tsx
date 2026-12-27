@@ -66,6 +66,10 @@ export function PlansTab({ sections, updateSection, triggerUpload, uploadingImag
         value={theme.plans_bg_color}
         fallback={DEFAULT_THEME.plans_bg_color}
         onChange={v => updateTheme('plans_bg_color', v)}
+        gradientBase="plans_bg"
+        theme={theme}
+        updateTheme={updateTheme}
+        hasImage={!!p.background_image}
       />
       <SectionColorField
         label="Fondo de las tarjetas"

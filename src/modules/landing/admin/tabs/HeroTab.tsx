@@ -24,6 +24,11 @@ export function HeroTab({ sections, updateSection, triggerUpload, uploadingImage
   const handleTemplateChange = (template: HeroTemplate) => {
     const newData = createDefaultHeroData(template, {
       background_fixed: heroData.background_fixed,
+      background_gradient_enabled: heroData.background_gradient_enabled,
+      background_gradient_from_color: heroData.background_gradient_from_color,
+      background_gradient_mid_color: heroData.background_gradient_mid_color,
+      background_gradient_to_color: heroData.background_gradient_to_color,
+      background_gradient_angle: heroData.background_gradient_angle,
       logo_url: heroData.logo_url,
       logo_shape: heroData.logo_shape,
       logo_caption: heroData.logo_caption,

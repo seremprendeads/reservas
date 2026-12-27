@@ -622,6 +622,11 @@ export interface LandingTheme {
   [key: `${string}_weight`]: string | undefined;
   [key: `${string}_italic`]: string | undefined;
   [key: `${string}_transform`]: string | undefined;
+  [key: `${string}_gradient_enabled`]: string | undefined;
+  [key: `${string}_gradient_from`]: string | undefined;
+  [key: `${string}_gradient_mid`]: string | undefined;
+  [key: `${string}_gradient_to`]: string | undefined;
+  [key: `${string}_gradient_angle`]: string | undefined;
 }
 
 /**
