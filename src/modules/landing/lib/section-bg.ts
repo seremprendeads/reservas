@@ -26,16 +26,40 @@ export function cssGradient({ enabled, from, mid, to, angle, fallback }: Gradien
   return `linear-gradient(${deg}deg, ${stops})`;
 }
 
+export interface GradientSpec {
+  from: string;
+  mid?: string;
+  to: string;
+  angle: number;
+}
+
+/** Partes del degradado de una sección si está activo (`<base>_gradient_*`). */
+export function backgroundGradientSpec(theme: LandingTheme, base: string, color?: string | null): GradientSpec | undefined {
+  if (theme[`${base}_gradient_enabled`] !== '1') return undefined;
+  const from = theme[`${base}_gradient_from`] || color || '';
+  if (!from) return undefined;
+  const to = theme[`${base}_gradient_to`] || from;
+  const mid = theme[`${base}_gradient_mid`] || undefined;
+  let angle = 90;
+  const rawAngle = theme[`${base}_gradient_angle`];
+  if (rawAngle !== undefined && rawAngle !== '') {
+    const n = Number(rawAngle);
+    if (Number.isFinite(n)) angle = Math.min(360, Math.max(0, n));
+  }
+  return { from, mid, to, angle };
+}
+
+export function gradientSpecToCss(spec: GradientSpec): string {
+  const stops = spec.mid
+    ? `${spec.from} 0%, ${spec.mid} 50%, ${spec.to} 100%`
+    : `${spec.from} 0%, ${spec.to} 100%`;
+  return `linear-gradient(${spec.angle}deg, ${stops})`;
+}
+
 /** Degradado de fondo de una sección guardado en el theme (`<base>_gradient_*`). */
 export function backgroundGradient(theme: LandingTheme, base: string, color?: string | null): string | undefined {
-  return cssGradient({
-    enabled: theme[`${base}_gradient_enabled`] === '1',
-    from: theme[`${base}_gradient_from`],
-    mid: theme[`${base}_gradient_mid`],
-    to: theme[`${base}_gradient_to`],
-    angle: theme[`${base}_gradient_angle`],
-    fallback: color,
-  });
+  const spec = backgroundGradientSpec(theme, base, color);
+  return spec ? gradientSpecToCss(spec) : undefined;
 }
 
 /**

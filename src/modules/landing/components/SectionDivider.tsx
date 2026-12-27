@@ -1,5 +1,7 @@
+import { useEffect, useId, useRef, useState } from 'react';
 import type { LandingDivider } from '../types';
 import { getDividerPath, clampDividerHeight, DIVIDER_VIEWBOX } from '../lib/dividers';
+import type { GradientSpec } from '../lib/section-bg';
 
 // El svg se dibuja un poco mas alto que el solapamiento y se baja la misma
 // cantidad dentro de la seccion siguiente. El margen sigue siendo -height (el
@@ -8,12 +10,18 @@ import { getDividerPath, clampDividerHeight, DIVIDER_VIEWBOX } from '../lib/divi
 // esos 2px son invisibles y tapan el seam de 1px que dejaba el antialiasing del
 // borde del svg.
 const BLEED = 2;
+const VIEWBOX_WIDTH = 1440;
+const VIEWBOX_HEIGHT = 100;
 
 interface SectionDividerProps {
   /** Configuración guardada en sections.dividers */
   divider: LandingDivider | undefined | null;
   /** Color de la sección de ABAJO. Es lo único que se pinta. */
   color: string;
+  /** Degradado de la sección de ABAJO (si está activo, el separador lo hereda). */
+  gradient?: GradientSpec | null;
+  /** Altura renderizada de la sección de ABAJO, para alinear el degradado. */
+  sectionHeight?: number;
 }
 
 /**
@@ -22,16 +30,56 @@ interface SectionDividerProps {
  * Estrategia: OVERLAP.
  * El contenedor NO pinta fondo propio y se sube con marginTop negativo, por lo
  * que se monta sobre los últimos px de la sección anterior. Solo se pinta el
- * <path> con el color de la sección siguiente.
+ * <path> con el color (o degradado) de la sección siguiente.
  */
-export function SectionDivider({ divider, color }: SectionDividerProps) {
+export function SectionDivider({ divider, color, gradient, sectionHeight = 0 }: SectionDividerProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  const rawId = useId();
+  const gradientId = `divider-gradient-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const enabled = !!divider?.enabled;
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const update = () => setWidth(el.getBoundingClientRect().width);
+    update();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', update);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, [enabled]);
+
   if (!divider?.enabled) return null;
 
   const height = clampDividerHeight(divider.height);
   const path = getDividerPath(divider.shape);
+  const svgHeight = height + BLEED;
+
+  let vector: { x1: number; y1: number; x2: number; y2: number } | null = null;
+  if (gradient && width > 0 && sectionHeight > 0) {
+    const effectiveAngle = divider.flip ? -gradient.angle : gradient.angle;
+    const rad = (effectiveAngle * Math.PI) / 180;
+    const dirX = Math.sin(rad);
+    const dirY = -Math.cos(rad);
+    const length = Math.abs(width * dirX) + Math.abs(sectionHeight * dirY);
+    const centerX = width / 2;
+    const centerY = height + sectionHeight / 2;
+    const toViewBox = (x: number, y: number) => ({
+      x: (x * VIEWBOX_WIDTH) / width,
+      y: (y * VIEWBOX_HEIGHT) / svgHeight,
+    });
+    const start = toViewBox(centerX - (dirX * length) / 2, centerY - (dirY * length) / 2);
+    const end = toViewBox(centerX + (dirX * length) / 2, centerY + (dirY * length) / 2);
+    vector = { x1: start.x, y1: start.y, x2: end.x, y2: end.y };
+  }
 
   return (
     <div
+      ref={containerRef}
       aria-hidden="true"
       style={{
         position: 'relative',
@@ -48,11 +96,28 @@ export function SectionDivider({ divider, color }: SectionDividerProps) {
         style={{
           display: 'block',
           width: '100%',
-          height: height + BLEED,
+          height: svgHeight,
           transform: divider.flip ? 'scaleX(-1)' : undefined,
         }}
       >
-        <path d={path} fill={color} />
+        {vector && gradient && (
+          <defs>
+            <linearGradient
+              id={gradientId}
+              gradientUnits="userSpaceOnUse"
+              x1={vector.x1}
+              y1={vector.y1}
+              x2={vector.x2}
+              y2={vector.y2}
+              spreadMethod="pad"
+            >
+              <stop offset="0%" stopColor={gradient.from} />
+              {gradient.mid && <stop offset="50%" stopColor={gradient.mid} />}
+              <stop offset="100%" stopColor={gradient.to} />
+            </linearGradient>
+          </defs>
+        )}
+        <path d={path} fill={vector ? `url(#${gradientId})` : color} />
       </svg>
     </div>
   );

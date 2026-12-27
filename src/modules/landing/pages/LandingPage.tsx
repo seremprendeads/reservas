@@ -41,7 +41,8 @@ import { ShopInviteSection } from '../sections/ShopInviteSection';
 import { ParallaxImage } from '../components/ParallaxImage';
 import { Header } from '../sections/Header';
 import { SectionDivider } from '../components/SectionDivider';
-import { backgroundGradient } from '../lib/section-bg';
+import { backgroundGradient, backgroundGradientSpec } from '../lib/section-bg';
+import { useElementHeight } from '../hooks/useElementHeight';
 
 import { useModuleAccess, ModuleBlockedScreen } from '../../subscription';
 import { LegalFooterLinks } from '../../../components/legal/LegalFooterLinks';
@@ -76,6 +77,8 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [popupPromotion, setPopupPromotion] = useState<LandingPopupPromotion | null>(null);
+  const [aboutRef, aboutSectionHeight] = useElementHeight<HTMLDivElement>();
+  const [footerRef, footerSectionHeight] = useElementHeight<HTMLDivElement>();
 
   // La promo del popup se configura en "Promociones y ofertas". La tabla de
   // promociones no es pública, así que se pide a la Edge Function.
@@ -290,6 +293,12 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
   const customCssUrl = sanitizeStylesheetUrl(s.advanced?.custom_css_url);
   const bannerCustomClass = sanitizeCssClassList(s.banner.custom_class);
   const bannerGradient = backgroundGradient(theme, 'banner_bg', s.banner.overlay_color);
+  const heroAboutDividerGradient = theme.divider_hero_about_color || s.about.background_image
+    ? undefined
+    : backgroundGradientSpec(theme, 'about_bg', theme.about_bg_color);
+  const ctaFooterDividerGradient = theme.divider_cta_footer_color || s.footer.background_image
+    ? undefined
+    : backgroundGradientSpec(theme, 'footer_bg', theme.footer_bg_color);
   const popupCustomClass = sanitizeCssClassList(s.popup?.custom_class);
 
   return (
@@ -368,12 +377,14 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
         <SectionDivider
           divider={s.dividers?.hero_about}
           color={theme.divider_hero_about_color || theme.about_bg_color}
+          gradient={heroAboutDividerGradient}
+          sectionHeight={aboutSectionHeight}
         />
       )}
 
       {/* ─── ABOUT ─── */}
       {hasSection('about') && s.about.description && (
-        <div className="relative overflow-hidden">
+        <div ref={aboutRef} className="relative overflow-hidden">
           <ParallaxImage imageUrl={s.about.background_image} overlayColor={s.about.background_overlay_color} overlayOpacity={s.about.background_overlay_opacity} backgroundPosition={s.about.background_position} enabled={(s.about.background_fixed ?? parallaxEnabled)} />
           <AboutSection
             about={s.about}
@@ -595,12 +606,14 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
         <SectionDivider
           divider={s.dividers?.cta_footer}
           color={theme.divider_cta_footer_color || theme.footer_bg_color}
+          gradient={ctaFooterDividerGradient}
+          sectionHeight={footerSectionHeight}
         />
       )}
 
       {/* ─── FOOTER ─── */}
       {hasSection('footer') && (
-        <div className="relative overflow-hidden">
+        <div ref={footerRef} className="relative overflow-hidden">
           <ParallaxImage imageUrl={s.footer.background_image} overlayColor={s.footer.background_overlay_color} overlayOpacity={s.footer.background_overlay_opacity} backgroundPosition={s.footer.background_position} enabled={(s.footer.background_fixed ?? parallaxEnabled)} />
           <FooterSection
             footer={s.footer}
