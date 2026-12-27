@@ -4,6 +4,7 @@ import type { LandingTheme } from '../../types';
 import type { TEMPLATE_STYLES } from '../../config';
 import { fontSize } from '../../lib/font-size';
 import { textStyleExtras } from '../../lib/text-style';
+import { heroTitleGradientStyle } from '../../lib/title-gradient';
 import { safeHref } from '../../lib/url-safety';
 import { ParallaxImage } from '../../components/ParallaxImage';
 import { withAlphaHex } from '../../../../lib/color';
@@ -27,6 +28,7 @@ export function HeroImage({ data, theme, ts, headingStyle, bodyStyle, handleSmoo
   const titleColor = theme.hero_title_color || data.title_color || (hasBgImage ? '#ffffff' : theme.text_color);
   const subtitleColor = theme.hero_subtitle_color || data.subtitle_color || (hasBgImage ? 'rgba(255,255,255,0.65)' : '#666666');
   const descriptionColor = theme.hero_text_color || data.description_color || (hasBgImage ? 'rgba(255,255,255,0.5)' : '#888888');
+  const titleGradient = heroTitleGradientStyle(theme, titleColor);
 
   return (
     <section id="inicio" className={`${customClass ? `${customClass} ` : ''}relative overflow-hidden pt-24 pb-20 px-4`}>
@@ -56,7 +58,7 @@ export function HeroImage({ data, theme, ts, headingStyle, bodyStyle, handleSmoo
                 )}
               </div>
             )}
-            <h1 style={{ ...headingStyle, color: titleColor, fontWeight: 700, fontSize: fontSize(theme.hero_title_size) || (data.title_size ? `${data.title_size}px` : undefined), ...textStyleExtras(theme, 'hero_title') }} className="text-5xl sm:text-6xl lg:text-7xl leading-[1.05] tracking-tight mb-8">
+            <h1 style={{ ...headingStyle, color: titleColor, fontWeight: 700, fontSize: fontSize(theme.hero_title_size) || (data.title_size ? `${data.title_size}px` : undefined), ...textStyleExtras(theme, 'hero_title'), ...titleGradient }} className="text-5xl sm:text-6xl lg:text-7xl leading-[1.05] tracking-tight mb-8">
               {data.title}
             </h1>
             <p style={{ ...bodyStyle, color: subtitleColor, fontSize: fontSize(theme.hero_subtitle_size) || (data.subtitle_size ? `${data.subtitle_size}px` : undefined), ...textStyleExtras(theme, 'hero_subtitle') }} className="text-lg sm:text-xl mb-4 leading-relaxed">

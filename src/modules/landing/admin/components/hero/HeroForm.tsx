@@ -109,6 +109,121 @@ function TextStyleRow({
   );
 }
 
+function TitleGradientFields({ theme, updateTheme, titleColor, previewText }: {
+  theme: LandingTheme;
+  updateTheme: (k: string, v: string) => void;
+  titleColor: string;
+  previewText: string;
+}) {
+  const enabled = theme.hero_title_gradient_enabled === '1';
+  const angle = Number(theme.hero_title_gradient_angle) || 90;
+  const fallback = titleColor.startsWith('#') ? titleColor : '#ffffff';
+  const from = theme.hero_title_gradient_from || fallback;
+  const mid = theme.hero_title_gradient_mid || '';
+  const to = theme.hero_title_gradient_to || fallback;
+  const reset = () => {
+    updateTheme('hero_title_gradient_enabled', '');
+    updateTheme('hero_title_gradient_from', '');
+    updateTheme('hero_title_gradient_mid', '');
+    updateTheme('hero_title_gradient_to', '');
+    updateTheme('hero_title_gradient_angle', '');
+  };
+
+  return (
+    <div className="mt-3 rounded-xl border border-input/60 p-3 space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <label className="flex items-center gap-2 text-xs font-medium text-foreground cursor-pointer">
+          <input
+            type="checkbox"
+            checked={enabled}
+            onChange={e => updateTheme('hero_title_gradient_enabled', e.target.checked ? '1' : '')}
+            className="h-4 w-4 accent-primary"
+          />
+          Degradado en el título
+        </label>
+        {enabled && (
+          <button type="button" onClick={reset} className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2">
+            Quitar degradado
+          </button>
+        )}
+      </div>
+      {enabled && (
+        <>
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-center gap-1.5">
+              <label className="text-xs text-muted-foreground">Desde</label>
+              <ColorField
+                value={theme.hero_title_gradient_from || ''}
+                fallback={fallback}
+                placeholder={fallback}
+                onChange={v => updateTheme('hero_title_gradient_from', v)}
+                swatchClassName="h-7 w-7"
+                showInput={false}
+                ariaLabel="Color inicial del degradado"
+              />
+            </div>
+            <div className="flex items-center gap-1.5">
+              <label className="text-xs text-muted-foreground">Medio</label>
+              <ColorField
+                value={mid}
+                fallback={fallback}
+                placeholder={fallback}
+                onChange={v => updateTheme('hero_title_gradient_mid', v)}
+                swatchClassName="h-7 w-7"
+                showInput={false}
+                ariaLabel="Color central del degradado"
+              />
+              {mid && (
+                <button type="button" onClick={() => updateTheme('hero_title_gradient_mid', '')} className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2">
+                  Quitar
+                </button>
+              )}
+            </div>
+            <div className="flex items-center gap-1.5">
+              <label className="text-xs text-muted-foreground">Hasta</label>
+              <ColorField
+                value={theme.hero_title_gradient_to || ''}
+                fallback={fallback}
+                placeholder={fallback}
+                onChange={v => updateTheme('hero_title_gradient_to', v)}
+                swatchClassName="h-7 w-7"
+                showInput={false}
+                ariaLabel="Color final del degradado"
+              />
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <label className="text-xs text-muted-foreground">Ángulo</label>
+            <input
+              type="range" min={0} max={360} value={angle}
+              onChange={e => updateTheme('hero_title_gradient_angle', e.target.value)}
+              className="flex-1"
+            />
+            <input
+              type="number" min={0} max={360} value={angle}
+              onChange={e => updateTheme('hero_title_gradient_angle', e.target.value)}
+              className="h-8 w-16 rounded-lg border border-input bg-background px-2 text-xs"
+            />
+            <span className="text-xs text-muted-foreground">°</span>
+          </div>
+          <div
+            className="rounded-lg bg-zinc-900 px-3 py-2 text-center text-lg font-bold truncate"
+            style={{
+              backgroundImage: `linear-gradient(${angle}deg, ${from} 0%, ${mid ? `${mid} 50%, ` : ''}${to} 100%)`,
+              WebkitBackgroundClip: 'text',
+              backgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              color: 'transparent',
+            }}
+          >
+            {previewText || 'Título'}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function HeroForm({ data, onChange, triggerUpload, uploadingImage, theme, updateTheme }: HeroFormProps) {
   const update = <K extends keyof HeroData>(key: K, value: HeroData[K]) => {
     onChange({ ...data, [key]: value });
@@ -190,6 +305,7 @@ export function HeroForm({ data, onChange, triggerUpload, uploadingImage, theme,
             onItalicChange={v => updateTheme('hero_title_italic', v)}
             onTransformChange={v => updateTheme('hero_title_transform', v)}
           />
+          <TitleGradientFields theme={theme} updateTheme={updateTheme} titleColor={titleColor} previewText={data.title} />
         </div>
         <div>
           <label className="text-sm font-medium text-foreground">Subtítulo</label>

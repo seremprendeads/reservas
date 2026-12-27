@@ -625,6 +625,29 @@ function sanitizeTheme(input: Obj, warnings: string[]): LandingTheme {
       continue;
     }
 
+    if (key.endsWith('_gradient_from') || key.endsWith('_gradient_mid') || key.endsWith('_gradient_to')) {
+      const safe = safeColor(raw);
+      if (!raw || safe) out[key] = safe;
+      else warn(warnings, `Color inválido en el tema: ${key}.`);
+      continue;
+    }
+
+    if (key.endsWith('_gradient_angle')) {
+      if (!raw) {
+        out[key] = '';
+      } else {
+        const n = Number(raw);
+        if (Number.isFinite(n)) out[key] = String(Math.min(360, Math.max(0, Math.round(n))));
+        else warn(warnings, `Ángulo inválido en el tema: ${key}.`);
+      }
+      continue;
+    }
+
+    if (key.endsWith('_gradient_enabled')) {
+      out[key] = raw === '1' ? '1' : '';
+      continue;
+    }
+
     if (key.includes('color') || key.endsWith('_bg')) {
       const safe = safeColor(raw);
       if (!raw || safe) out[key] = safe;

@@ -486,6 +486,11 @@ export interface LandingTheme {
   header_scrolled_subtitle_color?: string;
   header_scrolled_text_color?: string;
   hero_title_color?: string;
+  hero_title_gradient_enabled?: string;
+  hero_title_gradient_from?: string;
+  hero_title_gradient_mid?: string;
+  hero_title_gradient_to?: string;
+  hero_title_gradient_angle?: string;
   hero_subtitle_color?: string;
   hero_text_color?: string;
   about_title_color?: string;

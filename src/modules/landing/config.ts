@@ -455,6 +455,11 @@ export const DEFAULT_THEME: LandingTheme = {
   plans_card_bg_color: '#fafafa',
   divider_hero_about_color: '',
   divider_cta_footer_color: '',
+  hero_title_gradient_enabled: '',
+  hero_title_gradient_from: '',
+  hero_title_gradient_mid: '',
+  hero_title_gradient_to: '',
+  hero_title_gradient_angle: '',
 };
 
 export const TEMPLATE_STYLES: Record<LandingTemplate, {

@@ -3,6 +3,7 @@ import type { LandingTheme } from '../../types';
 import type { TEMPLATE_STYLES } from '../../config';
 import { fontSize } from '../../lib/font-size';
 import { textStyleExtras } from '../../lib/text-style';
+import { heroTitleGradientStyle } from '../../lib/title-gradient';
 import { safeHref } from '../../lib/url-safety';
 import { ParallaxImage } from '../../components/ParallaxImage';
 
@@ -24,6 +25,7 @@ export function HeroCentered({ data, theme, headingStyle, bodyStyle, handleSmoot
   const titleColor = theme.hero_title_color || data.title_color || '#ffffff';
   const subtitleColor = theme.hero_subtitle_color || data.subtitle_color || 'rgba(255,255,255,0.65)';
   const descriptionColor = theme.hero_text_color || data.description_color || 'rgba(255,255,255,0.5)';
+  const titleGradient = heroTitleGradientStyle(theme, titleColor);
   return (
     <section id="inicio" className={`${customClass ? `${customClass} ` : ''}relative overflow-hidden`}>
       <div className="relative min-h-screen flex items-center justify-center pt-24 pb-20">
@@ -47,7 +49,7 @@ export function HeroCentered({ data, theme, headingStyle, bodyStyle, handleSmoot
             </div>
           )}
           <h1
-            style={{ ...headingStyle, color: titleColor, fontWeight: 700, fontSize: fontSize(theme.hero_title_size) || (data.title_size ? `${data.title_size}px` : undefined), ...textStyleExtras(theme, 'hero_title') }}
+            style={{ ...headingStyle, color: titleColor, fontWeight: 700, fontSize: fontSize(theme.hero_title_size) || (data.title_size ? `${data.title_size}px` : undefined), ...textStyleExtras(theme, 'hero_title'), ...titleGradient }}
             className="text-5xl sm:text-6xl lg:text-8xl leading-[1.05] tracking-tight mb-8"
           >
             {data.title}
