@@ -2,6 +2,7 @@ import type { LandingSections, LandingTheme } from '../types';
 import type { TEMPLATE_STYLES } from '../config';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
+import { sanitizeCssClassList } from '../lib/custom-code';
 import { withAlphaHex } from '../../../lib/color';
 
 type TemplateStyles = typeof TEMPLATE_STYLES['creative'];
@@ -16,8 +17,9 @@ interface WhyChooseUsSectionProps {
 }
 
 export function WhyChooseUsSection({ whyChooseUs, theme, ts, headingStyle, bodyStyle, getIcon }: WhyChooseUsSectionProps) {
+  const customClass = sanitizeCssClassList(whyChooseUs.custom_class);
   return (
-    <section className={`relative ${ts.sectionSpacing} px-5 sm:px-8 lg:px-12`} style={{ backgroundColor: whyChooseUs.background_image ? 'transparent' : theme.why_choose_us_bg_color }}>
+    <section className={`${customClass ? `${customClass} ` : ''}relative ${ts.sectionSpacing} px-5 sm:px-8 lg:px-12`} style={customClass ? undefined : { backgroundColor: whyChooseUs.background_image ? 'transparent' : theme.why_choose_us_bg_color }}>
       <div className="max-w-6xl mx-auto">
         <h2 style={{ ...headingStyle, fontWeight: 700, color: theme.why_choose_us_title_color || undefined, fontSize: fontSize(theme.why_choose_us_title_size), ...textStyleExtras(theme, 'why_choose_us_title') }} className={`text-4xl sm:text-5xl tracking-tight text-center ${whyChooseUs.subtitle ? 'mb-4' : 'mb-16'}`}>
           {whyChooseUs.title || 'Por que elegirnos'}

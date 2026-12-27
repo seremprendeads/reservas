@@ -16,7 +16,7 @@ import { supabase } from '../../../lib/supabase';
 import { getBusinessId, isLoggedIn } from '../../../lib/admin-session';
 import { DEFAULT_THEME } from '../config';
 import { normalizeImages, injectScriptsFromHtml } from '../lib/landing-utils';
-import { buildScopedCustomCss, sanitizeStylesheetUrl } from '../lib/custom-code';
+import { buildScopedCustomCss, sanitizeCssClassList, sanitizeStylesheetUrl } from '../lib/custom-code';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
 import { useLandingData } from '../hooks/useLandingData';
@@ -287,6 +287,8 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
   const galleryImages = normalizeImages(s.gallery.images || []).slice(0, 6);
   const customCss = buildScopedCustomCss(s.advanced?.custom_css);
   const customCssUrl = sanitizeStylesheetUrl(s.advanced?.custom_css_url);
+  const bannerCustomClass = sanitizeCssClassList(s.banner.custom_class);
+  const popupCustomClass = sanitizeCssClassList(s.popup?.custom_class);
 
   return (
     <div data-landing-root className="min-h-screen" style={{ backgroundColor: theme.bg_color, color: theme.text_color, ...bodyStyle }}>
@@ -470,13 +472,13 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
 
       {/* ─── BANNER ─── */}
       {hasSection('banner') && (s.banner.title || s.banner.subtitle || s.banner.description || s.banner.image_url) && (
-        <section className="relative py-32 sm:py-40 px-5 sm:px-8 lg:px-12 overflow-hidden">
+        <section className={`${bannerCustomClass ? `${bannerCustomClass} ` : ''}relative py-32 sm:py-40 px-5 sm:px-8 lg:px-12 overflow-hidden`}>
           <ParallaxImage imageUrl={s.banner.image_url} backgroundPosition={s.banner.background_position} enabled={(s.banner.background_fixed ?? parallaxEnabled)}>
-            {s.banner.image_url ? (
+            {!bannerCustomClass && (s.banner.image_url ? (
               <div className="absolute inset-0" style={{ backgroundColor: s.banner.overlay_color, opacity: s.banner.overlay_opacity / 100 }} />
             ) : (
               <div className="absolute inset-0" style={{ backgroundColor: s.banner.overlay_color }} />
-            )}
+            ))}
           </ParallaxImage>
           <div className="relative z-10 max-w-4xl mx-auto text-center">
             {s.banner.title && (
@@ -631,7 +633,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
 
       {/* ─── MARKETING POPUP (promoción elegida en Promociones y ofertas) ─── */}
       {popupPromotion && (
-        <MarketingPopup promotion={popupPromotion} theme={theme} />
+        <MarketingPopup promotion={popupPromotion} theme={theme} customClass={popupCustomClass} />
       )}
 
       {/* ─── FLOATING WHATSAPP ─── */}

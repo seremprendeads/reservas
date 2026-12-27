@@ -69,6 +69,7 @@ export const DEFAULT_SECTIONS: LandingSections = {
     logo_description: '',
     logo_image_url: null,
     logo_shape: 'circle',
+    custom_class: '',
   },
   hero: {
     hero_template: 'centered',
@@ -98,6 +99,7 @@ export const DEFAULT_SECTIONS: LandingSections = {
     subtitle_color: null,
     description_size: null,
     description_color: null,
+    custom_class: '',
   },
   about: {
     title: 'Sobre nosotros',
@@ -106,6 +108,7 @@ export const DEFAULT_SECTIONS: LandingSections = {
     image_url: null,
     alignment: 'left',
     image_position: 'left',
+    custom_class: '',
   },
   about_text: {
     title: '',
@@ -114,6 +117,7 @@ export const DEFAULT_SECTIONS: LandingSections = {
     alignment: 'left',
     image_url: null,
     image_position: 'left',
+    custom_class: '',
   },
   main_service: {
     icon: 'Star',
@@ -121,6 +125,7 @@ export const DEFAULT_SECTIONS: LandingSections = {
     subtitle: '',
     description: 'Describí el servicio estrella de tu negocio. Explicá qué lo hace especial y por qué los clientes lo eligen.',
     image_url: null,
+    custom_class: '',
   },
   secondary_services: {
     title: 'Otros servicios',
@@ -141,6 +146,7 @@ export const DEFAULT_SECTIONS: LandingSections = {
       { icon: 'Heart', title: '', subtitle: '', text: 'Atención personalizada' },
       { icon: 'Award', title: '', subtitle: '', text: 'Años de experiencia' },
     ],
+    custom_class: '',
   },
   gallery: {
     title: 'Galería',
@@ -156,6 +162,7 @@ export const DEFAULT_SECTIONS: LandingSections = {
     image_url: null,
     overlay_color: '#111827',
     overlay_opacity: 60,
+    custom_class: '',
   },
   shop_invite: {
     title: 'Visitanos en nuestra Tienda',
@@ -165,12 +172,14 @@ export const DEFAULT_SECTIONS: LandingSections = {
     image_url: null,
     overlay_color: '#111827',
     overlay_opacity: 60,
+    custom_class: '',
   },
   testimonials: {
     title: 'Lo que dicen nuestros clientes',
     subtitle: '',
     items: [],
     google_review_url: null,
+    custom_class: '',
   },
   faq: {
     title: 'Preguntas frecuentes',
@@ -186,16 +195,19 @@ export const DEFAULT_SECTIONS: LandingSections = {
     image_url: null,
     overlay_color: '#111827',
     overlay_opacity: 70,
+    custom_class: '',
   },
   plans: {
     title: 'Elegí tu plan',
     items: [],
+    custom_class: '',
   },
   map: {
     title: '¿Dónde estamos?',
     subtitle: '',
     address: '',
     map_url: '',
+    custom_class: '',
   },
   popup: {
     enabled: false,
@@ -207,6 +219,7 @@ export const DEFAULT_SECTIONS: LandingSections = {
     image_url: null,
     overlay_color: '#111827',
     overlay_opacity: 80,
+    custom_class: '',
   },
   maintenance: {
     enabled: false,
@@ -318,6 +331,7 @@ export const DEFAULT_SECTIONS: LandingSections = {
     logo_title: '',
     logo_description: '',
     frases: '',
+    custom_class: '',
   },
   advanced: {
     custom_css: '',

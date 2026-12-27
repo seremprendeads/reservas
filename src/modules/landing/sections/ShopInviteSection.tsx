@@ -3,6 +3,7 @@ import type { LandingSections, LandingTheme } from '../types';
 import type { TemplateStyles } from '../hooks/useLandingData';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
+import { sanitizeCssClassList } from '../lib/custom-code';
 import { ParallaxImage } from '../components/ParallaxImage';
 
 interface ShopInviteSectionProps {
@@ -16,14 +17,15 @@ interface ShopInviteSectionProps {
 }
 
 export function ShopInviteSection({ shopInvite, theme, ts, headingStyle, bodyStyle, shopUrl, parallax = true }: ShopInviteSectionProps) {
+  const customClass = sanitizeCssClassList(shopInvite.custom_class);
   return (
-    <section className="relative py-24 sm:py-32 px-5 sm:px-8 lg:px-12 overflow-hidden">
+    <section className={`${customClass ? `${customClass} ` : ''}relative py-24 sm:py-32 px-5 sm:px-8 lg:px-12 overflow-hidden`}>
       <ParallaxImage imageUrl={shopInvite.image_url} backgroundPosition={shopInvite.background_position} enabled={parallax}>
-        {shopInvite.image_url ? (
+        {!customClass && (shopInvite.image_url ? (
           <div className="absolute inset-0" style={{ backgroundColor: shopInvite.overlay_color, opacity: shopInvite.overlay_opacity / 100 }} />
         ) : (
           <div className="absolute inset-0" style={{ backgroundColor: shopInvite.overlay_color }} />
-        )}
+        ))}
       </ParallaxImage>
       <div className="relative z-10 max-w-3xl mx-auto text-center">
         {shopInvite.title && (

@@ -3,6 +3,7 @@ import type { LandingSections, LandingTheme } from '../types';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
 import { whatsappLinkFor } from '../lib/landing-utils';
+import { sanitizeCssClassList } from '../lib/custom-code';
 import { ParallaxImage } from '../components/ParallaxImage';
 import { withAlphaHex } from '../../../lib/color';
 
@@ -22,6 +23,7 @@ interface CtaSectionProps {
 }
 
 export function CtaSection({ cta, logoUrl, logoShape, theme, ts, headingStyle, bodyStyle, whatsapp, reservasUrl, parallax }: CtaSectionProps) {
+  const customClass = sanitizeCssClassList(cta.custom_class);
   const buttonBackground = theme.cta_button_bg || `linear-gradient(135deg, ${theme.button_color}, ${theme.secondary_color})`;
   // El botón lleva a la página de reservas si el negocio tiene el módulo
   // habilitado (sin importar la acción elegida); si no, abre WhatsApp con el
@@ -31,8 +33,8 @@ export function CtaSection({ cta, logoUrl, logoShape, theme, ts, headingStyle, b
   const href = reservasUrl || whatsappHref;
 
   return (
-    <section id="contacto" className={`${ts.sectionSpacing} px-5 sm:px-8 lg:px-12 relative overflow-hidden`}
-      style={{ backgroundColor: cta.image_url ? 'transparent' : theme.cta_bg_color }}>
+    <section id="contacto" className={`${customClass ? `${customClass} ` : ''}${ts.sectionSpacing} px-5 sm:px-8 lg:px-12 relative overflow-hidden`}
+      style={customClass ? undefined : { backgroundColor: cta.image_url ? 'transparent' : theme.cta_bg_color }}>
       {cta.image_url && (
         <ParallaxImage imageUrl={cta.image_url} backgroundPosition={cta.background_position} enabled={parallax}>
           <div className="absolute inset-0" style={{ backgroundColor: cta.overlay_color, opacity: cta.overlay_opacity / 100 }} />

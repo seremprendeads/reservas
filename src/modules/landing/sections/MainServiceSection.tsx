@@ -2,6 +2,7 @@ import type { LandingSections, LandingTheme } from '../types';
 import type { TEMPLATE_STYLES } from '../config';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
+import { sanitizeCssClassList } from '../lib/custom-code';
 
 type TemplateStyles = typeof TEMPLATE_STYLES['creative'];
 
@@ -16,10 +17,11 @@ interface MainServiceSectionProps {
 
 export function MainServiceSection({ mainService, theme, ts, headingStyle, bodyStyle, getIcon }: MainServiceSectionProps) {
   const Icon = mainService.icon ? getIcon(mainService.icon) : null;
+  const customClass = sanitizeCssClassList(mainService.custom_class);
   const iconSize = theme.main_service_icon_size ? `${theme.main_service_icon_size}px` : undefined;
   const iconColor = theme.main_service_icon_color || theme.service_icon_color;
   return (
-    <section className={`relative ${ts.sectionSpacing} px-5 sm:px-8 lg:px-12`} style={{ backgroundColor: mainService.background_image ? 'transparent' : theme.main_service_bg_color }}>
+    <section className={`${customClass ? `${customClass} ` : ''}relative ${ts.sectionSpacing} px-5 sm:px-8 lg:px-12`} style={customClass ? undefined : { backgroundColor: mainService.background_image ? 'transparent' : theme.main_service_bg_color }}>
       <div className="max-w-5xl mx-auto text-center">
         {Icon && (
           <div

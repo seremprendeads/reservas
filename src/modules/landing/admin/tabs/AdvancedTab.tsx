@@ -16,12 +16,43 @@ interface AdvancedTabProps {
   updateSection: (k: string, v: unknown) => void;
 }
 
-type ClassTarget = 'gallery' | 'secondary_services' | 'faq';
+type ClassTarget =
+  | 'header'
+  | 'hero'
+  | 'about'
+  | 'about_text'
+  | 'main_service'
+  | 'secondary_services'
+  | 'why_choose_us'
+  | 'gallery'
+  | 'banner'
+  | 'shop_invite'
+  | 'testimonials'
+  | 'faq'
+  | 'cta'
+  | 'plans'
+  | 'map'
+  | 'popup'
+  | 'footer';
 
 const CLASS_TARGETS: { key: ClassTarget; label: string }[] = [
-  { key: 'gallery', label: 'Galería' },
+  { key: 'header', label: 'Menú / Encabezado' },
+  { key: 'hero', label: 'Cabecera Presentación' },
+  { key: 'about', label: 'Nosotros' },
+  { key: 'about_text', label: 'Texto Nosotros' },
+  { key: 'main_service', label: 'Servicio Principal' },
   { key: 'secondary_services', label: 'Servicios secundarios' },
+  { key: 'why_choose_us', label: 'Por Qué Elegirnos' },
+  { key: 'gallery', label: 'Galería' },
+  { key: 'banner', label: 'Banner' },
+  { key: 'shop_invite', label: 'Invitación Tienda' },
+  { key: 'testimonials', label: 'Testimonios' },
   { key: 'faq', label: 'Preguntas frecuentes' },
+  { key: 'cta', label: 'Llamada a la acción' },
+  { key: 'plans', label: 'Planes' },
+  { key: 'map', label: 'Mapa' },
+  { key: 'popup', label: 'Popup de marketing' },
+  { key: 'footer', label: 'Footer' },
 ];
 
 function IssueMessage({ message }: { message: string }) {

@@ -16,22 +16,23 @@ interface HeroCenteredProps {
   bodyStyle: React.CSSProperties;
   handleSmoothScroll: (e: React.MouseEvent<HTMLAnchorElement>) => void;
   parallax?: boolean;
+  customClass?: string;
 }
 
-export function HeroCentered({ data, theme, ts, headingStyle, bodyStyle, handleSmoothScroll, parallax }: HeroCenteredProps) {
+export function HeroCentered({ data, theme, headingStyle, bodyStyle, handleSmoothScroll, parallax, customClass }: HeroCenteredProps) {
   // El color de la sección (hero_*) pisa al que el propio Hero tenía guardado.
   const titleColor = theme.hero_title_color || data.title_color || '#ffffff';
   const subtitleColor = theme.hero_subtitle_color || data.subtitle_color || 'rgba(255,255,255,0.65)';
   const descriptionColor = theme.hero_text_color || data.description_color || 'rgba(255,255,255,0.5)';
   return (
-    <section id="inicio" className="relative overflow-hidden">
+    <section id="inicio" className={`${customClass ? `${customClass} ` : ''}relative overflow-hidden`}>
       <div className="relative min-h-screen flex items-center justify-center pt-24 pb-20">
         {data.background_image && (
           <ParallaxImage imageUrl={data.background_image} backgroundPosition={data.background_position} enabled={parallax}>
             <div className="absolute inset-0" style={{ backgroundColor: data.background_color, opacity: data.overlay_opacity / 100 }} />
           </ParallaxImage>
         )}
-        {!data.background_image && (
+        {!data.background_image && !customClass && (
           <div className="absolute inset-0" style={{ backgroundColor: data.background_color }} />
         )}
         <div className="relative z-10 max-w-5xl mx-auto text-center px-6 sm:px-8">

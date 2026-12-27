@@ -18,9 +18,10 @@ interface HeroImageProps {
   bodyStyle: React.CSSProperties;
   handleSmoothScroll: (e: React.MouseEvent<HTMLAnchorElement>) => void;
   parallax?: boolean;
+  customClass?: string;
 }
 
-export function HeroImage({ data, theme, ts, headingStyle, bodyStyle, handleSmoothScroll, parallax }: HeroImageProps) {
+export function HeroImage({ data, theme, ts, headingStyle, bodyStyle, handleSmoothScroll, parallax, customClass }: HeroImageProps) {
   const hasBgImage = !!data.background_image;
   // El color de la sección (hero_*) pisa al que el propio Hero tenía guardado.
   const titleColor = theme.hero_title_color || data.title_color || (hasBgImage ? '#ffffff' : theme.text_color);
@@ -28,13 +29,13 @@ export function HeroImage({ data, theme, ts, headingStyle, bodyStyle, handleSmoo
   const descriptionColor = theme.hero_text_color || data.description_color || (hasBgImage ? 'rgba(255,255,255,0.5)' : '#888888');
 
   return (
-    <section id="inicio" className="relative overflow-hidden pt-24 pb-20 px-4">
+    <section id="inicio" className={`${customClass ? `${customClass} ` : ''}relative overflow-hidden pt-24 pb-20 px-4`}>
       {hasBgImage && (
         <ParallaxImage imageUrl={data.background_image} backgroundPosition={data.background_position} enabled={parallax}>
           <div className="absolute inset-0" style={{ backgroundColor: data.background_color, opacity: data.overlay_opacity / 100 }} />
         </ParallaxImage>
       )}
-      {!hasBgImage && (
+      {!hasBgImage && !customClass && (
         <div className="absolute inset-0" style={{ backgroundColor: data.background_color }} />
       )}
       <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">

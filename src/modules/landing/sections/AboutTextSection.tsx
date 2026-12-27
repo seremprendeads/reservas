@@ -3,6 +3,7 @@ import type { LandingSections, LandingTheme } from '../types';
 import type { TEMPLATE_STYLES } from '../config';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
+import { sanitizeCssClassList } from '../lib/custom-code';
 
 type TemplateStyles = typeof TEMPLATE_STYLES['creative'];
 
@@ -28,10 +29,14 @@ function useIsMobile() {
 
 export function AboutTextSection({ aboutText, theme, ts, headingStyle, bodyStyle }: AboutTextSectionProps) {
   const isMobile = useIsMobile();
+  const customClass = sanitizeCssClassList(aboutText.custom_class);
   const alignment = isMobile ? 'center' : (aboutText.alignment || 'left');
   const hasImage = !!aboutText.image_url;
   const imageOnRight = aboutText.image_position === 'right';
-  const sectionStyle = { backgroundColor: aboutText.background_image ? 'transparent' : (theme.about_text_bg_color || theme.bg_color) };
+  const sectionStyle = customClass
+    ? {}
+    : { backgroundColor: aboutText.background_image ? 'transparent' : (theme.about_text_bg_color || theme.bg_color) };
+  const sectionClass = `${customClass ? `${customClass} ` : ''}relative`;
 
   const textBlock = (
     <div style={{ textAlign: alignment }}>
@@ -57,7 +62,7 @@ export function AboutTextSection({ aboutText, theme, ts, headingStyle, bodyStyle
 
   if (!hasImage) {
     return (
-      <section className="relative py-8 px-6 sm:px-12 lg:px-24" style={sectionStyle}>
+      <section className={`${sectionClass} py-8 px-6 sm:px-12 lg:px-24`} style={sectionStyle}>
         <div className="max-w-4xl mx-auto">
           {textBlock}
         </div>
@@ -66,7 +71,7 @@ export function AboutTextSection({ aboutText, theme, ts, headingStyle, bodyStyle
   }
 
   return (
-    <section className="relative py-8 px-4 sm:px-8 lg:px-12" style={sectionStyle}>
+    <section className={`${sectionClass} py-8 px-4 sm:px-8 lg:px-12`} style={sectionStyle}>
       <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
         <div className={imageOnRight && !isMobile ? 'md:order-2' : undefined}>
           <div className={`${ts.cardRadius} overflow-hidden ${ts.cardShadow}`}>

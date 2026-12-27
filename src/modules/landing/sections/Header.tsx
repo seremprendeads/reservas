@@ -4,6 +4,7 @@ import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
 import { safeHref } from '../lib/url-safety';
 import { autoHeaderTextColor, headerScrolledBackground, headerTopTextColor } from '../lib/header-colors';
+import { sanitizeCssClassList } from '../lib/custom-code';
 import { withAlphaHex } from '../../../lib/color';
 
 type TemplateStyles = { headerStyle: string; buttonRadius: string };
@@ -23,6 +24,7 @@ interface HeaderProps {
 }
 
 export function Header({ s, theme, ts, scrolled, mobileMenuOpen, setMobileMenuOpen, handleSmoothScroll, headingStyle, bodyStyle, landing, isPreview }: HeaderProps) {
+  const customClass = sanitizeCssClassList(s.header.custom_class);
   const scrolledHeaderBg = headerScrolledBackground(theme, ts.headerStyle);
   const useTopGradient = !scrolled && !theme.header_bg_color && ts.headerStyle === 'gradient';
   const topBackgroundColor = theme.header_bg_color
@@ -74,12 +76,14 @@ export function Header({ s, theme, ts, scrolled, mobileMenuOpen, setMobileMenuOp
   const navLogoUrl = s.header.logo_image_url || landing.logo_url;
 
   return (
-    <header className={`${isPreview ? 'absolute' : 'fixed'} top-0 left-0 right-0 z-50 transition-all duration-200 ${scrolled ? 'shadow-[0_1px_20px_rgba(0,0,0,0.06)]' : ''} ${scrolled ? 'backdrop-blur-xl' : ''}`}
+    <header className={`${customClass ? `${customClass} ` : ''}${isPreview ? 'absolute' : 'fixed'} top-0 left-0 right-0 z-50 transition-all duration-200 ${scrolled ? 'shadow-[0_1px_20px_rgba(0,0,0,0.06)]' : ''} ${scrolled ? 'backdrop-blur-xl' : ''}`}
       style={{
-        backgroundColor: scrolled ? scrolledHeaderBg : topBackgroundColor,
-        backgroundImage: useTopGradient
-          ? `linear-gradient(135deg, ${theme.primary_color}, ${theme.secondary_color})`
-          : 'none',
+        backgroundColor: customClass ? undefined : (scrolled ? scrolledHeaderBg : topBackgroundColor),
+        backgroundImage: customClass
+          ? undefined
+          : (useTopGradient
+            ? `linear-gradient(135deg, ${theme.primary_color}, ${theme.secondary_color})`
+            : 'none'),
         color: menuTextColor,
       }}>
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">

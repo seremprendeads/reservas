@@ -18,9 +18,10 @@ interface HeroVideoProps {
   bodyStyle: React.CSSProperties;
   handleSmoothScroll: (e: React.MouseEvent<HTMLAnchorElement>) => void;
   parallax?: boolean;
+  customClass?: string;
 }
 
-export function HeroVideo({ data, theme, ts, headingStyle, bodyStyle, handleSmoothScroll, parallax }: HeroVideoProps) {
+export function HeroVideo({ data, theme, headingStyle, bodyStyle, handleSmoothScroll, parallax, customClass }: HeroVideoProps) {
   const embedUrl = data.video_url ? extractVideoEmbedUrl(data.video_url) : null;
   const hasValidVideo = data.video_url ? isValidVideoUrl(data.video_url) : false;
   const hasBgImage = !!data.background_image;
@@ -30,14 +31,14 @@ export function HeroVideo({ data, theme, ts, headingStyle, bodyStyle, handleSmoo
   const descriptionColor = theme.hero_text_color || data.description_color || 'rgba(255,255,255,0.5)';
 
   return (
-    <section id="inicio" className="relative overflow-hidden">
+    <section id="inicio" className={`${customClass ? `${customClass} ` : ''}relative overflow-hidden`}>
       <div className="relative min-h-screen flex items-center justify-center pt-24 pb-20">
         {hasBgImage && (
           <ParallaxImage imageUrl={data.background_image} backgroundPosition={data.background_position} enabled={parallax}>
             <div className="absolute inset-0" style={{ backgroundColor: data.background_color, opacity: data.overlay_opacity / 100 }} />
           </ParallaxImage>
         )}
-        {!hasBgImage && (
+        {!hasBgImage && !customClass && (
           <div className="absolute inset-0" style={{ backgroundColor: data.background_color }} />
         )}
         <div className="relative z-10 max-w-5xl mx-auto text-center px-6 sm:px-8">

@@ -6,6 +6,7 @@ import { withAlphaHex } from '../../../lib/color';
 interface MarketingPopupProps {
   promotion: LandingPopupPromotion;
   theme: LandingTheme;
+  customClass?: string;
 }
 
 const DISMISSED_KEY = 'landing_popup_dismissed';
@@ -15,7 +16,7 @@ const DISMISSED_KEY = 'landing_popup_dismissed';
  * "Promociones y ofertas" (imagen + código para copiar). No tiene botón de
  * compra: el cliente copia el código y lo usa en la Tienda o al reservar.
  */
-export function MarketingPopup({ promotion, theme }: MarketingPopupProps) {
+export function MarketingPopup({ promotion, theme, customClass }: MarketingPopupProps) {
   const [visible, setVisible] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -81,7 +82,7 @@ export function MarketingPopup({ promotion, theme }: MarketingPopupProps) {
 
       <div
         onClick={e => e.stopPropagation()}
-        className="relative w-full max-w-sm overflow-hidden rounded-2xl bg-white shadow-2xl animate-in fade-in zoom-in-95 duration-300"
+        className={`${customClass ? `${customClass} ` : ''}relative w-full max-w-sm overflow-hidden rounded-2xl${customClass ? '' : ' bg-white'} shadow-2xl animate-in fade-in zoom-in-95 duration-300`}
       >
         <button
           onClick={close}

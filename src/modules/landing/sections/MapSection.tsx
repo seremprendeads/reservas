@@ -2,6 +2,7 @@ import { MapPin } from 'lucide-react';
 import type { LandingSections, LandingTheme } from '../types';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
+import { sanitizeCssClassList } from '../lib/custom-code';
 import { safeIframeSrc } from '../lib/url-safety';
 
 type TemplateStyles = { sectionSpacing: string; cardRadius: string };
@@ -22,7 +23,7 @@ function extractSrc(htmlOrUrl: string): string {
 
 function getEmbedUrl(map: LandingSections['map']): string | null {
   if (map.map_url) {
-    let url = extractSrc(map.map_url);
+    const url = extractSrc(map.map_url);
     if (url.includes('/maps/embed') || url.includes('output=embed')) return url;
     const placeMatch = url.match(/maps\?.*q=([^&]+)/);
     if (placeMatch) return `https://www.google.com/maps?q=${placeMatch[1]}&output=embed`;
@@ -35,12 +36,13 @@ function getEmbedUrl(map: LandingSections['map']): string | null {
 }
 
 export function MapSection({ map, theme, ts, headingStyle, bodyStyle }: MapSectionProps) {
+  const customClass = sanitizeCssClassList(map.custom_class);
   const embedUrl = getEmbedUrl(map);
   const safeEmbedUrl = safeIframeSrc(embedUrl);
   if (!safeEmbedUrl) return null;
 
   return (
-    <section className={`relative ${ts.sectionSpacing} px-5 sm:px-8 lg:px-12`} style={{ backgroundColor: map.background_image ? 'transparent' : theme.map_bg_color }}>
+    <section className={`${customClass ? `${customClass} ` : ''}relative ${ts.sectionSpacing} px-5 sm:px-8 lg:px-12`} style={customClass ? undefined : { backgroundColor: map.background_image ? 'transparent' : theme.map_bg_color }}>
       <div className="max-w-6xl mx-auto">
         <div className="text-center mb-10">
           <MapPin className="h-7 w-7 mx-auto mb-4" style={{ color: theme.primary_color }} />

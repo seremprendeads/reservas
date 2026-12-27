@@ -4,6 +4,7 @@ import { LegalFooterLinks } from '../../../components/legal/LegalFooterLinks';
 import { BiowebLinkWatermark } from '../../../components/BiowebLinkWatermark';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
+import { sanitizeCssClassList } from '../lib/custom-code';
 import { safeHref } from '../lib/url-safety';
 import { withAlphaHex } from '../../../lib/color';
 
@@ -58,7 +59,8 @@ interface FooterSectionProps {
   handleSmoothScroll: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
-export function FooterSection({ footer, menuItems, logoUrl, logoShape, logoSize, slug, businessId, legalLinksNewTab, theme, ts, headingStyle, bodyStyle, handleSmoothScroll }: FooterSectionProps) {
+export function FooterSection({ footer, menuItems, logoUrl, logoShape, logoSize, slug, businessId, legalLinksNewTab, theme, headingStyle, bodyStyle, handleSmoothScroll }: FooterSectionProps) {
+  const customClass = sanitizeCssClassList(footer.custom_class);
   const footerBgColor = theme.footer_bg_color;
   const footerTextColor = theme.footer_text_color || '#f3f4f6';
   // El color de título y subtítulo propios pisan al de texto del footer. Cuando
@@ -69,7 +71,7 @@ export function FooterSection({ footer, menuItems, logoUrl, logoShape, logoSize,
   const hasCustomSubtitle = !!theme.footer_subtitle_color;
 
   return (
-    <footer className="px-5 sm:px-8 lg:px-12 pt-20 pb-10" style={{ backgroundColor: footerBgColor, color: footerTextColor }}>
+    <footer className={`${customClass ? `${customClass} ` : ''}px-5 sm:px-8 lg:px-12 pt-20 pb-10`} style={{ ...(customClass ? {} : { backgroundColor: footerBgColor }), color: footerTextColor }}>
       <div className="max-w-6xl mx-auto">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-14">
           <div className="text-center sm:text-left">

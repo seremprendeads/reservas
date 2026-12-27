@@ -56,6 +56,7 @@ export interface LandingSections {
     background_image?: string | null;
     background_fixed?: boolean;
     background_position?: string;
+    custom_class?: string;
   };
   hero: {
     hero_template: string;
@@ -87,6 +88,7 @@ export interface LandingSections {
     description_color: string | null;
     background_fixed?: boolean;
     background_position?: string;
+    custom_class?: string;
   };
   about: {
     title: string;
@@ -98,6 +100,7 @@ export interface LandingSections {
     background_image?: string | null;
     background_fixed?: boolean;
     background_position?: string;
+    custom_class?: string;
     /** Capa de color sobre la imagen de fondo (opacidad 0–100). Vacío = sin capa. */
     background_overlay_color?: string;
     background_overlay_opacity?: number;
@@ -112,6 +115,7 @@ export interface LandingSections {
     background_image?: string | null;
     background_fixed?: boolean;
     background_position?: string;
+    custom_class?: string;
     /** Capa de color sobre la imagen de fondo (opacidad 0–100). Vacío = sin capa. */
     background_overlay_color?: string;
     background_overlay_opacity?: number;
@@ -125,6 +129,7 @@ export interface LandingSections {
     background_image?: string | null;
     background_fixed?: boolean;
     background_position?: string;
+    custom_class?: string;
     /** Capa de color sobre la imagen de fondo (opacidad 0–100). Vacío = sin capa. */
     background_overlay_color?: string;
     background_overlay_opacity?: number;
@@ -136,10 +141,10 @@ export interface LandingSections {
     background_image?: string | null;
     background_fixed?: boolean;
     background_position?: string;
+    custom_class?: string;
     /** Capa de color sobre la imagen de fondo (opacidad 0–100). Vacío = sin capa. */
     background_overlay_color?: string;
     background_overlay_opacity?: number;
-    custom_class?: string;
   };
   why_choose_us: {
     title: string;
@@ -148,6 +153,7 @@ export interface LandingSections {
     background_image?: string | null;
     background_fixed?: boolean;
     background_position?: string;
+    custom_class?: string;
     /** Capa de color sobre la imagen de fondo (opacidad 0–100). Vacío = sin capa. */
     background_overlay_color?: string;
     background_overlay_opacity?: number;
@@ -160,10 +166,10 @@ export interface LandingSections {
     background_image?: string | null;
     background_fixed?: boolean;
     background_position?: string;
+    custom_class?: string;
     /** Capa de color sobre la imagen de fondo (opacidad 0–100). Vacío = sin capa. */
     background_overlay_color?: string;
     background_overlay_opacity?: number;
-    custom_class?: string;
   };
   testimonials: {
     title: string;
@@ -173,6 +179,7 @@ export interface LandingSections {
     background_image?: string | null;
     background_fixed?: boolean;
     background_position?: string;
+    custom_class?: string;
     /** Capa de color sobre la imagen de fondo (opacidad 0–100). Vacío = sin capa. */
     background_overlay_color?: string;
     background_overlay_opacity?: number;
@@ -184,10 +191,10 @@ export interface LandingSections {
     background_image?: string | null;
     background_fixed?: boolean;
     background_position?: string;
+    custom_class?: string;
     /** Capa de color sobre la imagen de fondo (opacidad 0–100). Vacío = sin capa. */
     background_overlay_color?: string;
     background_overlay_opacity?: number;
-    custom_class?: string;
   };
   cta: {
     title: string;
@@ -199,6 +206,7 @@ export interface LandingSections {
     overlay_opacity: number;
     background_fixed?: boolean;
     background_position?: string;
+    custom_class?: string;
   };
   plans: {
     title: string;
@@ -220,6 +228,7 @@ export interface LandingSections {
     background_image?: string | null;
     background_fixed?: boolean;
     background_position?: string;
+    custom_class?: string;
     /** Capa de color sobre la imagen de fondo (opacidad 0–100). Vacío = sin capa. */
     background_overlay_color?: string;
     background_overlay_opacity?: number;
@@ -246,6 +255,7 @@ export interface LandingSections {
     background_image?: string | null;
     background_fixed?: boolean;
     background_position?: string;
+    custom_class?: string;
     /** Capa de color sobre la imagen de fondo (opacidad 0–100). Vacío = sin capa. */
     background_overlay_color?: string;
     background_overlay_opacity?: number;
@@ -259,6 +269,7 @@ export interface LandingSections {
     overlay_opacity: number;
     background_fixed?: boolean;
     background_position?: string;
+    custom_class?: string;
   };
   map: {
     title: string;
@@ -268,6 +279,7 @@ export interface LandingSections {
     background_image?: string | null;
     background_fixed?: boolean;
     background_position?: string;
+    custom_class?: string;
     /** Capa de color sobre la imagen de fondo (opacidad 0–100). Vacío = sin capa. */
     background_overlay_color?: string;
     background_overlay_opacity?: number;
@@ -283,6 +295,7 @@ export interface LandingSections {
     overlay_color: string;
     overlay_opacity: number;
     background_position?: string;
+    custom_class?: string;
   };
   /**
    * Página de "en construcción" / "en mantenimiento". Mientras esté activa,
@@ -314,6 +327,7 @@ export interface LandingSections {
     overlay_opacity: number;
     background_fixed?: boolean;
     background_position?: string;
+    custom_class?: string;
   };
   seo_marketing: {
     general: {

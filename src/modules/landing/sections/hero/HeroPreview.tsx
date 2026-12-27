@@ -1,4 +1,4 @@
-import type { HeroData } from './types';
+import type { HeroBaseData, HeroCenteredData, HeroData } from './types';
 import type { LandingTheme } from '../../types';
 import type { TEMPLATE_STYLES } from '../../config';
 import { HeroCentered } from './HeroCentered';
@@ -15,17 +15,20 @@ interface HeroPreviewProps {
   bodyStyle: React.CSSProperties;
   handleSmoothScroll: (e: React.MouseEvent<HTMLAnchorElement>) => void;
   parallax?: boolean;
+  customClass?: string;
 }
 
-export function HeroPreview({ data, theme, ts, headingStyle, bodyStyle, handleSmoothScroll, parallax }: HeroPreviewProps) {
+export function HeroPreview({ data, theme, ts, headingStyle, bodyStyle, handleSmoothScroll, parallax, customClass }: HeroPreviewProps) {
   switch (data.hero_template) {
     case 'centered':
-      return <HeroCentered data={data} theme={theme} ts={ts} headingStyle={headingStyle} bodyStyle={bodyStyle} handleSmoothScroll={handleSmoothScroll} parallax={parallax} />;
+      return <HeroCentered data={data} theme={theme} ts={ts} headingStyle={headingStyle} bodyStyle={bodyStyle} handleSmoothScroll={handleSmoothScroll} parallax={parallax} customClass={customClass} />;
     case 'image':
-      return <HeroImage data={data} theme={theme} ts={ts} headingStyle={headingStyle} bodyStyle={bodyStyle} handleSmoothScroll={handleSmoothScroll} parallax={parallax} />;
+      return <HeroImage data={data} theme={theme} ts={ts} headingStyle={headingStyle} bodyStyle={bodyStyle} handleSmoothScroll={handleSmoothScroll} parallax={parallax} customClass={customClass} />;
     case 'video':
-      return <HeroVideo data={data} theme={theme} ts={ts} headingStyle={headingStyle} bodyStyle={bodyStyle} handleSmoothScroll={handleSmoothScroll} parallax={parallax} />;
-    default:
-      return <HeroCentered data={{ ...(data as any), hero_template: 'centered' } as any} theme={theme} ts={ts} headingStyle={headingStyle} bodyStyle={bodyStyle} handleSmoothScroll={handleSmoothScroll} parallax={parallax} />;
+      return <HeroVideo data={data} theme={theme} ts={ts} headingStyle={headingStyle} bodyStyle={bodyStyle} handleSmoothScroll={handleSmoothScroll} parallax={parallax} customClass={customClass} />;
+    default: {
+      const centeredData: HeroCenteredData = { ...(data as HeroBaseData), hero_template: 'centered' };
+      return <HeroCentered data={centeredData} theme={theme} ts={ts} headingStyle={headingStyle} bodyStyle={bodyStyle} handleSmoothScroll={handleSmoothScroll} parallax={parallax} customClass={customClass} />;
+    }
   }
 }

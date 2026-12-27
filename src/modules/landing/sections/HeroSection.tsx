@@ -3,6 +3,7 @@ import type { TEMPLATE_STYLES } from '../config';
 import type { HeroData } from './hero/types';
 import { migrateHeroData } from './hero/types';
 import { HeroPreview } from './hero/HeroPreview';
+import { sanitizeCssClassList } from '../lib/custom-code';
 
 type TemplateStyles = typeof TEMPLATE_STYLES['creative'];
 
@@ -35,6 +36,7 @@ export function HeroSection({
   parallax,
 }: HeroSectionProps) {
   const heroData = getHeroData(s.hero);
+  const customClass = sanitizeCssClassList(s.hero.custom_class);
 
   return (
     <HeroPreview
@@ -45,6 +47,7 @@ export function HeroSection({
       bodyStyle={bodyStyle}
       handleSmoothScroll={handleSmoothScroll}
       parallax={parallax}
+      customClass={customClass}
     />
   );
 }
