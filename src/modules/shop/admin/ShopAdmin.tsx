@@ -114,29 +114,6 @@ export function ShopAdmin() {
     setShopThemeId('');
   };
 
-  const copyBrandingToShop = async () => {
-    if (!business?.id) return;
-    setShopThemeId('');
-    const { data } = await supabase.from('branding').select('*').eq('business_id', business.id).maybeSingle();
-    if (!data) return;
-    const newBanner = { ...bannerCfg, gradient_from: data.primary_color || bannerCfg.gradient_from, gradient_to: data.card_bg_color || bannerCfg.gradient_to, text_color: data.text_color || bannerCfg.text_color };
-    const newPopup = { ...popupCfg, overlay_color: data.primary_color || popupCfg.overlay_color };
-    setBannerCfg(newBanner);
-    setPopupCfg(newPopup);
-    // primary_hover, primary_light y border no existen en branding, asi que
-    // quedan los que ya tenia la tienda.
-    setColorsCfg({
-      primary: data.primary_color || colorsCfg.primary,
-      primary_hover: colorsCfg.primary_hover,
-      primary_light: colorsCfg.primary_light,
-      background: data.background_color || colorsCfg.background,
-      card_bg: data.card_bg_color || colorsCfg.card_bg,
-      text: data.text_color || colorsCfg.text,
-      text_muted: data.muted_color || colorsCfg.text_muted,
-      border: colorsCfg.border,
-    });
-  };
-
   const resetShopColors = () => {
     setShopThemeId('');
     setBannerCfg(SHOP_BANNER_DEFAULTS);
@@ -197,7 +174,6 @@ export function ShopAdmin() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label className="text-sm font-semibold text-foreground">Colores de la tienda</label>
             <div className="flex items-center gap-2 ml-auto">
-              <Button variant="outline" size="sm" onClick={copyBrandingToShop}>Copiar colores</Button>
               <Button variant="outline" size="sm" onClick={resetShopColors} title="Restaurar valores predeterminados"><RotateCcw className="w-4 h-4" /></Button>
             </div>
           </div>
