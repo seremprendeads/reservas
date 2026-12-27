@@ -78,3 +78,32 @@ export function sectionBgStyle(
     ? { backgroundColor: color, backgroundImage: gradient }
     : { backgroundColor: color };
 }
+
+/**
+ * Cuando una sección tiene clase CSS propia y degradado activo, el degradado
+ * se pinta en el contenedor y el patrón de la clase queda por encima.
+ */
+export function classGradientLayerStyle(
+  theme: LandingTheme,
+  base: string,
+  color: string | null | undefined,
+  hasImage: boolean,
+  customClass?: string,
+): CSSProperties | undefined {
+  if (!customClass || hasImage) return undefined;
+  const gradient = backgroundGradient(theme, base, color);
+  if (!gradient) return undefined;
+  return { backgroundColor: color || undefined, backgroundImage: gradient };
+}
+
+/** En la sección con clase propia: deja ver el degradado del contenedor debajo del patrón. */
+export function classPatternLayerStyle(
+  theme: LandingTheme,
+  base: string,
+  color: string | null | undefined,
+  hasImage: boolean,
+  customClass?: string,
+): CSSProperties | undefined {
+  if (!customClass || hasImage) return undefined;
+  return backgroundGradient(theme, base, color) ? { backgroundColor: 'transparent' } : undefined;
+}

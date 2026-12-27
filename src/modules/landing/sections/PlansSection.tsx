@@ -4,7 +4,7 @@ import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
 import { whatsappLinkFor } from '../lib/landing-utils';
 import { sanitizeCssClassList } from '../lib/custom-code';
-import { sectionBgStyle } from '../lib/section-bg';
+import { sectionBgStyle, classPatternLayerStyle } from '../lib/section-bg';
 import { withAlphaHex } from '../../../lib/color';
 
 type TemplateStyles = typeof TEMPLATE_STYLES['creative'];
@@ -25,7 +25,7 @@ export function PlansSection({ plans, whatsapp, reservasUrl, theme, ts, headingS
   const customClass = sanitizeCssClassList(plans.custom_class);
 
   return (
-    <section id="planes" className={`${customClass ? `${customClass} ` : ''}${ts.sectionSpacing} px-5 sm:px-8 lg:px-12`} style={customClass ? undefined : sectionBgStyle(theme, 'plans_bg', theme.plans_bg_color, !!plans.background_image)}>
+    <section id="planes" className={`${customClass ? `${customClass} ` : ''}${ts.sectionSpacing} px-5 sm:px-8 lg:px-12`} style={customClass ? classPatternLayerStyle(theme, 'plans_bg', theme.plans_bg_color, !!plans.background_image, customClass) : sectionBgStyle(theme, 'plans_bg', theme.plans_bg_color, !!plans.background_image)}>
       <div className="max-w-6xl mx-auto">
         <h2 style={{ ...headingStyle, fontWeight: 700, color: theme.plans_title_color || theme.text_color, fontSize: fontSize(theme.plans_title_size), ...textStyleExtras(theme, 'plans_title') }} className="text-4xl sm:text-5xl tracking-tight text-center mb-16">
           {plans.title || 'Elegí tu plan'}

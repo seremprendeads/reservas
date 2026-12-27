@@ -178,7 +178,8 @@ export function AdvancedTab({ sections, updateSection }: AdvancedTabProps) {
           <h3 className="text-sm font-medium text-foreground">Clases CSS por sección</h3>
           <p className="text-xs text-muted-foreground leading-relaxed mt-1">
             Asigná una o más clases separadas por espacio. Cuando una sección tiene una clase propia,
-            se deja de aplicar su color de fondo para que el CSS pueda controlarlo.
+            su color de fondo lo controla el CSS; si además activás un degradado, el degradado se
+            combina detrás del patrón.
           </p>
         </div>
 

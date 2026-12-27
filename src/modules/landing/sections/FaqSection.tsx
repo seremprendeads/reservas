@@ -4,7 +4,7 @@ import type { TEMPLATE_STYLES } from '../config';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
 import { sanitizeCssClassList } from '../lib/custom-code';
-import { sectionBgStyle } from '../lib/section-bg';
+import { sectionBgStyle, classPatternLayerStyle } from '../lib/section-bg';
 import { withAlphaHex } from '../../../lib/color';
 
 type TemplateStyles = typeof TEMPLATE_STYLES['creative'];
@@ -20,7 +20,7 @@ interface FaqSectionProps {
 export function FaqSection({ faq, theme, ts, headingStyle, bodyStyle }: FaqSectionProps) {
   const customClass = sanitizeCssClassList(faq.custom_class);
   return (
-    <section id="faq" className={`${customClass ? `${customClass} ` : ''}${ts.sectionSpacing} px-5 sm:px-8 lg:px-12`} style={customClass ? undefined : sectionBgStyle(theme, 'faq_bg', theme.faq_bg_color, !!faq.background_image)}>
+    <section id="faq" className={`${customClass ? `${customClass} ` : ''}${ts.sectionSpacing} px-5 sm:px-8 lg:px-12`} style={customClass ? classPatternLayerStyle(theme, 'faq_bg', theme.faq_bg_color, !!faq.background_image, customClass) : sectionBgStyle(theme, 'faq_bg', theme.faq_bg_color, !!faq.background_image)}>
       <div className="max-w-3xl mx-auto">
         <h2 style={{ ...headingStyle, fontWeight: 700, color: theme.faq_title_color || undefined, fontSize: fontSize(theme.faq_title_size), ...textStyleExtras(theme, 'faq_title') }} className={`text-4xl sm:text-5xl tracking-tight text-center ${faq.subtitle ? 'mb-4' : 'mb-16'}`}>
           {faq.title || 'Preguntas frecuentes'}

@@ -41,7 +41,7 @@ import { ShopInviteSection } from '../sections/ShopInviteSection';
 import { ParallaxImage } from '../components/ParallaxImage';
 import { Header } from '../sections/Header';
 import { SectionDivider } from '../components/SectionDivider';
-import { backgroundGradient, backgroundGradientSpec } from '../lib/section-bg';
+import { backgroundGradient, backgroundGradientSpec, classGradientLayerStyle } from '../lib/section-bg';
 import { useElementHeight } from '../hooks/useElementHeight';
 
 import { useModuleAccess, ModuleBlockedScreen } from '../../subscription';
@@ -295,10 +295,10 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
   const bannerGradient = backgroundGradient(theme, 'banner_bg', s.banner.overlay_color);
   const aboutDividerClass = sanitizeCssClassList(s.about.custom_class);
   const footerDividerClass = sanitizeCssClassList(s.footer.custom_class);
-  const heroAboutDividerGradient = theme.divider_hero_about_color || s.about.background_image || aboutDividerClass
+  const heroAboutDividerGradient = theme.divider_hero_about_color || s.about.background_image
     ? undefined
     : backgroundGradientSpec(theme, 'about_bg', theme.about_bg_color);
-  const ctaFooterDividerGradient = theme.divider_cta_footer_color || s.footer.background_image || footerDividerClass
+  const ctaFooterDividerGradient = theme.divider_cta_footer_color || s.footer.background_image
     ? undefined
     : backgroundGradientSpec(theme, 'footer_bg', theme.footer_bg_color);
   const popupCustomClass = sanitizeCssClassList(s.popup?.custom_class);
@@ -388,7 +388,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
 
       {/* ─── ABOUT ─── */}
       {hasSection('about') && s.about.description && (
-        <div ref={aboutRef} className="relative overflow-hidden">
+        <div ref={aboutRef} className="relative overflow-hidden" style={classGradientLayerStyle(theme, 'about_bg', theme.about_bg_color, !!s.about.background_image, aboutDividerClass)}>
           <ParallaxImage imageUrl={s.about.background_image} overlayColor={s.about.background_overlay_color} overlayOpacity={s.about.background_overlay_opacity} backgroundPosition={s.about.background_position} enabled={(s.about.background_fixed ?? parallaxEnabled)} />
           <AboutSection
             about={s.about}
@@ -403,7 +403,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
 
       {/* ─── ABOUT TEXT ─── */}
       {hasSection('about_text') && s.about_text && (
-        <div className="relative overflow-hidden">
+        <div className="relative overflow-hidden" style={classGradientLayerStyle(theme, 'about_text_bg', theme.about_text_bg_color || theme.bg_color, !!s.about_text.background_image, sanitizeCssClassList(s.about_text.custom_class))}>
           <ParallaxImage imageUrl={s.about_text.background_image} overlayColor={s.about_text.background_overlay_color} overlayOpacity={s.about_text.background_overlay_opacity} backgroundPosition={s.about_text.background_position} enabled={(s.about_text.background_fixed ?? parallaxEnabled)} />
           <AboutTextSection
             aboutText={s.about_text}
@@ -417,7 +417,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
 
       {/* ─── MAIN SERVICE ─── */}
       {hasSection('main_service') && s.main_service.title && (
-        <div id="servicios" className="relative overflow-hidden">
+        <div id="servicios" className="relative overflow-hidden" style={classGradientLayerStyle(theme, 'main_service_bg', theme.main_service_bg_color, !!s.main_service.background_image, sanitizeCssClassList(s.main_service.custom_class))}>
           <ParallaxImage imageUrl={s.main_service.background_image} overlayColor={s.main_service.background_overlay_color} overlayOpacity={s.main_service.background_overlay_opacity} backgroundPosition={s.main_service.background_position} enabled={(s.main_service.background_fixed ?? parallaxEnabled)} />
           <MainServiceSection
             mainService={s.main_service}
@@ -432,7 +432,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
 
       {/* ─── SECONDARY SERVICES ─── */}
       {hasSection('secondary_services') && s.secondary_services.items.length > 0 && (
-        <div id={hasSection('main_service') && s.main_service.title ? undefined : 'servicios'} className="relative overflow-hidden">
+        <div id={hasSection('main_service') && s.main_service.title ? undefined : 'servicios'} className="relative overflow-hidden" style={classGradientLayerStyle(theme, 'secondary_services_bg', theme.secondary_services_bg_color || theme.bg_color, !!s.secondary_services.background_image, sanitizeCssClassList(s.secondary_services.custom_class))}>
           <ParallaxImage imageUrl={s.secondary_services.background_image} overlayColor={s.secondary_services.background_overlay_color} overlayOpacity={s.secondary_services.background_overlay_opacity} backgroundPosition={s.secondary_services.background_position} enabled={(s.secondary_services.background_fixed ?? parallaxEnabled)} />
           <SecondaryServicesSection
             secondaryServices={s.secondary_services}
@@ -447,7 +447,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
 
       {/* ─── WHY CHOOSE US ─── */}
       {hasSection('why_choose_us') && s.why_choose_us.items.length > 0 && (
-        <div className="relative overflow-hidden">
+        <div className="relative overflow-hidden" style={classGradientLayerStyle(theme, 'why_choose_us_bg', theme.why_choose_us_bg_color, !!s.why_choose_us.background_image, sanitizeCssClassList(s.why_choose_us.custom_class))}>
           <ParallaxImage imageUrl={s.why_choose_us.background_image} overlayColor={s.why_choose_us.background_overlay_color} overlayOpacity={s.why_choose_us.background_overlay_opacity} backgroundPosition={s.why_choose_us.background_position} enabled={(s.why_choose_us.background_fixed ?? parallaxEnabled)} />
           <WhyChooseUsSection
             whyChooseUs={s.why_choose_us}
@@ -462,7 +462,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
 
       {/* ─── GALLERY ─── */}
       {hasSection('gallery') && galleryImages.length > 0 && (
-        <div id="galeria" className="relative overflow-hidden">
+        <div id="galeria" className="relative overflow-hidden" style={classGradientLayerStyle(theme, 'gallery_bg', theme.gallery_bg_color, !!s.gallery.background_image, sanitizeCssClassList(s.gallery.custom_class))}>
           <ParallaxImage imageUrl={s.gallery.background_image} overlayColor={s.gallery.background_overlay_color} overlayOpacity={s.gallery.background_overlay_opacity} backgroundPosition={s.gallery.background_position} enabled={(s.gallery.background_fixed ?? parallaxEnabled)} />
           <GallerySection
             gallery={s.gallery}
@@ -519,7 +519,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
 
       {/* ─── PLANS ─── */}
       {hasSection('plans') && (
-        <div className="relative overflow-hidden">
+        <div className="relative overflow-hidden" style={classGradientLayerStyle(theme, 'plans_bg', theme.plans_bg_color, !!s.plans.background_image, sanitizeCssClassList(s.plans.custom_class))}>
           <ParallaxImage imageUrl={s.plans.background_image} overlayColor={s.plans.background_overlay_color} overlayOpacity={s.plans.background_overlay_opacity} backgroundPosition={s.plans.background_position} enabled={(s.plans.background_fixed ?? parallaxEnabled)} />
           <PlansSection
             plans={s.plans}
@@ -536,7 +536,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
 
       {/* ─── TESTIMONIALS ─── */}
       {hasSection('testimonials') && s.testimonials.items.length > 0 && (
-        <div className="relative overflow-hidden">
+        <div className="relative overflow-hidden" style={classGradientLayerStyle(theme, 'testimonials_bg', theme.testimonials_bg_color, !!s.testimonials.background_image, sanitizeCssClassList(s.testimonials.custom_class))}>
           <ParallaxImage imageUrl={s.testimonials.background_image} overlayColor={s.testimonials.background_overlay_color} overlayOpacity={s.testimonials.background_overlay_opacity} backgroundPosition={s.testimonials.background_position} enabled={(s.testimonials.background_fixed ?? parallaxEnabled)} />
           <TestimonialsSection
             testimonials={s.testimonials}
@@ -563,7 +563,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
 
       {/* ─── FAQ ─── */}
       {hasSection('faq') && s.faq.items.length > 0 && (
-        <div className="relative overflow-hidden">
+        <div className="relative overflow-hidden" style={classGradientLayerStyle(theme, 'faq_bg', theme.faq_bg_color, !!s.faq.background_image, sanitizeCssClassList(s.faq.custom_class))}>
           <ParallaxImage imageUrl={s.faq.background_image} overlayColor={s.faq.background_overlay_color} overlayOpacity={s.faq.background_overlay_opacity} backgroundPosition={s.faq.background_position} enabled={(s.faq.background_fixed ?? parallaxEnabled)} />
           <FaqSection
             faq={s.faq}
@@ -577,7 +577,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
 
       {/* ─── MAP ─── */}
       {hasSection('map') && (s.map.address || s.map.map_url) && (
-        <div className="relative overflow-hidden">
+        <div className="relative overflow-hidden" style={classGradientLayerStyle(theme, 'map_bg', theme.map_bg_color, !!s.map.background_image, sanitizeCssClassList(s.map.custom_class))}>
           <ParallaxImage imageUrl={s.map.background_image} overlayColor={s.map.background_overlay_color} overlayOpacity={s.map.background_overlay_opacity} backgroundPosition={s.map.background_position} enabled={(s.map.background_fixed ?? parallaxEnabled)} />
           <MapSection
             map={s.map}
@@ -591,18 +591,20 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
 
       {/* ─── CTA ─── */}
       {hasSection('cta') && s.cta.title && (
-        <CtaSection
-          cta={s.cta}
-          logoUrl={landing.logo_url}
-          logoShape={s.header.logo_shape}
-          theme={theme}
-          ts={ts}
-          headingStyle={headingStyle}
-          bodyStyle={bodyStyle}
-          whatsapp={s.footer?.whatsapp || ''}
-          reservasUrl={reservasUrl}
-          parallax={(s.cta.background_fixed ?? parallaxEnabled)}
-        />
+        <div style={classGradientLayerStyle(theme, 'cta_bg', theme.cta_bg_color, !!s.cta.image_url, sanitizeCssClassList(s.cta.custom_class))}>
+          <CtaSection
+            cta={s.cta}
+            logoUrl={landing.logo_url}
+            logoShape={s.header.logo_shape}
+            theme={theme}
+            ts={ts}
+            headingStyle={headingStyle}
+            bodyStyle={bodyStyle}
+            whatsapp={s.footer?.whatsapp || ''}
+            reservasUrl={reservasUrl}
+            parallax={(s.cta.background_fixed ?? parallaxEnabled)}
+          />
+        </div>
       )}
 
       {/* ─── SEPARADOR CTA → FOOTER ─── */}
@@ -619,7 +621,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
 
       {/* ─── FOOTER ─── */}
       {hasSection('footer') && (
-        <div ref={footerRef} className="relative overflow-hidden">
+        <div ref={footerRef} className="relative overflow-hidden" style={classGradientLayerStyle(theme, 'footer_bg', theme.footer_bg_color, !!s.footer.background_image, footerDividerClass)}>
           <ParallaxImage imageUrl={s.footer.background_image} overlayColor={s.footer.background_overlay_color} overlayOpacity={s.footer.background_overlay_opacity} backgroundPosition={s.footer.background_position} enabled={(s.footer.background_fixed ?? parallaxEnabled)} />
           <FooterSection
             footer={s.footer}

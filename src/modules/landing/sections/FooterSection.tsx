@@ -5,7 +5,7 @@ import { BiowebLinkWatermark } from '../../../components/BiowebLinkWatermark';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
 import { sanitizeCssClassList } from '../lib/custom-code';
-import { sectionBgStyle } from '../lib/section-bg';
+import { sectionBgStyle, classPatternLayerStyle } from '../lib/section-bg';
 import { safeHref } from '../lib/url-safety';
 import { withAlphaHex } from '../../../lib/color';
 
@@ -72,7 +72,7 @@ export function FooterSection({ footer, menuItems, logoUrl, logoShape, logoSize,
   const hasCustomSubtitle = !!theme.footer_subtitle_color;
 
   return (
-    <footer className={`${customClass ? `${customClass} ` : ''}px-5 sm:px-8 lg:px-12 pt-20 pb-10`} style={{ ...(customClass ? {} : sectionBgStyle(theme, 'footer_bg', footerBgColor)), color: footerTextColor }}>
+    <footer className={`${customClass ? `${customClass} ` : ''}px-5 sm:px-8 lg:px-12 pt-20 pb-10`} style={{ ...(customClass ? (classPatternLayerStyle(theme, 'footer_bg', footerBgColor, false, customClass) ?? {}) : sectionBgStyle(theme, 'footer_bg', footerBgColor)), color: footerTextColor }}>
       <div className="max-w-6xl mx-auto">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-14">
           <div className="text-center sm:text-left">

@@ -4,7 +4,7 @@ import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
 import { whatsappLinkFor } from '../lib/landing-utils';
 import { sanitizeCssClassList } from '../lib/custom-code';
-import { sectionBgStyle } from '../lib/section-bg';
+import { sectionBgStyle, classPatternLayerStyle } from '../lib/section-bg';
 import { ParallaxImage } from '../components/ParallaxImage';
 import { withAlphaHex } from '../../../lib/color';
 
@@ -35,7 +35,7 @@ export function CtaSection({ cta, logoUrl, logoShape, theme, ts, headingStyle, b
 
   return (
     <section id="contacto" className={`${customClass ? `${customClass} ` : ''}${ts.sectionSpacing} px-5 sm:px-8 lg:px-12 relative overflow-hidden`}
-      style={customClass ? undefined : sectionBgStyle(theme, 'cta_bg', theme.cta_bg_color, !!cta.image_url)}>
+      style={customClass ? classPatternLayerStyle(theme, 'cta_bg', theme.cta_bg_color, !!cta.image_url, customClass) : sectionBgStyle(theme, 'cta_bg', theme.cta_bg_color, !!cta.image_url)}>
       {cta.image_url && (
         <ParallaxImage imageUrl={cta.image_url} backgroundPosition={cta.background_position} enabled={parallax}>
           <div className="absolute inset-0" style={{ backgroundColor: cta.overlay_color, opacity: cta.overlay_opacity / 100 }} />

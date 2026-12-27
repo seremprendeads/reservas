@@ -4,7 +4,7 @@ import type { TEMPLATE_STYLES } from '../config';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
 import { sanitizeCssClassList } from '../lib/custom-code';
-import { sectionBgStyle } from '../lib/section-bg';
+import { sectionBgStyle, classPatternLayerStyle } from '../lib/section-bg';
 import { withAlphaHex } from '../../../lib/color';
 
 type TemplateStyles = typeof TEMPLATE_STYLES['creative'];
@@ -22,7 +22,7 @@ interface GallerySectionProps {
 export function GallerySection({ gallery, galleryImages, theme, ts, headingStyle, bodyStyle, onImageClick }: GallerySectionProps) {
   const customClass = sanitizeCssClassList(gallery.custom_class);
   return (
-    <section className={`${customClass ? `${customClass} ` : ''}${ts.sectionSpacing} px-5 sm:px-8 lg:px-12`} style={customClass ? undefined : sectionBgStyle(theme, 'gallery_bg', theme.gallery_bg_color, !!gallery.background_image)}>
+    <section className={`${customClass ? `${customClass} ` : ''}${ts.sectionSpacing} px-5 sm:px-8 lg:px-12`} style={customClass ? classPatternLayerStyle(theme, 'gallery_bg', theme.gallery_bg_color, !!gallery.background_image, customClass) : sectionBgStyle(theme, 'gallery_bg', theme.gallery_bg_color, !!gallery.background_image)}>
       <div className="max-w-6xl mx-auto">
         <h2 style={{ ...headingStyle, fontWeight: 700, color: theme.gallery_title_color || undefined, fontSize: fontSize(theme.gallery_title_size), ...textStyleExtras(theme, 'gallery_title') }} className={`text-4xl sm:text-5xl tracking-tight text-center ${gallery.subtitle ? 'mb-4' : 'mb-16'}`}>
           {gallery.title || 'Galeria'}
