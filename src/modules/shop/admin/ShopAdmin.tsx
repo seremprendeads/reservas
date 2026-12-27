@@ -114,13 +114,6 @@ export function ShopAdmin() {
     setShopThemeId('');
   };
 
-  const resetShopColors = () => {
-    setShopThemeId('');
-    setBannerCfg(SHOP_BANNER_DEFAULTS);
-    setPopupCfg(SHOP_POPUP_DEFAULTS);
-    setColorsCfg(SHOP_COLORS_DEFAULTS);
-  };
-
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-end">
@@ -173,9 +166,6 @@ export function ShopAdmin() {
         <CardContent className="p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label className="text-sm font-semibold text-foreground">Colores de la tienda</label>
-            <div className="flex items-center gap-2 ml-auto">
-              <Button variant="outline" size="sm" onClick={resetShopColors} title="Restaurar valores predeterminados"><RotateCcw className="w-4 h-4" /></Button>
-            </div>
           </div>
 
           <Separator />
