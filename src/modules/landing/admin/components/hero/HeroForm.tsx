@@ -270,7 +270,7 @@ export function HeroForm({ data, onChange, triggerUpload, uploadingImage, theme,
                   alt=""
                   className={data.logo_shape === 'circle'
                     ? 'h-12 w-12 rounded-full object-cover border bg-muted/20'
-                    : 'h-12 w-auto max-w-[140px] rounded-lg object-contain border bg-muted/20 p-1'}
+                    : 'h-12 w-auto max-w-[140px] rounded-xl object-contain border bg-muted/20 p-1'}
                 />
                 <Button variant="ghost" size="sm" className="text-destructive" onClick={() => update('logo_url', null)}>
                   <Trash2 className="h-3.5 w-3.5" />
