@@ -2,6 +2,7 @@ export type HeroTemplate = 'centered' | 'image' | 'video';
 
 export interface HeroBaseData {
   logo_url: string | null;
+  logo_shape?: 'circle' | 'square';
   logo_caption: string;
   title: string;
   subtitle: string;
@@ -67,6 +68,7 @@ export const HERO_TEMPLATE_DESCRIPTIONS: Record<HeroTemplate, string> = {
 export function createDefaultHeroData(template: HeroTemplate, existing?: Partial<HeroBaseData>): HeroData {
   const base: HeroBaseData = {
     logo_url: existing?.logo_url ?? null,
+    logo_shape: existing?.logo_shape ?? 'square',
     logo_caption: existing?.logo_caption ?? '',
     title: existing?.title ?? 'Tu negocio de confianza',
     subtitle: existing?.subtitle ?? 'Descripción breve de tu negocio.',

@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react';
+import { Circle, Square, Trash2 } from 'lucide-react';
 import { Button } from '../../../../../components/ui/button';
 import { Input } from '../../../../../components/ui/input';
 import { ColorField } from '../../../../../components/ui/color-field';
@@ -265,15 +265,43 @@ export function HeroForm({ data, onChange, triggerUpload, uploadingImage, theme,
             </Button>
             {data.logo_url && (
               <>
-                <img src={data.logo_url} alt="" className="h-12 w-auto max-w-[140px] rounded-lg object-contain border bg-muted/20 p-1" />
+                <img
+                  src={data.logo_url}
+                  alt=""
+                  className={data.logo_shape === 'circle'
+                    ? 'h-12 w-12 rounded-full object-cover border bg-muted/20'
+                    : 'h-12 w-auto max-w-[140px] rounded-lg object-contain border bg-muted/20 p-1'}
+                />
                 <Button variant="ghost" size="sm" className="text-destructive" onClick={() => update('logo_url', null)}>
                   <Trash2 className="h-3.5 w-3.5" />
                 </Button>
               </>
             )}
+            <div className="flex items-center gap-1 rounded-xl border p-1">
+              <button
+                type="button"
+                title="Círculo"
+                onClick={() => update('logo_shape', 'circle')}
+                className={`flex h-9 w-9 items-center justify-center rounded-lg transition-all duration-200 ${
+                  data.logo_shape === 'circle' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted/40'
+                }`}
+              >
+                <Circle className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                title="Cuadrado"
+                onClick={() => update('logo_shape', 'square')}
+                className={`flex h-9 w-9 items-center justify-center rounded-lg transition-all duration-200 ${
+                  (data.logo_shape || 'square') === 'square' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted/40'
+                }`}
+              >
+                <Square className="h-4 w-4" />
+              </button>
+            </div>
           </div>
           <p className="text-xs text-muted-foreground mt-1.5">
-            Se muestra arriba del título. Recomendado: PNG con fondo transparente, no se recorta.
+            Se muestra arriba del título. Cuadrado: logo completo sin recortar (recomendado PNG transparente). Círculo: recorta la imagen al centro.
           </p>
         </div>
         {data.logo_url && (

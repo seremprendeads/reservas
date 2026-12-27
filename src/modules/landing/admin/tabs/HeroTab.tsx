@@ -25,6 +25,7 @@ export function HeroTab({ sections, updateSection, triggerUpload, uploadingImage
     const newData = createDefaultHeroData(template, {
       background_fixed: heroData.background_fixed,
       logo_url: heroData.logo_url,
+      logo_shape: heroData.logo_shape,
       logo_caption: heroData.logo_caption,
       title: heroData.title,
       subtitle: heroData.subtitle,
