@@ -1,5 +1,16 @@
-import { AlertCircle, Code2, Link2 } from 'lucide-react';
+import { useState } from 'react';
+import { AlertCircle, AlertTriangle, Code2, Link2, MessageCircle } from 'lucide-react';
+import { Button } from '../../../../components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '../../../../components/ui/dialog';
 import { Separator } from '../../../../components/ui/separator';
+import { whatsappLink } from '../../../subscription/lib/plans';
 import type { LandingSections } from '../../types';
 import { DEFAULT_SECTIONS } from '../../config';
 import {
@@ -65,6 +76,7 @@ function IssueMessage({ message }: { message: string }) {
 }
 
 export function AdvancedTab({ sections, updateSection }: AdvancedTabProps) {
+  const [warningOpen, setWarningOpen] = useState(true);
   const advanced = sections.advanced ?? DEFAULT_SECTIONS.advanced;
   const cssIssue = getCustomCssIssue(advanced.custom_css);
   const urlIssue = getStylesheetUrlIssue(advanced.custom_css_url);
@@ -75,6 +87,34 @@ export function AdvancedTab({ sections, updateSection }: AdvancedTabProps) {
 
   return (
     <div className="space-y-6">
+      <Dialog open={warningOpen} onOpenChange={setWarningOpen}>
+        <DialogContent className="sm:max-w-md rounded-2xl p-6">
+          <DialogHeader className="items-center text-center sm:text-center">
+            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-400">
+              <AlertTriangle className="h-6 w-6" />
+            </div>
+            <DialogTitle>Sección avanzada</DialogTitle>
+            <DialogDescription>
+              Lo que coloques acá podría cambiar el estilo de tu landing. Si no sabés qué escribir,
+              consultá con soporte antes de guardar.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:justify-center">
+            <Button asChild variant="outline">
+              <a
+                href={whatsappLink('Hola! Necesito ayuda con el modo avanzado de CSS de mi landing.')}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <MessageCircle className="h-4 w-4" />
+                Consultar soporte
+              </a>
+            </Button>
+            <Button onClick={() => setWarningOpen(false)}>Entendido, continuar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <div className="flex items-start gap-2 rounded-lg border border-primary/20 bg-primary/5 p-3">
         <Code2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
         <p className="text-xs text-muted-foreground leading-relaxed">
