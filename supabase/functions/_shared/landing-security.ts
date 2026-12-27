@@ -16,6 +16,26 @@ const MAX_DEPTH = 24;
 const MAX_ARRAY_ITEMS = 100;
 const MAX_OBJECT_KEYS = 300;
 const MAX_TEXT_LENGTH = 10_000;
+const MAX_CUSTOM_CSS_LENGTH = 20_000;
+const MAX_CUSTOM_CLASS_LENGTH = 200;
+const MAX_STYLESHEET_URL_LENGTH = 2_048;
+
+const UNSAFE_CSS_PATTERNS: Array<{ pattern: RegExp; label: string }> = [
+  { pattern: /@import\b/i, label: "@import" },
+  { pattern: /@charset\b/i, label: "@charset" },
+  { pattern: /@namespace\b/i, label: "@namespace" },
+  { pattern: /expression\s*\(/i, label: "expression()" },
+  { pattern: /javascript\s*:/i, label: "javascript:" },
+  { pattern: /vbscript\s*:/i, label: "vbscript:" },
+  { pattern: /data\s*:/i, label: "data:" },
+  { pattern: /url\s*\(/i, label: "url()" },
+  { pattern: /(?:-moz-binding|behavior)\s*:/i, label: "behavior" },
+  { pattern: /(?:image-set|cross-fade|element|src)\s*\(/i, label: "funciones externas" },
+  { pattern: /\\/, label: "secuencias de escape" },
+  { pattern: /</, label: "etiquetas HTML" },
+];
+
+const CLASS_TOKEN_RE = /^-?[_a-zA-Z][_a-zA-Z0-9-]*$/;
 
 const FONT_IDS = new Set([
   "Fraunces",
@@ -69,6 +89,7 @@ const SECTION_KEYS = new Set([
   "seo_marketing",
   "footer",
   "dividers",
+  "advanced",
 ]);
 
 const LINK_FIELDS = new Set([
@@ -180,7 +201,65 @@ function safeMapUrl(value: string): string {
   return safeUrl(match ? match[1] : value, "map");
 }
 
+function stripCssComments(css: string): string {
+  return css.replace(/\/\*[\s\S]*?(?:\*\/|$)/g, "");
+}
+
+function stripControlChars(value: string): string {
+  let out = "";
+  for (const char of value) {
+    const code = char.charCodeAt(0);
+    if (code === 9 || code === 10 || (code >= 32 && code !== 127)) out += char;
+  }
+  return out;
+}
+
+function hasWhitespaceOrControl(value: string): boolean {
+  if (/\s/.test(value)) return true;
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 31 || code === 127) return true;
+  }
+  return false;
+}
+
+function sanitizeCustomCss(raw: string): string {
+  if (!raw.trim() || raw.length > MAX_CUSTOM_CSS_LENGTH) return "";
+  const css = stripCssComments(stripControlChars(raw.replace(/\r\n?/g, "\n")));
+  for (const { pattern } of UNSAFE_CSS_PATTERNS) {
+    if (pattern.test(css)) return "";
+  }
+  return css.trim();
+}
+
+function sanitizeCssClassList(raw: string): string {
+  if (!raw || raw.length > MAX_CUSTOM_CLASS_LENGTH) return "";
+  const tokens = raw.trim().split(/\s+/).filter(Boolean);
+  const safe: string[] = [];
+  for (const token of tokens) {
+    if (CLASS_TOKEN_RE.test(token) && !safe.includes(token)) safe.push(token);
+  }
+  const joined = safe.join(" ");
+  return joined.length <= MAX_CUSTOM_CLASS_LENGTH ? joined : "";
+}
+
+function sanitizeStylesheetUrl(raw: string): string {
+  const value = raw.trim();
+  if (!value || value.length > MAX_STYLESHEET_URL_LENGTH) return "";
+  if (hasWhitespaceOrControl(value)) return "";
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password) return "";
+    return url.toString();
+  } catch {
+    return "";
+  }
+}
+
 function sanitizeString(value: string, key: string): string {
+  if (key === "custom_css") return sanitizeCustomCss(value);
+  if (key === "custom_css_url") return sanitizeStylesheetUrl(value);
+  if (key === "custom_class") return sanitizeCssClassList(value);
   if (key === "map_url") return safeMapUrl(value);
   if (key === "video_url") return safeUrl(value, "image");
   if (IMAGE_FIELDS.has(key)) return safeUrl(value, "image");

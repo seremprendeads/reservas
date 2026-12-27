@@ -7,6 +7,13 @@ import {
   TEMPLATE_STYLES,
   mergeSections,
 } from '../config';
+import {
+  getCssClassIssue,
+  getCustomCssIssue,
+  sanitizeCssClassList,
+  sanitizeCustomCss,
+  sanitizeStylesheetUrl,
+} from './custom-code';
 
 /**
  * Capa de validación para plantillas JSON.
@@ -50,6 +57,7 @@ const SECTION_KEYS = new Set<string>([
   // SECTION_DEFINITIONS porque no se muestra como sección normal del menú.
   'maintenance',
   'dividers',
+  'advanced',
 ]);
 const TEMPLATE_IDS = new Set<string>(Object.keys(TEMPLATE_STYLES));
 const FONT_IDS = new Set(AVAILABLE_FONTS.map(f => f.id));
@@ -327,6 +335,30 @@ function sanitizeScalar(value: unknown, path: string, warnings: string[]): unkno
   if (path.endsWith('custom_head_scripts') || path.endsWith('custom_body_scripts')) {
     if (value.trim()) warn(warnings, 'Se ignoraron scripts personalizados incluidos en la plantilla.');
     return '';
+  }
+
+  if (field === 'custom_css') {
+    const issue = getCustomCssIssue(value);
+    if (issue) {
+      warn(warnings, `CSS personalizado inválido en "${path}": ${issue}`);
+      return '';
+    }
+    return sanitizeCustomCss(value);
+  }
+
+  if (field === 'custom_css_url') {
+    const safe = sanitizeStylesheetUrl(value);
+    if (value.trim() && !safe) warn(warnings, `URL de hoja de estilos inválida en "${path}".`);
+    return safe;
+  }
+
+  if (field === 'custom_class') {
+    const issue = getCssClassIssue(value);
+    if (issue) {
+      warn(warnings, `Clases CSS inválidas en "${path}": ${issue}`);
+      return '';
+    }
+    return sanitizeCssClassList(value);
   }
 
   const enumValues = ENUMS[field];

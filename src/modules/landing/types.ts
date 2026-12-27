@@ -139,6 +139,7 @@ export interface LandingSections {
     /** Capa de color sobre la imagen de fondo (opacidad 0–100). Vacío = sin capa. */
     background_overlay_color?: string;
     background_overlay_opacity?: number;
+    custom_class?: string;
   };
   why_choose_us: {
     title: string;
@@ -162,6 +163,7 @@ export interface LandingSections {
     /** Capa de color sobre la imagen de fondo (opacidad 0–100). Vacío = sin capa. */
     background_overlay_color?: string;
     background_overlay_opacity?: number;
+    custom_class?: string;
   };
   testimonials: {
     title: string;
@@ -185,6 +187,7 @@ export interface LandingSections {
     /** Capa de color sobre la imagen de fondo (opacidad 0–100). Vacío = sin capa. */
     background_overlay_color?: string;
     background_overlay_opacity?: number;
+    custom_class?: string;
   };
   cta: {
     title: string;
@@ -392,6 +395,10 @@ export interface LandingSections {
       cache_ttl: string;
       cdn_enabled: boolean;
     };
+  };
+  advanced: {
+    custom_css: string;
+    custom_css_url: string;
   };
   dividers: {
     hero_about: LandingDivider;

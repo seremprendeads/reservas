@@ -130,6 +130,7 @@ export const DEFAULT_SECTIONS: LandingSections = {
       { icon: 'Palette', image_url: null, title: 'Servicio 2', description: 'Descripción del servicio' },
       { icon: 'Zap', image_url: null, title: 'Servicio 3', description: 'Descripción del servicio' },
     ],
+    custom_class: '',
   },
   why_choose_us: {
     title: '¿Por qué elegirnos?',
@@ -146,6 +147,7 @@ export const DEFAULT_SECTIONS: LandingSections = {
     subtitle: '',
     images: [],
     overlay_color: '#111827',
+    custom_class: '',
   },
   banner: {
     title: 'Tu banner',
@@ -174,6 +176,7 @@ export const DEFAULT_SECTIONS: LandingSections = {
     title: 'Preguntas frecuentes',
     subtitle: '',
     items: [],
+    custom_class: '',
   },
   cta: {
     title: '¿Listo para reservar?',
@@ -316,6 +319,10 @@ export const DEFAULT_SECTIONS: LandingSections = {
     logo_description: '',
     frases: '',
   },
+  advanced: {
+    custom_css: '',
+    custom_css_url: '',
+  },
   dividers: {
     hero_about: {
       enabled: false,
@@ -371,6 +378,7 @@ export function mergeSections(loaded: Partial<LandingSections> | null | undefine
     footer: { ...DEFAULT_SECTIONS.footer, ...src.footer },
     plans: { ...DEFAULT_SECTIONS.plans, ...src.plans },
     hero: (src.hero || DEFAULT_SECTIONS.hero) as LandingSections['hero'],
+    advanced: { ...DEFAULT_SECTIONS.advanced, ...src.advanced },
     dividers: {
       hero_about: { ...DEFAULT_SECTIONS.dividers.hero_about, ...src.dividers?.hero_about },
       cta_footer: { ...DEFAULT_SECTIONS.dividers.cta_footer, ...src.dividers?.cta_footer },

@@ -28,6 +28,7 @@ import { DividersTab } from './tabs/DividersTab';
 import { MaintenanceTab } from './tabs/MaintenanceTab';
 import { ShopInviteTab } from './tabs/ShopInviteTab';
 import { SeoMarketingTab } from './tabs/SeoMarketingTab';
+import { AdvancedTab } from './tabs/AdvancedTab';
 import { parseLandingTemplateJson } from '../lib/template-security';
 import { parseDemoTemplateJson, type DemoBlock } from '../lib/demo-template-security';
 import { ClientFormPage } from './components/ClientFormPage';
@@ -305,6 +306,9 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                 )}
                 {activeTab === 'dividers' && (
                   <DividersTab sections={sections} updateSection={updateSection} theme={theme} />
+                )}
+                {activeTab === 'advanced' && (
+                  <AdvancedTab sections={sections} updateSection={updateSection} />
                 )}
                 {activeTab === 'preset_json' && (
                   <div className="space-y-6">

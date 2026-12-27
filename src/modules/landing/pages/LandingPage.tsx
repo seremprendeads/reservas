@@ -16,6 +16,7 @@ import { supabase } from '../../../lib/supabase';
 import { getBusinessId, isLoggedIn } from '../../../lib/admin-session';
 import { DEFAULT_THEME } from '../config';
 import { normalizeImages, injectScriptsFromHtml } from '../lib/landing-utils';
+import { buildScopedCustomCss, sanitizeStylesheetUrl } from '../lib/custom-code';
 import { fontSize } from '../lib/font-size';
 import { textStyleExtras } from '../lib/text-style';
 import { useLandingData } from '../hooks/useLandingData';
@@ -284,9 +285,13 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
   }
 
   const galleryImages = normalizeImages(s.gallery.images || []).slice(0, 6);
+  const customCss = buildScopedCustomCss(s.advanced?.custom_css);
+  const customCssUrl = sanitizeStylesheetUrl(s.advanced?.custom_css_url);
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: theme.bg_color, color: theme.text_color, ...bodyStyle }}>
+    <div data-landing-root className="min-h-screen" style={{ backgroundColor: theme.bg_color, color: theme.text_color, ...bodyStyle }}>
+      {customCssUrl && <link rel="stylesheet" href={customCssUrl} />}
+      {customCss && <style data-landing-custom-css>{customCss}</style>}
       {seo.title && <title>{seo.title}</title>}
       {seo.description && <meta name="description" content={seo.description} />}
       {seo.og_image && <meta property="og:image" content={seo.og_image} />}
