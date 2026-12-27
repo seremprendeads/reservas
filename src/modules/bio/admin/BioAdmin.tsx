@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   User, Link as LinkIcon, Palette, BarChart3, QrCode, Plus, Trash2,
   GripVertical, ExternalLink, Copy, Check, Loader2, Eye, EyeOff,
-  Download, Upload, X, RotateCcw, AlertTriangle, Gift, Share2,
+  Download, Upload, X, AlertTriangle, Gift, Share2,
 } from 'lucide-react';
 import QRCode from 'qrcode';
 import { supabase } from '../../../lib/supabase';
@@ -273,34 +273,6 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
   const debouncedSave = () => {
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     saveTimerRef.current = setTimeout(saveDraft, 800);
-  };
-
-  const resetAppearance = () => {
-    if (!profileRef.current) return;
-    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    setBioThemeId('');
-    const defaults: Partial<BioProfile> = {
-      primary_color: '#059669',
-      title_color: null,
-      description_color: null,
-      social_icon_color: null,
-      text_styles: {},
-      bg_type: 'solid',
-      bg_solid_color: '#ffffff',
-      bg_gradient_from: '#f0fdf4',
-      bg_gradient_to: '#dcfce7',
-      bg_image_url: null,
-      bg_position: '50% 50%',
-      bg_opacity: 0,
-      bg_overlay_color: '#000000',
-      button_style: 'rounded',
-      button_shadow: true,
-    };
-    const next = { ...profileRef.current, ...defaults };
-    profileRef.current = next;
-    draftRef.current = { ...draftRef.current, ...defaults };
-    setProfile(next);
-    void saveDraft();
   };
 
   const uploadLogo = async (file: File) => {
@@ -995,10 +967,6 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
           {tab === 'appearance' && (
             <Card className="border-border/50">
               <CardContent className="p-6 space-y-6">
-                <div className="flex items-center gap-2">
-                  <Button variant="outline" size="sm" onClick={resetAppearance} title="Restaurar valores predeterminados" aria-label="Restaurar apariencia predeterminada"><RotateCcw className="w-4 h-4" /></Button>
-                </div>
-
                 <div>
                   <label className="text-sm font-medium text-foreground mb-3 block">Temas predefinidos</label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
