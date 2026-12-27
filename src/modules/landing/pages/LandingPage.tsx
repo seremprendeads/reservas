@@ -293,10 +293,12 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
   const customCssUrl = sanitizeStylesheetUrl(s.advanced?.custom_css_url);
   const bannerCustomClass = sanitizeCssClassList(s.banner.custom_class);
   const bannerGradient = backgroundGradient(theme, 'banner_bg', s.banner.overlay_color);
-  const heroAboutDividerGradient = theme.divider_hero_about_color || s.about.background_image
+  const aboutDividerClass = sanitizeCssClassList(s.about.custom_class);
+  const footerDividerClass = sanitizeCssClassList(s.footer.custom_class);
+  const heroAboutDividerGradient = theme.divider_hero_about_color || s.about.background_image || aboutDividerClass
     ? undefined
     : backgroundGradientSpec(theme, 'about_bg', theme.about_bg_color);
-  const ctaFooterDividerGradient = theme.divider_cta_footer_color || s.footer.background_image
+  const ctaFooterDividerGradient = theme.divider_cta_footer_color || s.footer.background_image || footerDividerClass
     ? undefined
     : backgroundGradientSpec(theme, 'footer_bg', theme.footer_bg_color);
   const popupCustomClass = sanitizeCssClassList(s.popup?.custom_class);
@@ -380,6 +382,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
           gradient={heroAboutDividerGradient}
           sectionHeight={aboutSectionHeight}
           underlayColor={theme.bg_color}
+          customClass={aboutDividerClass}
         />
       )}
 
@@ -610,6 +613,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
           gradient={ctaFooterDividerGradient}
           sectionHeight={footerSectionHeight}
           underlayColor={theme.bg_color}
+          customClass={footerDividerClass}
         />
       )}
 

@@ -24,6 +24,8 @@ interface SectionDividerProps {
   sectionHeight?: number;
   /** Fondo real detrás de la sección (raíz de la landing), para componer colores con transparencia. */
   underlayColor?: string;
+  /** Clase CSS personalizada de la sección de ABAJO (patrones como bg-cuadricula / bg-puntos). */
+  customClass?: string;
 }
 
 /**
@@ -34,7 +36,7 @@ interface SectionDividerProps {
  * que se monta sobre los últimos px de la sección anterior. Solo se pinta el
  * <path> con el color (o degradado) de la sección siguiente.
  */
-export function SectionDivider({ divider, color, gradient, sectionHeight = 0, underlayColor }: SectionDividerProps) {
+export function SectionDivider({ divider, color, gradient, sectionHeight = 0, underlayColor, customClass }: SectionDividerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const rawId = useId();
@@ -62,7 +64,7 @@ export function SectionDivider({ divider, color, gradient, sectionHeight = 0, un
   const svgHeight = height + BLEED;
 
   let vector: { x1: number; y1: number; x2: number; y2: number } | null = null;
-  if (gradient && width > 0 && sectionHeight > 0) {
+  if (!customClass && gradient && width > 0 && sectionHeight > 0) {
     const effectiveAngle = divider.flip ? -gradient.angle : gradient.angle;
     const rad = (effectiveAngle * Math.PI) / 180;
     const dirX = Math.sin(rad);
@@ -79,6 +81,11 @@ export function SectionDivider({ divider, color, gradient, sectionHeight = 0, un
     vector = { x1: start.x, y1: start.y, x2: end.x, y2: end.y };
   }
 
+  const maskSvg = customClass
+    ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${DIVIDER_VIEWBOX}" preserveAspectRatio="none"><path d="${path}" fill="#fff"${divider.flip ? ` transform="translate(${VIEWBOX_WIDTH} 0) scale(-1 1)"` : ''}/></svg>`
+    : '';
+  const maskUrl = customClass ? `url("data:image/svg+xml,${encodeURIComponent(maskSvg)}")` : undefined;
+
   return (
     <div
       ref={containerRef}
@@ -91,38 +98,63 @@ export function SectionDivider({ divider, color, gradient, sectionHeight = 0, un
         pointerEvents: 'none',
       }}
     >
-      <svg
-        viewBox={DIVIDER_VIEWBOX}
-        preserveAspectRatio="none"
-        focusable="false"
-        style={{
-          display: 'block',
-          width: '100%',
-          height: svgHeight,
-          transform: divider.flip ? 'scaleX(-1)' : undefined,
-        }}
-      >
-        {vector && gradient && (
-          <defs>
-            <linearGradient
-              id={gradientId}
-              gradientUnits="userSpaceOnUse"
-              x1={vector.x1}
-              y1={vector.y1}
-              x2={vector.x2}
-              y2={vector.y2}
-              spreadMethod="pad"
-            >
-              <stop offset="0%" stopColor={gradient.from} />
-              {gradient.mid && <stop offset="50%" stopColor={gradient.mid} />}
-              <stop offset="100%" stopColor={gradient.to} />
-            </linearGradient>
-          </defs>
-        )}
-        {underlayColor && <path d={path} fill={underlayColor} />}
-        <path d={path} fill={color} />
-        {vector && gradient && <path d={path} fill={`url(#${gradientId})`} />}
-      </svg>
+      {customClass ? (
+        <div
+          style={{
+            height: svgHeight,
+            width: '100%',
+            backgroundColor: underlayColor,
+            WebkitMaskImage: maskUrl,
+            maskImage: maskUrl,
+            WebkitMaskSize: '100% 100%',
+            maskSize: '100% 100%',
+            WebkitMaskRepeat: 'no-repeat',
+            maskRepeat: 'no-repeat',
+          }}
+        >
+          <div
+            className={customClass}
+            style={{
+              width: '100%',
+              height: '100%',
+              backgroundPositionY: `${height}px`,
+            }}
+          />
+        </div>
+      ) : (
+        <svg
+          viewBox={DIVIDER_VIEWBOX}
+          preserveAspectRatio="none"
+          focusable="false"
+          style={{
+            display: 'block',
+            width: '100%',
+            height: svgHeight,
+            transform: divider.flip ? 'scaleX(-1)' : undefined,
+          }}
+        >
+          {vector && gradient && (
+            <defs>
+              <linearGradient
+                id={gradientId}
+                gradientUnits="userSpaceOnUse"
+                x1={vector.x1}
+                y1={vector.y1}
+                x2={vector.x2}
+                y2={vector.y2}
+                spreadMethod="pad"
+              >
+                <stop offset="0%" stopColor={gradient.from} />
+                {gradient.mid && <stop offset="50%" stopColor={gradient.mid} />}
+                <stop offset="100%" stopColor={gradient.to} />
+              </linearGradient>
+            </defs>
+          )}
+          {underlayColor && <path d={path} fill={underlayColor} />}
+          <path d={path} fill={color} />
+          {vector && gradient && <path d={path} fill={`url(#${gradientId})`} />}
+        </svg>
+      )}
     </div>
   );
 }
