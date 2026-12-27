@@ -48,13 +48,12 @@ Actuá como diseñador web senior y especialista en copywriting para negocios. T
   - Branding: fondo (URL demo): [COMPLETAR]
   - Bio: avatar (URL demo): [COMPLETAR]
   - Bio: fondo (URL demo): [COMPLETAR]
-  - Galería demo (exactamente 6 URLs demo, separadas por coma): [COMPLETAR]
   - Productos demo (exactamente 3; cada uno con nombre, descripción, precio numérico, imagen principal y hasta 4 imágenes adicionales):
     1. Nombre: [COMPLETAR]; Descripción: [COMPLETAR]; Precio: [COMPLETAR]; Imagen principal: [COMPLETAR]; Imágenes adicionales: [COMPLETAR o "sin imágenes"]
     2. Nombre: [COMPLETAR]; Descripción: [COMPLETAR]; Precio: [COMPLETAR]; Imagen principal: [COMPLETAR]; Imágenes adicionales: [COMPLETAR o "sin imágenes"]
     3. Nombre: [COMPLETAR]; Descripción: [COMPLETAR]; Precio: [COMPLETAR]; Imagen principal: [COMPLETAR]; Imágenes adicionales: [COMPLETAR o "sin imágenes"]
   - Las URLs demo solo pueden ser HTTPS de `images.unsplash.com` o `images.pexels.com`.
-  - Si falta cualquiera de los datos mínimos (branding logo/fondo, Bio avatar/fondo, las 6 URLs de galería o los 3 productos con nombre, descripción, precio numérico e imagen principal), NO incluyas la propiedad `demo` en el JSON.
+  - Si falta cualquiera de los datos mínimos (branding logo/fondo, Bio avatar/fondo, 6 URLs en `Imágenes para la galería`, o los 3 productos con nombre, descripción, precio numérico e imagen principal), NO incluyas la propiedad `demo` en el JSON.
 
 - Secciones que querés en la landing (marcá sí o no):
   - Cabecera (header): sí (siempre)
@@ -171,7 +170,7 @@ No uses la misma imagen en todas las secciones salvo que el cliente haya compart
 
 Incluí una propiedad raíz `demo` solo si TODOS los datos demo están completos. Si falta cualquier dato mínimo, omití `demo` por completo (no generes el bloque con placeholders).
 
-- `demo.landing`: `logo_url` (misma URL del logo del cliente, o `null` si no tiene), `background_image_url` (misma URL de portada/fondo de cabecera, o `null` si no tiene) y `gallery` (exactamente 6 imágenes demo únicas, como strings u objetos `{ "url", "title", "description" }`). Si existe `sections.gallery`, usá las mismas 6 imágenes en `sections.gallery.images`; el sistema sincroniza la galería demo con esa sección.
+- `demo.landing`: `logo_url` (misma URL del logo del cliente, o `null` si no tiene), `background_image_url` (misma URL de portada/fondo de cabecera, o `null` si no tiene) y `gallery` (exactamente las 6 URLs de `Imágenes para la galería`, únicas, como strings u objetos `{ "url", "title", "description" }`). Solo generá el bloque `demo` si `Imágenes para la galería` tiene exactamente 6 URLs y todas son HTTPS de `images.unsplash.com` o `images.pexels.com`; si no, omití `demo`. Usá las mismas 6 imágenes en `sections.gallery.images`; el sistema sincroniza la galería demo con esa sección.
 - `demo.branding`: `logo_url` y `background_image_url` (obligatorias).
 - `demo.bio`: `avatar_url` y `bg_image_url` (obligatorias; también se acepta `background_image_url` como alias de `bg_image_url`).
 - `demo.products`: exactamente 3 objetos con `demo_key` `"demo-1"`, `"demo-2"` y `"demo-3"` (sin repetir), `name`, `description`, `price` (número, no string), `image` (imagen principal) e `images` (0 a 4 imágenes adicionales).
@@ -315,7 +314,7 @@ Condiciones finales:
 6. El JSON debe poder pegarse directamente en el constructor de BioWebLink sin errores de validación.
 7. `demo` es opcional: includilo solo si TODOS los datos demo están completos; si falta algo, omitilo por completo sin placeholders.
 8. Todas las URLs de `demo` deben ser HTTPS de `images.unsplash.com` o `images.pexels.com`; no uses otras fuentes.
-9. `demo.landing.gallery` debe tener exactamente 6 imágenes únicas y `demo.products` exactamente 3 productos con `demo_key` `demo-1`, `demo-2` y `demo-3`; si usás `sections.gallery`, sus 6 imágenes deben coincidir con la galería demo.
+9. `demo.landing.gallery` debe tener exactamente 6 imágenes únicas tomadas de `Imágenes para la galería`, y `demo.products` exactamente 3 productos con `demo_key` `demo-1`, `demo-2` y `demo-3`; si usás `sections.gallery`, sus 6 imágenes deben coincidir con la galería demo.
 
 ---
 
