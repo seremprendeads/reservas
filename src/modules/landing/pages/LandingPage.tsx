@@ -603,7 +603,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
           <FooterSection
             footer={s.footer}
             menuItems={s.header.menu_items || []}
-            logoUrl={s.header.logo_image_url || landing.logo_url}
+            logoUrl={landing.logo_url || s.header.logo_image_url}
             logoShape={s.header.logo_shape}
             logoSize={s.header.logo_size}
             slug={landing.slug}

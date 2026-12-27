@@ -73,7 +73,7 @@ export function Header({ s, theme, ts, scrolled, mobileMenuOpen, setMobileMenuOp
     ? menuTextColor
     : (theme.header_scrolled_text_color || autoHeaderTextColor(theme, mobileMenuBg));
 
-  const navLogoUrl = s.header.logo_image_url || landing.logo_url;
+  const navLogoUrl = landing.logo_url || s.header.logo_image_url;
 
   return (
     <header className={`${customClass ? `${customClass} ` : ''}${isPreview ? 'absolute' : 'fixed'} top-0 left-0 right-0 z-50 transition-all duration-200 ${scrolled ? 'shadow-[0_1px_20px_rgba(0,0,0,0.06)]' : ''} ${scrolled ? 'backdrop-blur-xl' : ''}`}
