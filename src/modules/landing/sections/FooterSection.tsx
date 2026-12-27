@@ -82,7 +82,7 @@ export function FooterSection({ footer, menuItems, logoUrl, logoShape, logoSize,
                 style={{ '--logo-scale': (logoSize || 100) / 100 } as React.CSSProperties}
                 className={
                   logoShape === 'square'
-                    ? 'h-[calc(2.5rem*var(--logo-scale,1))] sm:h-[calc(3.5rem*var(--logo-scale,1))] w-auto max-w-[220px] object-contain mb-5 mx-auto sm:mx-0'
+                    ? 'h-[calc(2.5rem*var(--logo-scale,1))] sm:h-[calc(3.5rem*var(--logo-scale,1))] w-auto max-w-[220px] rounded-2xl object-contain mb-5 mx-auto sm:mx-0'
                     : 'h-[calc(2.25rem*var(--logo-scale,1))] w-[calc(2.25rem*var(--logo-scale,1))] sm:h-[calc(2.5rem*var(--logo-scale,1))] sm:w-[calc(2.5rem*var(--logo-scale,1))] rounded-full object-cover mb-5 mx-auto sm:mx-0'
                 }
               />

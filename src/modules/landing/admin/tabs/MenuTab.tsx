@@ -57,7 +57,7 @@ export function MenuTab({ sections, updateSection, theme, updateTheme, template,
               className={cn(
                 'border bg-muted/20',
                 header.logo_shape === 'square'
-                  ? 'h-12 w-auto max-w-[140px] object-contain rounded-lg p-1'
+                  ? 'h-12 w-auto max-w-[140px] object-contain rounded-2xl p-1'
                   : 'h-12 w-12 object-cover rounded-full'
               )}
             />

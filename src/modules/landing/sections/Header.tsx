@@ -97,7 +97,7 @@ export function Header({ s, theme, ts, scrolled, mobileMenuOpen, setMobileMenuOp
                 style={{ '--logo-scale': (s.header.logo_size || 100) / 100 } as React.CSSProperties}
                 className={
                   s.header.logo_shape === 'square'
-                    ? 'h-[calc(2.5rem*var(--logo-scale,1))] sm:h-[calc(3.5rem*var(--logo-scale,1))] w-auto max-w-[220px] object-contain'
+                            ? 'h-[calc(2.5rem*var(--logo-scale,1))] sm:h-[calc(3.5rem*var(--logo-scale,1))] w-auto max-w-[220px] rounded-2xl object-contain'
                     : 'h-[calc(2.25rem*var(--logo-scale,1))] w-[calc(2.25rem*var(--logo-scale,1))] sm:h-[calc(2.5rem*var(--logo-scale,1))] sm:w-[calc(2.5rem*var(--logo-scale,1))] rounded-full object-cover'
                 }
               />

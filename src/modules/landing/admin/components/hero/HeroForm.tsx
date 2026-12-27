@@ -273,7 +273,7 @@ export function HeroForm({ data, onChange, triggerUpload, uploadingImage, theme,
                     : 'h-12 w-auto max-w-[140px] rounded-xl object-contain border bg-muted/20 p-1'}
                 />
                 <Button variant="ghost" size="sm" className="text-destructive" onClick={() => update('logo_url', null)}>
-                  <Trash2 className="h-3.5 w-3.5" />
+                  Eliminar
                 </Button>
               </>
             )}
