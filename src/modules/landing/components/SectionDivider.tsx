@@ -22,6 +22,8 @@ interface SectionDividerProps {
   gradient?: GradientSpec | null;
   /** Altura renderizada de la sección de ABAJO, para alinear el degradado. */
   sectionHeight?: number;
+  /** Fondo real detrás de la sección (raíz de la landing), para componer colores con transparencia. */
+  underlayColor?: string;
 }
 
 /**
@@ -32,7 +34,7 @@ interface SectionDividerProps {
  * que se monta sobre los últimos px de la sección anterior. Solo se pinta el
  * <path> con el color (o degradado) de la sección siguiente.
  */
-export function SectionDivider({ divider, color, gradient, sectionHeight = 0 }: SectionDividerProps) {
+export function SectionDivider({ divider, color, gradient, sectionHeight = 0, underlayColor }: SectionDividerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const rawId = useId();
@@ -117,7 +119,9 @@ export function SectionDivider({ divider, color, gradient, sectionHeight = 0 }: 
             </linearGradient>
           </defs>
         )}
-        <path d={path} fill={vector ? `url(#${gradientId})` : color} />
+        {underlayColor && <path d={path} fill={underlayColor} />}
+        <path d={path} fill={color} />
+        {vector && gradient && <path d={path} fill={`url(#${gradientId})`} />}
       </svg>
     </div>
   );

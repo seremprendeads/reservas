@@ -379,6 +379,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
           color={theme.divider_hero_about_color || theme.about_bg_color}
           gradient={heroAboutDividerGradient}
           sectionHeight={aboutSectionHeight}
+          underlayColor={theme.bg_color}
         />
       )}
 
@@ -608,6 +609,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
           color={theme.divider_cta_footer_color || theme.footer_bg_color}
           gradient={ctaFooterDividerGradient}
           sectionHeight={footerSectionHeight}
+          underlayColor={theme.bg_color}
         />
       )}
 
