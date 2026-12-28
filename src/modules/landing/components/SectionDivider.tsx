@@ -124,21 +124,40 @@ export function SectionDivider({ divider, color, gradient, sectionHeight = 0, un
   );
 
   const patternBackground = hasGradient ? { backgroundColor: 'transparent' } : undefined;
-  const patternLayer = (
+  const patternLayer = sectionHeight > 0 ? (
+    <>
+      <div
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height,
+          overflow: 'hidden',
+          transform: 'scaleY(-1)',
+        }}
+      >
+        <div
+          className={customClass}
+          style={{ width: '100%', height: sectionHeight, ...patternBackground }}
+        />
+      </div>
+      <div
+        className={customClass}
+        style={{
+          position: 'absolute',
+          top: height,
+          left: 0,
+          width: '100%',
+          height: sectionHeight,
+          ...patternBackground,
+        }}
+      />
+    </>
+  ) : (
     <div
       className={customClass}
-      style={sectionHeight > 0 ? {
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        width: '100%',
-        height: height + sectionHeight,
-        boxSizing: 'border-box',
-        borderTop: `${height}px solid transparent`,
-        backgroundOrigin: 'padding-box',
-        backgroundClip: 'border-box',
-        ...patternBackground,
-      } : {
+      style={{
         position: 'absolute',
         inset: 0,
         backgroundPositionY: `${height}px`,
