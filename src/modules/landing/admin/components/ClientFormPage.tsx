@@ -7,6 +7,32 @@ import { DIVIDER_SHAPES, DIVIDER_VIEWBOX, type DividerShapeId } from '../../lib/
 
 type HeaderDesign = 'centered' | 'image' | 'video' | 'auto';
 type DividerChoice = DividerShapeId | '';
+type PatternChoice = '' | 'bg-cuadricula' | 'bg-puntos' | 'bg-cuadricula bg-puntos';
+type DecorSectionKey =
+  | 'header'
+  | 'hero'
+  | 'about'
+  | 'about_text'
+  | 'main_service'
+  | 'secondary_services'
+  | 'why_choose_us'
+  | 'gallery'
+  | 'banner'
+  | 'shop_invite'
+  | 'testimonials'
+  | 'faq'
+  | 'cta'
+  | 'plans'
+  | 'map'
+  | 'popup'
+  | 'footer';
+
+interface SectionDecorState {
+  pattern: PatternChoice;
+  gradient: boolean;
+}
+
+type DecorState = Record<DecorSectionKey, SectionDecorState>;
 
 interface ServiceItem {
   name: string;
@@ -50,8 +76,7 @@ interface FormState {
   palette: string;
   visualStyle: string;
   headerDesign: HeaderDesign;
-  aiPatterns: boolean;
-  aiGradients: boolean;
+  decor: DecorState;
   dividers: {
     heroAbout: DividerChoice;
     ctaFooter: DividerChoice;
@@ -149,6 +174,60 @@ const SECTION_OPTIONS: { key: keyof FormState['sections']; label: string; hint?:
   { key: 'maintenance', label: 'Página en mantenimiento o construcción' },
 ];
 
+const PATTERN_OPTIONS: { value: PatternChoice; label: string }[] = [
+  { value: '', label: 'Sin textura' },
+  { value: 'bg-cuadricula', label: 'Cuadrícula' },
+  { value: 'bg-puntos', label: 'Puntos' },
+  { value: 'bg-cuadricula bg-puntos', label: 'Cuadrícula + puntos' },
+];
+
+const DECOR_SECTION_OPTIONS: { key: DecorSectionKey; label: string; gradient: boolean }[] = [
+  { key: 'header', label: 'Cabecera (header)', gradient: true },
+  { key: 'hero', label: 'Portada principal (hero)', gradient: true },
+  { key: 'about', label: 'Nosotros / presentación (about)', gradient: true },
+  { key: 'about_text', label: 'Nosotros solo texto (about_text)', gradient: true },
+  { key: 'main_service', label: 'Servicio principal (main_service)', gradient: true },
+  { key: 'secondary_services', label: 'Servicios o tratamientos (secondary_services)', gradient: true },
+  { key: 'why_choose_us', label: 'Por qué elegirnos / beneficios (why_choose_us)', gradient: true },
+  { key: 'gallery', label: 'Galería de imágenes (gallery)', gradient: true },
+  { key: 'banner', label: 'Banner promocional (banner)', gradient: true },
+  { key: 'shop_invite', label: 'Invitación a la tienda (shop_invite)', gradient: true },
+  { key: 'testimonials', label: 'Testimonios (testimonials)', gradient: true },
+  { key: 'faq', label: 'Preguntas frecuentes (faq)', gradient: true },
+  { key: 'cta', label: 'Llamada a la acción final (cta)', gradient: true },
+  { key: 'plans', label: 'Planes o paquetes (plans)', gradient: true },
+  { key: 'map', label: 'Mapa o ubicación (map)', gradient: true },
+  { key: 'popup', label: 'Popup promocional (popup)', gradient: false },
+  { key: 'footer', label: 'Pie de página (footer)', gradient: true },
+];
+
+function createDefaultDecor(): DecorState {
+  return Object.fromEntries(
+    DECOR_SECTION_OPTIONS.map(option => [option.key, { pattern: '', gradient: false }]),
+  ) as DecorState;
+}
+
+function normalizePatternChoice(value: unknown): PatternChoice {
+  return value === 'bg-cuadricula' || value === 'bg-puntos' || value === 'bg-cuadricula bg-puntos'
+    ? value
+    : '';
+}
+
+function mergeDecor(
+  saved: Partial<Record<DecorSectionKey, Partial<SectionDecorState>>> | undefined,
+  fallback: DecorState,
+): DecorState {
+  const result = { ...fallback };
+  for (const option of DECOR_SECTION_OPTIONS) {
+    const savedItem = saved?.[option.key];
+    result[option.key] = {
+      pattern: normalizePatternChoice(savedItem?.pattern),
+      gradient: option.gradient && savedItem?.gradient === true,
+    };
+  }
+  return result;
+}
+
 function createDefaultDemoProduct(): DemoProductItem {
   return {
     name: '',
@@ -205,8 +284,7 @@ function createDefaultForm(businessName?: string): FormState {
     palette: '',
     visualStyle: '',
     headerDesign: 'auto',
-    aiPatterns: true,
-    aiGradients: true,
+    decor: createDefaultDecor(),
     dividers: {
       heroAbout: '',
       ctaFooter: '',
@@ -261,6 +339,7 @@ function mergeWithDefaults(saved: Partial<FormState>, fallback: FormState): Form
   return {
     ...fallback,
     ...saved,
+    decor: mergeDecor(saved.decor, fallback.decor),
     dividers: { ...fallback.dividers, ...(saved.dividers || {}) },
     images: { ...fallback.images, ...(saved.images || {}) },
     sections: { ...fallback.sections, ...(saved.sections || {}) },
@@ -298,8 +377,13 @@ function buildFormText(form: FormState): string {
   lines.push(`- Estilo visual deseado: ${value(form.visualStyle, 'elegir automáticamente')}`);
   const headerLabel = HEADER_OPTIONS.find(option => option.value === form.headerDesign)?.title || 'Automático';
   lines.push(`- Diseño de cabecera: ${headerLabel}`);
-  lines.push(`- Texturas de fondo (cuadrícula y/o puntos): ${form.aiPatterns ? 'la IA elige en qué secciones aplicarlas según el diseño' : 'no usar'}`);
-  lines.push(`- Degradados: ${form.aiGradients ? 'la IA elige si aplica degradados de fondo y en qué secciones según el diseño' : 'no usar'}`);
+  lines.push('- Texturas de fondo (cuadrícula y/o puntos) y degradados, sección por sección (el cliente ya eligió; respetar exactamente y no agregar en otras secciones):');
+  for (const option of DECOR_SECTION_OPTIONS) {
+    const decor = form.decor[option.key];
+    const patternLabel = PATTERN_OPTIONS.find(item => item.value === decor.pattern)?.label.toLowerCase() || 'ninguna';
+    const gradientLabel = decor.gradient ? 'sí' : 'no';
+    lines.push(`  - ${option.label}: textura = ${patternLabel}; degradado = ${gradientLabel}`);
+  }
   lines.push('- Separadores entre secciones (sections.dividers):');
   lines.push(`  - Hero → Nosotros (hero_about): ${dividerLabel(form.dividers.heroAbout)}`);
   lines.push(`  - CTA → Footer (cta_footer): ${dividerLabel(form.dividers.ctaFooter)}`);
@@ -441,6 +525,10 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
 
   const updateDivider = (key: keyof FormState['dividers'], value: DividerChoice) => {
     setForm(prev => ({ ...prev, dividers: { ...prev.dividers, [key]: value } }));
+  };
+
+  const updateDecor = (key: DecorSectionKey, patch: Partial<SectionDecorState>) => {
+    setForm(prev => ({ ...prev, decor: { ...prev.decor, [key]: { ...prev.decor[key], ...patch } } }));
   };
 
   const toggleSection = (key: keyof FormState['sections']) => {
@@ -668,38 +756,45 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
           <div>
             <h4 className="text-base font-medium text-foreground">Texturas de fondo y degradados</h4>
             <p className="text-xs text-muted-foreground mt-1">
-              Dejá que la IA elija según el diseño en qué secciones usar cuadrícula, puntos o ambos, y si aplicar degradados.
+              Elegí sección por sección si querés cuadrícula, puntos o ambos, y si aplicás degradado de fondo.
             </p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="flex items-start gap-3 rounded-xl border border-border p-4 cursor-pointer hover:bg-muted/40 transition-colors">
-              <input
-                type="checkbox"
-                checked={form.aiPatterns}
-                onChange={() => update('aiPatterns', !form.aiPatterns)}
-                className="mt-0.5 h-4 w-4 accent-primary"
-              />
-              <span>
-                <span className="block text-sm font-medium text-foreground">Cuadrícula y/o puntos</span>
-                <span className="block text-xs text-muted-foreground mt-0.5">
-                  La IA elige dónde aplicarlos y si conviene usar ambos, según el diseño.
-                </span>
-              </span>
-            </label>
-            <label className="flex items-start gap-3 rounded-xl border border-border p-4 cursor-pointer hover:bg-muted/40 transition-colors">
-              <input
-                type="checkbox"
-                checked={form.aiGradients}
-                onChange={() => update('aiGradients', !form.aiGradients)}
-                className="mt-0.5 h-4 w-4 accent-primary"
-              />
-              <span>
-                <span className="block text-sm font-medium text-foreground">Degradados de fondo</span>
-                <span className="block text-xs text-muted-foreground mt-0.5">
-                  La IA elige si los usa y en qué secciones, según el diseño.
-                </span>
-              </span>
-            </label>
+          <div className="hidden sm:grid sm:grid-cols-[minmax(0,1fr)_190px_120px] gap-3 px-3 text-xs font-medium text-muted-foreground">
+            <span>Sección</span>
+            <span>Textura</span>
+            <span className="text-center">Degradado</span>
+          </div>
+          <div className="space-y-2">
+            {DECOR_SECTION_OPTIONS.map(option => {
+              const decor = form.decor[option.key];
+              return (
+                <div
+                  key={option.key}
+                  className="grid gap-3 rounded-xl border border-border p-3 sm:grid-cols-[minmax(0,1fr)_190px_120px] sm:items-center"
+                >
+                  <span className="text-sm font-medium text-foreground">{option.label}</span>
+                  <select
+                    value={decor.pattern}
+                    onChange={e => updateDecor(option.key, { pattern: e.target.value as PatternChoice })}
+                    className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20"
+                  >
+                    {PATTERN_OPTIONS.map(pattern => (
+                      <option key={pattern.value} value={pattern.value}>{pattern.label}</option>
+                    ))}
+                  </select>
+                  <label className={`flex items-center justify-center gap-2 text-xs sm:text-sm ${option.gradient ? 'cursor-pointer text-foreground' : 'cursor-not-allowed text-muted-foreground'}`}>
+                    <input
+                      type="checkbox"
+                      checked={option.gradient && decor.gradient}
+                      disabled={!option.gradient}
+                      onChange={() => updateDecor(option.key, { gradient: !decor.gradient })}
+                      className="h-4 w-4 accent-primary"
+                    />
+                    {option.gradient ? (decor.gradient ? 'Sí' : 'No') : 'No disponible'}
+                  </label>
+                </div>
+              );
+            })}
           </div>
         </CardContent>
       </Card>

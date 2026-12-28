@@ -31,9 +31,24 @@ Actuá como diseñador web senior y especialista en copywriting para negocios. T
   - [ ] Con video: video de YouTube o Vimeo como fondo.
   - [ ] Elegir automáticamente según los datos disponibles.
 
-- Texturas de fondo (cuadrícula y/o puntos): [COMPLETAR: "la IA elige en qué secciones aplicarlas según el diseño" o "no usar"]
-- Degradados: [COMPLETAR: "la IA elige si aplica degradados de fondo y en qué secciones según el diseño" o "no usar"]
-  - Si el cliente no completa estos campos, asumí que la IA elige ambos según el diseño.
+- Texturas de fondo y degradados por sección (elegí una opción de textura y sí/no para degradado en cada sección; si no marcás nada, no se usa):
+  - Cabecera (header): textura [Ninguna / Cuadrícula / Puntos / Cuadrícula + puntos]; degradado [sí / no]
+  - Portada principal (hero): textura [Ninguna / Cuadrícula / Puntos / Cuadrícula + puntos]; degradado [sí / no]
+  - Nosotros / presentación (about): textura [Ninguna / Cuadrícula / Puntos / Cuadrícula + puntos]; degradado [sí / no]
+  - Nosotros solo texto (about_text): textura [Ninguna / Cuadrícula / Puntos / Cuadrícula + puntos]; degradado [sí / no]
+  - Servicio principal (main_service): textura [Ninguna / Cuadrícula / Puntos / Cuadrícula + puntos]; degradado [sí / no]
+  - Servicios o tratamientos (secondary_services): textura [Ninguna / Cuadrícula / Puntos / Cuadrícula + puntos]; degradado [sí / no]
+  - Por qué elegirnos / beneficios (why_choose_us): textura [Ninguna / Cuadrícula / Puntos / Cuadrícula + puntos]; degradado [sí / no]
+  - Galería de imágenes (gallery): textura [Ninguna / Cuadrícula / Puntos / Cuadrícula + puntos]; degradado [sí / no]
+  - Banner promocional (banner): textura [Ninguna / Cuadrícula / Puntos / Cuadrícula + puntos]; degradado [sí / no]
+  - Invitación a la tienda (shop_invite): textura [Ninguna / Cuadrícula / Puntos / Cuadrícula + puntos]; degradado [sí / no]
+  - Testimonios (testimonials): textura [Ninguna / Cuadrícula / Puntos / Cuadrícula + puntos]; degradado [sí / no]
+  - Preguntas frecuentes (faq): textura [Ninguna / Cuadrícula / Puntos / Cuadrícula + puntos]; degradado [sí / no]
+  - Llamada a la acción final (cta): textura [Ninguna / Cuadrícula / Puntos / Cuadrícula + puntos]; degradado [sí / no]
+  - Planes o paquetes (plans): textura [Ninguna / Cuadrícula / Puntos / Cuadrícula + puntos]; degradado [sí / no]
+  - Mapa o ubicación (map): textura [Ninguna / Cuadrícula / Puntos / Cuadrícula + puntos]; degradado [sí / no]
+  - Popup promocional (popup): textura [Ninguna / Cuadrícula / Puntos / Cuadrícula + puntos]; degradado [no disponible]
+  - Pie de página (footer): textura [Ninguna / Cuadrícula / Puntos / Cuadrícula + puntos]; degradado [sí / no]
 
 - Separadores entre secciones (elegí UNA forma para cada uno, o "sin separador"):
   - Hero → Nosotros (hero_about): [Onda suave / Onda doble / Curva / Inclinado / Zigzag / Sin separador]
@@ -123,7 +138,7 @@ Actuá como diseñador web senior y especialista en copywriting para negocios. T
 
 ### OBJETIVO
 
-Crear una landing profesional, coherente y lista para publicar. La página debe verse como un sitio real del rubro indicado, no como una plantilla genérica. Usá todo el texto, los datos y las imágenes proporcionados por el cliente, respetando el diseño de cabecera, las texturas y degradados habilitados y las secciones que eligió. Si falta información, completá únicamente lo que se pueda deducir del rubro y dejá vacíos los datos, imágenes o links que el cliente cargará después desde el constructor.
+Crear una landing profesional, coherente y lista para publicar. La página debe verse como un sitio real del rubro indicado, no como una plantilla genérica. Usá todo el texto, los datos y las imágenes proporcionados por el cliente, respetando el diseño de cabecera, las texturas y degradados que eligió en cada sección y las secciones que eligió. Si falta información, completá únicamente lo que se pueda deducir del rubro y dejá vacíos los datos, imágenes o links que el cliente cargará después desde el constructor.
 
 ### REGLAS DE CONTENIDO
 
@@ -157,8 +172,8 @@ Crear una landing profesional, coherente y lista para publicar. La página debe 
 9. Incluí en `visible_sections` únicamente las secciones que el cliente pidió (más header, hero y footer). Si pidió una sección pero todavía no tiene imágenes o datos (por ejemplo galería sin fotos o mapa sin dirección), incluila con esos campos vacíos para que los complete desde el constructor. No agregues secciones que marcó como "no".
 10. Mantené una jerarquía visual clara: cabecera, presentación, beneficios, servicios, prueba social, preguntas, CTA y footer.
 11. La landing debe funcionar bien en celular y en escritorio.
-12. Texturas de fondo: si el cliente indicó "la IA elige en qué secciones aplicarlas según el diseño", elegí libremente en qué secciones usar cuadrícula, puntos o ambos según lo que mejor combine con el diseño. Aplicalas donde realmente aporten (normalmente entre 1 y 3 secciones, nunca en todas) y solo mediante el campo `custom_class` de la sección, con uno de estos valores exactos: `"bg-cuadricula"`, `"bg-puntos"` o `"bg-cuadricula bg-puntos"`. Dejá `custom_class` vacío o no lo incluyas en el resto. Si el cliente indicó "no usar", no agregues esas clases. Las texturas traen un fondo oscuro propio (#111111 o #1a1a1a): usalas solo en secciones donde el texto y las tarjetas mantengan buen contraste (por ejemplo, secciones con estilo oscuro o ajustando los colores de texto de esa sección), y evitá aplicarlas sobre secciones con imagen de fondo.
-13. Degradados: si el cliente indicó "la IA elige si aplica degradados de fondo y en qué secciones según el diseño", decidí si usarlos y en qué secciones aportan (normalmente entre 1 y 3, nunca en todas), usando solo las claves de degradado permitidas en `theme` o en `sections.hero`. Elegí colores de la misma paleta y verificá que el texto mantenga contraste; si combinás una textura con un degradado en la misma sección, comprobá que el resultado no se vea recargado. Si el cliente indicó "no usar", no actives ninguna clave `_gradient_enabled` ni `background_gradient_enabled`.
+12. Texturas de fondo: aplicá exactamente la textura que el cliente eligió para cada sección en los DATOS DEL CLIENTE. No elijas otras secciones ni otras texturas. Usala solo mediante el campo `custom_class` de la sección, con uno de estos valores exactos: `"bg-cuadricula"` (cuadrícula), `"bg-puntos"` (puntos) o `"bg-cuadricula bg-puntos"` (ambas). En las secciones marcadas como "sin textura", dejá `custom_class` vacío o no lo incluyas. Las texturas traen un fondo oscuro propio (#111111 o #1a1a1a): respetá la elección del cliente y ajustá los colores de texto de esa sección si hace falta para mantener buen contraste; evitá aplicarlas sobre secciones con imagen de fondo salvo que el cliente lo haya pedido expresamente.
+13. Degradados: activá degradados de fondo únicamente en las secciones donde el cliente eligió "degradado = sí" en los DATOS DEL CLIENTE. No actives degradados en las demás secciones ni elijas secciones extra. Usá solo las claves de degradado permitidas en `theme` o en `sections.hero`, elegí colores de la misma paleta y verificá que el texto mantenga contraste; si combinás una textura con un degradado en la misma sección, comprobá que el resultado no se vea recargado.
 
 ### MAPEO DE IMÁGENES
 
@@ -340,13 +355,13 @@ Condiciones finales:
 7. `demo` es opcional: includilo solo si TODOS los datos demo están completos; si falta algo, omitilo por completo sin placeholders.
 8. Todas las URLs de `demo` deben ser HTTPS de `images.unsplash.com` o `images.pexels.com`; no uses otras fuentes.
 9. `demo.landing.gallery` debe tener exactamente 6 imágenes únicas tomadas de `Imágenes para la galería`, y `demo.products` exactamente 3 productos con `demo_key` `demo-1`, `demo-2` y `demo-3`; si usás `sections.gallery`, sus 6 imágenes deben coincidir con la galería demo.
-10. Si el cliente habilitó las texturas y/o los degradados, elegilos libremente según las reglas de diseño; si los marcó como "no usar", no agregues `bg-cuadricula`/`bg-puntos` ni actives claves de degradado.
+10. Aplicá las texturas y los degradados exactamente en las secciones que el cliente eligió; no agregues `bg-cuadricula`/`bg-puntos` ni actives claves de degradado en las secciones marcadas como "sin textura" o "degradado = no".
 
 ---
 
 ## EJEMPLO MÍNIMO DE REFERENCIA
 
-No copies este ejemplo literalmente. Usalo solo para recordar la forma del JSON (no incluye texturas ni degradados para mantenerlo mínimo; agregalos solo según las reglas de diseño):
+No copies este ejemplo literalmente. Usalo solo para recordar la forma del JSON (no incluye texturas ni degradados para mantenerlo mínimo; agregalos solo en las secciones elegidas por el cliente):
 
 ```json
 {
