@@ -191,21 +191,6 @@ export function AdvancedTab({ sections, updateSection }: AdvancedTabProps) {
         )}
       </div>
 
-      {advanced.custom_css?.trim() && (
-        <details className="rounded-lg border border-border p-3">
-          <summary className="cursor-pointer text-xs font-medium text-foreground">
-            CSS personalizado guardado (solo lectura)
-          </summary>
-          <textarea
-            rows={8}
-            readOnly
-            spellCheck={false}
-            value={advanced.custom_css}
-            className="mt-2 w-full px-3 py-2 text-xs font-mono rounded-lg border border-border bg-muted/40 text-muted-foreground cursor-default resize-y"
-          />
-        </details>
-      )}
-
       <Separator />
 
       <div className="space-y-4">

@@ -43,7 +43,7 @@ export const ADMIN_TABS: { id: AdminTab; label: string; icon: typeof Sparkles }[
   { id: 'footer', label: 'Footer', icon: Phone },
   { id: 'design', label: 'Diseño', icon: Palette },
   { id: 'dividers', label: 'Separadores', icon: Waves },
-  { id: 'advanced', label: 'CSS Avanzado', icon: Code2 },
+  { id: 'advanced', label: 'Texturas de fondo', icon: Code2 },
   { id: 'preset_json', label: 'Plantilla JSON', icon: FileJson },
   // Pestaña oculta: solo se accede desde el botón de Plantilla JSON.
   { id: 'formulario_ia', label: 'Formulario para IA', icon: FileText },
