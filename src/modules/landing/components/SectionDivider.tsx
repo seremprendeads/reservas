@@ -137,6 +137,7 @@ export function SectionDivider({ divider, color, gradient, sectionHeight = 0, un
         position: 'relative',
         zIndex: 1,
         marginTop: -height,
+        marginBottom: -BLEED,
         lineHeight: 0,
         pointerEvents: 'none',
       }}
