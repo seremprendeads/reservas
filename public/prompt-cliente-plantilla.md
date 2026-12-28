@@ -3,7 +3,7 @@
 ## Cómo usarlo
 
 1. Copiá todo el texto de este archivo.
-2. Completá los campos de la sección **DATOS DEL CLIENTE**, incluido el diseño de cabecera, los separadores entre secciones y las secciones que querés.
+2. Completá los campos de la sección **DATOS DEL CLIENTE**, incluido el diseño de cabecera, las texturas y degradados, los separadores entre secciones y las secciones que querés.
 3. Si tenés imágenes subidas a un lugar público, pegá sus URLs HTTPS. Si no las tenés, dejá "sin imagen": el JSON quedará con esos campos vacíos para que subas las imágenes después desde el constructor.
 4. Si elegís cabecera con video y todavía no tenés el link, dejalo vacío: lo pegás después desde el constructor.
 5. Pegalo en ChatGPT, Claude o la IA que uses.
@@ -30,6 +30,10 @@ Actuá como diseñador web senior y especialista en copywriting para negocios. T
   - [ ] Imagen al costado: texto a la izquierda e imagen a la derecha.
   - [ ] Con video: video de YouTube o Vimeo como fondo.
   - [ ] Elegir automáticamente según los datos disponibles.
+
+- Texturas de fondo (cuadrícula y/o puntos): [COMPLETAR: "la IA elige en qué secciones aplicarlas según el diseño" o "no usar"]
+- Degradados: [COMPLETAR: "la IA elige si aplica degradados de fondo y en qué secciones según el diseño" o "no usar"]
+  - Si el cliente no completa estos campos, asumí que la IA elige ambos según el diseño.
 
 - Separadores entre secciones (elegí UNA forma para cada uno, o "sin separador"):
   - Hero → Nosotros (hero_about): [Onda suave / Onda doble / Curva / Inclinado / Zigzag / Sin separador]
@@ -119,7 +123,7 @@ Actuá como diseñador web senior y especialista en copywriting para negocios. T
 
 ### OBJETIVO
 
-Crear una landing profesional, coherente y lista para publicar. La página debe verse como un sitio real del rubro indicado, no como una plantilla genérica. Usá todo el texto, los datos y las imágenes proporcionados por el cliente, respetando el diseño de cabecera y las secciones que eligió. Si falta información, completá únicamente lo que se pueda deducir del rubro y dejá vacíos los datos, imágenes o links que el cliente cargará después desde el constructor.
+Crear una landing profesional, coherente y lista para publicar. La página debe verse como un sitio real del rubro indicado, no como una plantilla genérica. Usá todo el texto, los datos y las imágenes proporcionados por el cliente, respetando el diseño de cabecera, las texturas y degradados habilitados y las secciones que eligió. Si falta información, completá únicamente lo que se pueda deducir del rubro y dejá vacíos los datos, imágenes o links que el cliente cargará después desde el constructor.
 
 ### REGLAS DE CONTENIDO
 
@@ -134,6 +138,7 @@ Crear una landing profesional, coherente y lista para publicar. La página debe 
 9. No incluyas scripts, HTML, CSS, iframes ni código ejecutable dentro del JSON.
 10. No agregues campos de tracking, píxeles ni scripts personalizados.
 11. Respetá el diseño de cabecera elegido por el cliente y las secciones marcadas como "sí". No agregues secciones que marcó como "no".
+12. No incluyas CSS personalizado para lograr las texturas: las texturas solo se aplican con las clases predefinidas permitidas en `custom_class`, según las reglas de diseño.
 
 ### REGLAS DE DISEÑO
 
@@ -152,6 +157,8 @@ Crear una landing profesional, coherente y lista para publicar. La página debe 
 9. Incluí en `visible_sections` únicamente las secciones que el cliente pidió (más header, hero y footer). Si pidió una sección pero todavía no tiene imágenes o datos (por ejemplo galería sin fotos o mapa sin dirección), incluila con esos campos vacíos para que los complete desde el constructor. No agregues secciones que marcó como "no".
 10. Mantené una jerarquía visual clara: cabecera, presentación, beneficios, servicios, prueba social, preguntas, CTA y footer.
 11. La landing debe funcionar bien en celular y en escritorio.
+12. Texturas de fondo: si el cliente indicó "la IA elige en qué secciones aplicarlas según el diseño", elegí libremente en qué secciones usar cuadrícula, puntos o ambos según lo que mejor combine con el diseño. Aplicalas donde realmente aporten (normalmente entre 1 y 3 secciones, nunca en todas) y solo mediante el campo `custom_class` de la sección, con uno de estos valores exactos: `"bg-cuadricula"`, `"bg-puntos"` o `"bg-cuadricula bg-puntos"`. Dejá `custom_class` vacío o no lo incluyas en el resto. Si el cliente indicó "no usar", no agregues esas clases. Las texturas traen un fondo oscuro propio (#111111 o #1a1a1a): usalas solo en secciones donde el texto y las tarjetas mantengan buen contraste (por ejemplo, secciones con estilo oscuro o ajustando los colores de texto de esa sección), y evitá aplicarlas sobre secciones con imagen de fondo.
+13. Degradados: si el cliente indicó "la IA elige si aplica degradados de fondo y en qué secciones según el diseño", decidí si usarlos y en qué secciones aportan (normalmente entre 1 y 3, nunca en todas), usando solo las claves de degradado permitidas en `theme` o en `sections.hero`. Elegí colores de la misma paleta y verificá que el texto mantenga contraste; si combinás una textura con un degradado en la misma sección, comprobá que el resultado no se vea recargado. Si el cliente indicó "no usar", no actives ninguna clave `_gradient_enabled` ni `background_gradient_enabled`.
 
 ### MAPEO DE IMÁGENES
 
@@ -223,8 +230,10 @@ El ejemplo es solo de forma: `demo.landing.gallery` debe tener exactamente 6 im�
 
 Usá únicamente estas secciones. No inventes nombres de secciones ni campos fuera de esta estructura.
 
+Todas las secciones de la landing (excepto `maintenance` y `dividers`) aceptan además `custom_class`, pero solo podés usar las clases de textura permitidas: `"bg-cuadricula"`, `"bg-puntos"` o `"bg-cuadricula bg-puntos"` (o dejarlo vacío). No uses `custom_class` para ninguna otra clase.
+
 - `header`: `menu_items` (`label`, `href`), `cta_text`, `logo_title`, `logo_description`, `logo_image_url`, `logo_shape`, `logo_size`, `background_image`, `background_fixed`, `background_position`
-- `hero`: `hero_template`, `logo_url`, `logo_caption`, `title`, `subtitle`, `description`, `primary_button_text`, `primary_button_url`, `secondary_button_text`, `secondary_button_url`, `background_color`, `background_image`, `background_fixed`, `background_position`, `cover_image`, `cover_position`, `video_url`, `overlay_opacity`, `logo_caption_size`, `logo_caption_color`, `title_size`, `title_color`, `subtitle_size`, `subtitle_color`, `description_size`, `description_color`
+- `hero`: `hero_template`, `logo_url`, `logo_caption`, `title`, `subtitle`, `description`, `primary_button_text`, `primary_button_url`, `secondary_button_text`, `secondary_button_url`, `background_color`, `background_gradient_enabled`, `background_gradient_from_color`, `background_gradient_mid_color`, `background_gradient_to_color`, `background_gradient_angle`, `background_image`, `background_fixed`, `background_position`, `cover_image`, `cover_position`, `video_url`, `overlay_opacity`, `logo_caption_size`, `logo_caption_color`, `title_size`, `title_color`, `subtitle_size`, `subtitle_color`, `description_size`, `description_color`
 - `about`: `title`, `subtitle`, `description`, `image_url`, `alignment`, `image_position`, `background_image`, `background_fixed`, `background_position`, `background_overlay_color`, `background_overlay_opacity`
 - `about_text`: `title`, `subtitle`, `text`, `alignment`, `image_url`, `image_position`, `background_image`, `background_fixed`, `background_position`, `background_overlay_color`, `background_overlay_opacity`
 - `main_service`: `icon`, `title`, `subtitle`, `description`, `image_url`, `background_image`, `background_fixed`, `background_position`, `background_overlay_color`, `background_overlay_opacity`
@@ -259,6 +268,7 @@ No incluyas `seo_marketing` salvo que el cliente lo pida expresamente.
 - `dividers.*.enabled` y `dividers.*.flip`: `true` o `false`.
 - Iconos permitidos: `Star`, `Wrench`, `Palette`, `Zap`, `Shield`, `Clock`, `Heart`, `Award`, `CheckCircle`, `Globe`, `Phone`, `Mail`, `MapPin`, `Users`, `TrendingUp`, `Target`, `Smile`, `Coffee`, `BookOpen`, `Camera`, `Music`, `Scissors`, `Dumbbell`, `Leaf`, `Sun`, `Moon`, `Droplets`, `Flame`, `Sparkles`, `Crown`, `Gem`, `Diamond`, `Triangle`, `Circle`, `Square`, `Hexagon`, `Pentagon`, `Instagram`, `Facebook`, `ExternalLink`.
 - `visible_sections` solo puede contener: `header`, `hero`, `about`, `about_text`, `main_service`, `secondary_services`, `why_choose_us`, `gallery`, `banner`, `shop_invite`, `testimonials`, `faq`, `cta`, `plans`, `map`, `popup`, `maintenance`, `seo_marketing`, `footer`.
+- `custom_class`: `""`, `"bg-cuadricula"`, `"bg-puntos"` o `"bg-cuadricula bg-puntos"` (solo en las secciones indicadas arriba; no en `maintenance` ni en `dividers`).
 
 ### COLORES Y TIPOGRAFÍA
 
@@ -278,6 +288,12 @@ También podés usar variantes por sección con estos sufijos:
 - `plans_title_color`, `plans_text_color`
 - `gallery_title_color`, `gallery_subtitle_color`, `gallery_text_color`
 - `footer_title_color`, `footer_subtitle_color`
+
+Degradados de fondo en `theme`: activalos con `<base>_gradient_enabled: "1"` y definí `<base>_gradient_from` y `<base>_gradient_to` (HEX), con `<base>_gradient_mid` opcional (HEX) y `<base>_gradient_angle` (grados como string, de `"0"` a `"360"`). Las bases permitidas son: `header_bg`, `about_bg`, `about_text_bg`, `main_service_bg`, `secondary_services_bg`, `why_choose_us_bg`, `gallery_bg`, `banner_bg`, `shop_invite_bg`, `testimonials_bg`, `faq_bg`, `cta_bg`, `plans_bg`, `map_bg` y `footer_bg`.
+
+Degradados permitidos en `sections.hero`:
+- Fondo: `background_gradient_enabled` (`true`/`false`), `background_gradient_from_color`, `background_gradient_mid_color` y `background_gradient_to_color` (HEX), y `background_gradient_angle` (número de 0 a 360).
+- Título (opcional): en `theme`, `hero_title_gradient_enabled: "1"`, `hero_title_gradient_from`, `hero_title_gradient_mid` y `hero_title_gradient_to` (HEX), y `hero_title_gradient_angle` (grados como string). Usalo solo si el título mantiene buen contraste.
 
 Usá colores HEX cuando sea posible. No uses `url()`, `expression()` ni valores CSS ejecutables.
 
@@ -324,12 +340,13 @@ Condiciones finales:
 7. `demo` es opcional: includilo solo si TODOS los datos demo están completos; si falta algo, omitilo por completo sin placeholders.
 8. Todas las URLs de `demo` deben ser HTTPS de `images.unsplash.com` o `images.pexels.com`; no uses otras fuentes.
 9. `demo.landing.gallery` debe tener exactamente 6 imágenes únicas tomadas de `Imágenes para la galería`, y `demo.products` exactamente 3 productos con `demo_key` `demo-1`, `demo-2` y `demo-3`; si usás `sections.gallery`, sus 6 imágenes deben coincidir con la galería demo.
+10. Si el cliente habilitó las texturas y/o los degradados, elegilos libremente según las reglas de diseño; si los marcó como "no usar", no agregues `bg-cuadricula`/`bg-puntos` ni actives claves de degradado.
 
 ---
 
 ## EJEMPLO MÍNIMO DE REFERENCIA
 
-No copies este ejemplo literalmente. Usalo solo para recordar la forma del JSON:
+No copies este ejemplo literalmente. Usalo solo para recordar la forma del JSON (no incluye texturas ni degradados para mantenerlo mínimo; agregalos solo según las reglas de diseño):
 
 ```json
 {

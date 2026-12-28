@@ -50,6 +50,8 @@ interface FormState {
   palette: string;
   visualStyle: string;
   headerDesign: HeaderDesign;
+  aiPatterns: boolean;
+  aiGradients: boolean;
   dividers: {
     heroAbout: DividerChoice;
     ctaFooter: DividerChoice;
@@ -203,6 +205,8 @@ function createDefaultForm(businessName?: string): FormState {
     palette: '',
     visualStyle: '',
     headerDesign: 'auto',
+    aiPatterns: true,
+    aiGradients: true,
     dividers: {
       heroAbout: '',
       ctaFooter: '',
@@ -294,6 +298,8 @@ function buildFormText(form: FormState): string {
   lines.push(`- Estilo visual deseado: ${value(form.visualStyle, 'elegir automáticamente')}`);
   const headerLabel = HEADER_OPTIONS.find(option => option.value === form.headerDesign)?.title || 'Automático';
   lines.push(`- Diseño de cabecera: ${headerLabel}`);
+  lines.push(`- Texturas de fondo (cuadrícula y/o puntos): ${form.aiPatterns ? 'la IA elige en qué secciones aplicarlas según el diseño' : 'no usar'}`);
+  lines.push(`- Degradados: ${form.aiGradients ? 'la IA elige si aplica degradados de fondo y en qué secciones según el diseño' : 'no usar'}`);
   lines.push('- Separadores entre secciones (sections.dividers):');
   lines.push(`  - Hero → Nosotros (hero_about): ${dividerLabel(form.dividers.heroAbout)}`);
   lines.push(`  - CTA → Footer (cta_footer): ${dividerLabel(form.dividers.ctaFooter)}`);
@@ -653,6 +659,47 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
                 </button>
               );
             })}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-6 space-y-4">
+          <div>
+            <h4 className="text-base font-medium text-foreground">Texturas de fondo y degradados</h4>
+            <p className="text-xs text-muted-foreground mt-1">
+              Dejá que la IA elija según el diseño en qué secciones usar cuadrícula, puntos o ambos, y si aplicar degradados.
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="flex items-start gap-3 rounded-xl border border-border p-4 cursor-pointer hover:bg-muted/40 transition-colors">
+              <input
+                type="checkbox"
+                checked={form.aiPatterns}
+                onChange={() => update('aiPatterns', !form.aiPatterns)}
+                className="mt-0.5 h-4 w-4 accent-primary"
+              />
+              <span>
+                <span className="block text-sm font-medium text-foreground">Cuadrícula y/o puntos</span>
+                <span className="block text-xs text-muted-foreground mt-0.5">
+                  La IA elige dónde aplicarlos y si conviene usar ambos, según el diseño.
+                </span>
+              </span>
+            </label>
+            <label className="flex items-start gap-3 rounded-xl border border-border p-4 cursor-pointer hover:bg-muted/40 transition-colors">
+              <input
+                type="checkbox"
+                checked={form.aiGradients}
+                onChange={() => update('aiGradients', !form.aiGradients)}
+                className="mt-0.5 h-4 w-4 accent-primary"
+              />
+              <span>
+                <span className="block text-sm font-medium text-foreground">Degradados de fondo</span>
+                <span className="block text-xs text-muted-foreground mt-0.5">
+                  La IA elige si los usa y en qué secciones, según el diseño.
+                </span>
+              </span>
+            </label>
           </div>
         </CardContent>
       </Card>
