@@ -9,6 +9,7 @@ import { cssGradient } from '../../lib/section-bg';
 import { safeHref } from '../../lib/url-safety';
 import { ParallaxImage } from '../../components/ParallaxImage';
 import { withAlphaHex } from '../../../../lib/color';
+import { HeroLogoCaption } from './HeroLogoCaption';
 
 type TemplateStyles = typeof TEMPLATE_STYLES['creative'];
 
@@ -58,12 +59,10 @@ export function HeroImage({ data, theme, ts, headingStyle, bodyStyle, handleSmoo
           {/* TEXTO */}
           <div className="text-center sm:text-left lg:col-start-1 lg:row-start-1 lg:self-end">
             {data.logo_url && (
-              <div className="mb-6 flex flex-col items-center sm:items-start gap-2">
+              <div className="mb-4 flex flex-col items-center sm:items-start gap-4">
                 <img src={data.logo_url} alt="" className={data.logo_shape === 'circle' ? 'h-12 w-12 sm:h-14 sm:w-14 rounded-full object-cover' : 'h-12 sm:h-14 w-auto max-w-[200px] rounded-2xl object-contain'} />
                 {data.logo_caption && (
-                  <span style={{ ...bodyStyle, color: data.logo_caption_color || (hasBgImage ? 'rgba(255,255,255,0.5)' : '#888888'), fontSize: data.logo_caption_size ? `${data.logo_caption_size}px` : undefined, fontWeight: data.logo_caption_weight || undefined, fontStyle: data.logo_caption_italic ? 'italic' : undefined, textTransform: (data.logo_caption_transform as React.CSSProperties['textTransform']) || undefined }} className="text-xs sm:text-sm tracking-wide">
-                    {data.logo_caption}
-                  </span>
+                  <HeroLogoCaption data={data} theme={theme} bodyStyle={bodyStyle} defaultColor={hasBgImage ? 'rgba(255,255,255,0.5)' : '#888888'} />
                 )}
               </div>
             )}

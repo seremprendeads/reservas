@@ -9,6 +9,7 @@ import { safeHref } from '../../lib/url-safety';
 import { ParallaxImage } from '../../components/ParallaxImage';
 import type { TEMPLATE_STYLES } from '../../config';
 import { extractVideoEmbedUrl, isValidVideoUrl } from './helpers';
+import { HeroLogoCaption } from './HeroLogoCaption';
 
 type TemplateStyles = typeof TEMPLATE_STYLES['creative'];
 
@@ -54,12 +55,10 @@ export function HeroVideo({ data, theme, headingStyle, bodyStyle, handleSmoothSc
         )}
         <div className="relative z-10 max-w-5xl mx-auto text-center px-6 sm:px-8">
           {data.logo_url && (
-            <div className="mb-6 flex flex-col items-center gap-2">
+            <div className="mb-4 flex flex-col items-center gap-4">
               <img src={data.logo_url} alt="" className={data.logo_shape === 'circle' ? 'h-12 w-12 sm:h-16 sm:w-16 rounded-full object-cover' : 'h-12 sm:h-16 w-auto max-w-[220px] rounded-2xl object-contain'} />
               {data.logo_caption && (
-                <span style={{ ...bodyStyle, color: data.logo_caption_color || 'rgba(255,255,255,0.5)', fontSize: data.logo_caption_size ? `${data.logo_caption_size}px` : undefined, fontWeight: data.logo_caption_weight || undefined, fontStyle: data.logo_caption_italic ? 'italic' : undefined, textTransform: (data.logo_caption_transform as React.CSSProperties['textTransform']) || undefined }} className="text-xs sm:text-sm tracking-wide">
-                  {data.logo_caption}
-                </span>
+                <HeroLogoCaption data={data} theme={theme} bodyStyle={bodyStyle} defaultColor="rgba(255,255,255,0.5)" />
               )}
             </div>
           )}
