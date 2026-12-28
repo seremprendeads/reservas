@@ -413,6 +413,8 @@ export interface LandingSections {
   advanced: {
     custom_css: string;
     custom_css_url: string;
+    pattern_grid_color: string;
+    pattern_dots_color: string;
   };
   dividers: {
     hero_about: LandingDivider;

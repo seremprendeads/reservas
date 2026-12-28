@@ -42,6 +42,7 @@ import { ParallaxImage } from '../components/ParallaxImage';
 import { Header } from '../sections/Header';
 import { SectionDivider } from '../components/SectionDivider';
 import { backgroundGradient, backgroundGradientSpec, classGradientLayerStyle } from '../lib/section-bg';
+import { PATTERN_PRESET_CSS, patternCssVars } from '../lib/patterns';
 import { useElementHeight } from '../hooks/useElementHeight';
 
 import { useModuleAccess, ModuleBlockedScreen } from '../../subscription';
@@ -302,11 +303,13 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
     ? undefined
     : backgroundGradientSpec(theme, 'footer_bg', theme.footer_bg_color);
   const popupCustomClass = sanitizeCssClassList(s.popup?.custom_class);
+  const patternVars = patternCssVars(s.advanced?.pattern_grid_color, s.advanced?.pattern_dots_color);
 
   return (
-    <div data-landing-root className="min-h-screen" style={{ backgroundColor: theme.bg_color, color: theme.text_color, ...bodyStyle }}>
+    <div data-landing-root className="min-h-screen" style={{ backgroundColor: theme.bg_color, color: theme.text_color, ...bodyStyle, ...patternVars }}>
       {customCssUrl && <link rel="stylesheet" href={customCssUrl} />}
       {customCss && <style data-landing-custom-css>{customCss}</style>}
+      <style data-landing-pattern-css>{PATTERN_PRESET_CSS}</style>
       {seo.title && <title>{seo.title}</title>}
       {seo.description && <meta name="description" content={seo.description} />}
       {seo.og_image && <meta property="og:image" content={seo.og_image} />}

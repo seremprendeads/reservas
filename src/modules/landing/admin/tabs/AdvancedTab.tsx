@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertCircle, AlertTriangle, Code2, Link2, MessageCircle } from 'lucide-react';
+import { AlertCircle, AlertTriangle, Code2, Link2, Lock, MessageCircle } from 'lucide-react';
 import { Button } from '../../../../components/ui/button';
 import {
   Dialog,
@@ -13,14 +13,15 @@ import { Separator } from '../../../../components/ui/separator';
 import { whatsappLink } from '../../../subscription/lib/plans';
 import type { LandingSections } from '../../types';
 import { DEFAULT_SECTIONS } from '../../config';
+import { MAX_STYLESHEET_URL_LENGTH, getStylesheetUrlIssue } from '../../lib/custom-code';
 import {
-  MAX_CUSTOM_CSS_LENGTH,
-  MAX_CUSTOM_CLASS_LENGTH,
-  MAX_STYLESHEET_URL_LENGTH,
-  getCssClassIssue,
-  getCustomCssIssue,
-  getStylesheetUrlIssue,
-} from '../../lib/custom-code';
+  DEFAULT_PATTERN_DOTS_COLOR,
+  DEFAULT_PATTERN_GRID_COLOR,
+  PATTERN_DOTS_CLASS,
+  PATTERN_GRID_CLASS,
+  PATTERN_PRESET_CSS,
+} from '../../lib/patterns';
+import { SectionColorField } from '../components/SectionColorField';
 
 interface AdvancedTabProps {
   sections: LandingSections;
@@ -78,11 +79,17 @@ function IssueMessage({ message }: { message: string }) {
 export function AdvancedTab({ sections, updateSection }: AdvancedTabProps) {
   const [warningOpen, setWarningOpen] = useState(true);
   const advanced = sections.advanced ?? DEFAULT_SECTIONS.advanced;
-  const cssIssue = getCustomCssIssue(advanced.custom_css);
   const urlIssue = getStylesheetUrlIssue(advanced.custom_css_url);
 
   const patchAdvanced = (changes: Partial<LandingSections['advanced']>) => {
     updateSection('advanced', { ...advanced, ...changes });
+  };
+
+  const togglePattern = (key: ClassTarget, patternClass: string, checked: boolean) => {
+    const current = (sections[key]?.custom_class ?? '').trim().split(/\s+/).filter(Boolean);
+    const rest = current.filter(token => token !== patternClass);
+    const next = checked ? [...rest, patternClass] : rest;
+    updateSection(key, { ...sections[key], custom_class: next.join(' ') });
   };
 
   return (
@@ -125,26 +132,39 @@ export function AdvancedTab({ sections, updateSection }: AdvancedTabProps) {
       </div>
 
       <div className="space-y-2">
-        <label htmlFor="advanced-custom-css" className="block text-sm font-medium text-foreground">
-          CSS personalizado
+        <label htmlFor="advanced-custom-css" className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+          <Lock className="h-4 w-4" />
+          CSS de patrones (guardado y bloqueado)
         </label>
         <textarea
           id="advanced-custom-css"
-          rows={10}
+          rows={18}
+          readOnly
           spellCheck={false}
-          value={advanced.custom_css}
-          onChange={e => patchAdvanced({ custom_css: e.target.value })}
-          placeholder={'.bg-cuadricula {\n  background-color: #111111;\n}\n\n.bg-puntos {\n  background-color: #242424;\n}'}
-          className="w-full px-3 py-2 text-xs font-mono rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/30 resize-y"
+          value={PATTERN_PRESET_CSS}
+          className="w-full px-3 py-2 text-xs font-mono rounded-lg border border-border bg-muted/40 text-muted-foreground cursor-default resize-y"
         />
-        {cssIssue ? (
-          <IssueMessage message={cssIssue} />
-        ) : (
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            Máximo {MAX_CUSTOM_CSS_LENGTH.toLocaleString('es-AR')} caracteres. Definí tus clases acá y
-            asignalas a una sección más abajo.
-          </p>
-        )}
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          Este código ya está aplicado y protegido para no romper el diseño. Para cambiar los colores
+          de cuadrícula y puntos usá los controles de abajo.
+        </p>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <SectionColorField
+          label="Color de cuadrícula"
+          value={advanced.pattern_grid_color}
+          fallback={DEFAULT_PATTERN_GRID_COLOR}
+          onChange={v => patchAdvanced({ pattern_grid_color: v })}
+          description="Color de las líneas de .bg-cuadricula."
+        />
+        <SectionColorField
+          label="Color de puntos"
+          value={advanced.pattern_dots_color}
+          fallback={DEFAULT_PATTERN_DOTS_COLOR}
+          onChange={v => patchAdvanced({ pattern_dots_color: v })}
+          description="Color de los puntos de .bg-puntos."
+        />
       </div>
 
       <div className="space-y-2">
@@ -171,46 +191,65 @@ export function AdvancedTab({ sections, updateSection }: AdvancedTabProps) {
         )}
       </div>
 
+      {advanced.custom_css?.trim() && (
+        <details className="rounded-lg border border-border p-3">
+          <summary className="cursor-pointer text-xs font-medium text-foreground">
+            CSS personalizado guardado (solo lectura)
+          </summary>
+          <textarea
+            rows={8}
+            readOnly
+            spellCheck={false}
+            value={advanced.custom_css}
+            className="mt-2 w-full px-3 py-2 text-xs font-mono rounded-lg border border-border bg-muted/40 text-muted-foreground cursor-default resize-y"
+          />
+        </details>
+      )}
+
       <Separator />
 
       <div className="space-y-4">
         <div>
-          <h3 className="text-sm font-medium text-foreground">Clases CSS por sección</h3>
+          <h3 className="text-sm font-medium text-foreground">Patrones por sección</h3>
           <p className="text-xs text-muted-foreground leading-relaxed mt-1">
-            Asigná una o más clases separadas por espacio. Cuando una sección tiene una clase propia,
-            su color de fondo lo controla el CSS; si además activás un degradado, el degradado se
-            combina detrás del patrón.
+            Elegí si querés aplicar cuadrícula, puntos o ambos en cada sección. Los colores se
+            ajustan arriba para toda la landing.
           </p>
         </div>
 
-        {CLASS_TARGETS.map(({ key, label }) => {
-          const value = sections[key]?.custom_class ?? '';
-          const issue = getCssClassIssue(value);
-          const inputId = `advanced-class-${key}`;
-          return (
-            <div key={key} className="space-y-1.5">
-              <label htmlFor={inputId} className="block text-xs font-medium text-foreground">
-                Clases para {label}
-              </label>
-              <input
-                id={inputId}
-                type="text"
-                value={value}
-                maxLength={MAX_CUSTOM_CLASS_LENGTH}
-                onChange={e => updateSection(key, { ...sections[key], custom_class: e.target.value })}
-                placeholder="bg-cuadricula"
-                className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary/30"
-              />
-              {issue ? (
-                <IssueMessage message={issue} />
-              ) : (
-                <p className="text-xs text-muted-foreground">
-                  Ejemplos: <code>bg-cuadricula</code> o <code>bg-puntos</code> (definilas arriba).
-                </p>
-              )}
-            </div>
-          );
-        })}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {CLASS_TARGETS.map(({ key, label }) => {
+            const value = sections[key]?.custom_class ?? '';
+            const tokens = value.trim().split(/\s+/).filter(Boolean);
+            const hasGrid = tokens.includes(PATTERN_GRID_CLASS);
+            const hasDots = tokens.includes(PATTERN_DOTS_CLASS);
+            return (
+              <div key={key} className="rounded-lg border border-border p-3 space-y-2">
+                <p className="text-xs font-medium text-foreground">{label}</p>
+                <div className="flex flex-wrap gap-4">
+                  <label className="flex items-center gap-2 text-xs text-foreground cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={hasGrid}
+                      onChange={e => togglePattern(key, PATTERN_GRID_CLASS, e.target.checked)}
+                      className="h-4 w-4 accent-primary"
+                    />
+                    Cuadrícula
+                  </label>
+                  <label className="flex items-center gap-2 text-xs text-foreground cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={hasDots}
+                      onChange={e => togglePattern(key, PATTERN_DOTS_CLASS, e.target.checked)}
+                      className="h-4 w-4 accent-primary"
+                    />
+                    Puntos
+                  </label>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
