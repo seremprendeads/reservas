@@ -23,7 +23,7 @@ export function HeroLogoCaption({ data, theme, bodyStyle, defaultColor }: HeroLo
         fontStyle: data.logo_caption_italic ? 'italic' : undefined,
         textTransform: (data.logo_caption_transform as CSSProperties['textTransform']) || undefined,
       }}
-      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs sm:text-sm tracking-wide"
+      className="inline-flex items-center gap-2 px-3 py-[7.2px] rounded-full border text-xs sm:text-sm tracking-wide"
     >
       <span
         className="h-1.5 w-1.5 shrink-0 rounded-full"
