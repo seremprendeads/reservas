@@ -123,11 +123,29 @@ export function SectionDivider({ divider, color, gradient, sectionHeight = 0, un
     </>
   );
 
-  const patternLayerStyle = {
-    width: '100%',
-    height: '100%',
-    backgroundPositionY: `${height}px`,
-  };
+  const patternBackground = hasGradient ? { backgroundColor: 'transparent' } : undefined;
+  const patternLayer = (
+    <div
+      className={customClass}
+      style={sectionHeight > 0 ? {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        width: '100%',
+        height: height + sectionHeight,
+        boxSizing: 'border-box',
+        borderTop: `${height}px solid transparent`,
+        backgroundOrigin: 'padding-box',
+        backgroundClip: 'border-box',
+        ...patternBackground,
+      } : {
+        position: 'absolute',
+        inset: 0,
+        backgroundPositionY: `${height}px`,
+        ...patternBackground,
+      }}
+    />
+  );
 
   return (
     <div
@@ -160,16 +178,22 @@ export function SectionDivider({ divider, color, gradient, sectionHeight = 0, un
             >
               {basePaths}
             </svg>
-            <div style={{ position: 'absolute', inset: 0, ...maskStyle }}>
-              <div
-                className={customClass}
-                style={{ ...patternLayerStyle, backgroundColor: 'transparent' }}
-              />
+            <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', ...maskStyle }}>
+              {patternLayer}
             </div>
           </div>
         ) : (
-          <div style={{ height: svgHeight, width: '100%', backgroundColor: underlayColor, ...maskStyle }}>
-            <div className={customClass} style={patternLayerStyle} />
+          <div
+            style={{
+              position: 'relative',
+              height: svgHeight,
+              width: '100%',
+              overflow: 'hidden',
+              backgroundColor: underlayColor,
+              ...maskStyle,
+            }}
+          >
+            {patternLayer}
           </div>
         )
       ) : (
