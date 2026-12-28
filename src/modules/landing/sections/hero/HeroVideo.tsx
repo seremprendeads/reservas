@@ -55,7 +55,7 @@ export function HeroVideo({ data, theme, headingStyle, bodyStyle, handleSmoothSc
         )}
         <div className="relative z-10 max-w-5xl mx-auto text-center px-6 sm:px-8">
           {data.logo_url && (
-            <div className="mb-4 flex flex-col items-center gap-4">
+            <div className="mb-2 flex flex-col items-center gap-6">
               <img src={data.logo_url} alt="" className={data.logo_shape === 'circle' ? 'h-12 w-12 sm:h-16 sm:w-16 rounded-full object-cover' : 'h-12 sm:h-16 w-auto max-w-[220px] rounded-2xl object-contain'} />
               {data.logo_caption && (
                 <HeroLogoCaption data={data} theme={theme} bodyStyle={bodyStyle} defaultColor="rgba(255,255,255,0.5)" />
