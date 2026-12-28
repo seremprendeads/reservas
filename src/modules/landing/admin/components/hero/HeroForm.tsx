@@ -305,22 +305,20 @@ export function HeroForm({ data, onChange, triggerUpload, uploadingImage, theme,
             Se muestra arriba del título. Cuadrado: logo completo sin recortar (recomendado PNG transparente). Círculo: recorta la imagen al centro.
           </p>
         </div>
-        {data.logo_url && (
-          <div>
-            <label className="text-sm font-medium text-foreground">Texto debajo del logo (opcional)</label>
-            <Input value={data.logo_caption} onChange={e => update('logo_caption', e.target.value)} className="mt-1.5 h-12 rounded-xl" placeholder="Ej: Desde 2020" />
-            <TextStyleRow
-              size={data.logo_caption_size} color={data.logo_caption_color || 'rgba(255,255,255,0.5)'}
-              onSizeChange={v => update('logo_caption_size', v)}
-              onColorChange={v => update('logo_caption_color', v)}
-              onResetColor={() => update('logo_caption_color', null)}
-              weight={data.logo_caption_weight || ''} italic={data.logo_caption_italic || ''} transform={data.logo_caption_transform || ''}
-              onWeightChange={v => update('logo_caption_weight', v || null)}
-              onItalicChange={v => update('logo_caption_italic', v || null)}
-              onTransformChange={v => update('logo_caption_transform', v || null)}
-            />
-          </div>
-        )}
+        <div>
+          <label className="text-sm font-medium text-foreground">Frase antes del título (opcional)</label>
+          <Input value={data.logo_caption} onChange={e => update('logo_caption', e.target.value)} className="mt-1.5 h-12 rounded-xl" placeholder="Ej: ESTUDIO PROFESIONAL" />
+          <TextStyleRow
+            size={data.logo_caption_size} color={data.logo_caption_color || 'rgba(255,255,255,0.5)'}
+            onSizeChange={v => update('logo_caption_size', v)}
+            onColorChange={v => update('logo_caption_color', v)}
+            onResetColor={() => update('logo_caption_color', null)}
+            weight={data.logo_caption_weight || ''} italic={data.logo_caption_italic || ''} transform={data.logo_caption_transform || ''}
+            onWeightChange={v => update('logo_caption_weight', v || null)}
+            onItalicChange={v => update('logo_caption_italic', v || null)}
+            onTransformChange={v => update('logo_caption_transform', v || null)}
+          />
+        </div>
         <div>
           <label className="text-sm font-medium text-foreground">Título</label>
           <Input value={data.title} onChange={e => update('title', e.target.value)} className="mt-1.5 h-12 rounded-xl" placeholder="Tu negocio de confianza" />
