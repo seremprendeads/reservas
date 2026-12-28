@@ -72,13 +72,21 @@ export function SectionDivider({ divider, color, gradient, sectionHeight = 0, un
     const length = Math.abs(width * dirX) + Math.abs(sectionHeight * dirY);
     const centerX = width / 2;
     const centerY = height + sectionHeight / 2;
-    const toViewBox = (x: number, y: number) => ({
-      x: (x * VIEWBOX_WIDTH) / width,
-      y: (y * VIEWBOX_HEIGHT) / svgHeight,
-    });
-    const start = toViewBox(centerX - (dirX * length) / 2, centerY - (dirY * length) / 2);
-    const end = toViewBox(centerX + (dirX * length) / 2, centerY + (dirY * length) / 2);
-    vector = { x1: start.x, y1: start.y, x2: end.x, y2: end.y };
+    const scaleX = width / VIEWBOX_WIDTH;
+    const scaleY = svgHeight / VIEWBOX_HEIGHT;
+    const denom = (dirX * scaleX) ** 2 + (dirY * scaleY) ** 2;
+    const vectorX = denom > 0 ? (length * dirX * scaleX) / denom : 0;
+    const vectorY = denom > 0 ? (length * dirY * scaleY) / denom : 0;
+    const center = {
+      x: (centerX * VIEWBOX_WIDTH) / width,
+      y: (centerY * VIEWBOX_HEIGHT) / svgHeight,
+    };
+    vector = {
+      x1: center.x - vectorX / 2,
+      y1: center.y - vectorY / 2,
+      x2: center.x + vectorX / 2,
+      y2: center.y + vectorY / 2,
+    };
   }
 
   const maskSvg = customClass
