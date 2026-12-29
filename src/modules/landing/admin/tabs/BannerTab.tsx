@@ -34,6 +34,15 @@ export function BannerTab({ sections, updateSection, triggerUpload, uploadingIma
       </div>
       <Separator />
       <div>
+        <label className="text-sm font-medium text-foreground">Texto del botón (opcional)</label>
+        <Input value={b.button_text || ''} onChange={e => updateSection('banner', { ...b, button_text: e.target.value })} className="mt-1.5 h-12 rounded-xl" placeholder="Ej: RESERVAR TURNO" />
+      </div>
+      <div>
+        <label className="text-sm font-medium text-foreground">Link del botón (opcional)</label>
+        <Input value={b.button_url || ''} onChange={e => updateSection('banner', { ...b, button_url: e.target.value })} className="mt-1.5 h-12 rounded-xl" placeholder="https://... o /reservas" />
+      </div>
+      <Separator />
+      <div>
         <label className="text-sm font-medium text-foreground mb-2 block">Imagen de fondo</label>
         <div className="flex items-center gap-4">
           <Button variant="outline" size="sm" onClick={() => triggerUpload('banner_image')} disabled={!!uploadingImage}>

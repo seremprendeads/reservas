@@ -230,7 +230,7 @@ Usá únicamente estas secciones. No inventes nombres de secciones ni campos fue
 - `secondary_services`: `title`, `subtitle`, `items` (`icon`, `image_url`, `title`, `description`), `background_image`, `background_fixed`, `background_position`, `background_overlay_color`, `background_overlay_opacity`
 - `why_choose_us`: `title`, `subtitle`, `items` (`icon`, `title`, `subtitle`, `text`), `background_image`, `background_fixed`, `background_position`, `background_overlay_color`, `background_overlay_opacity`
 - `gallery`: `title`, `subtitle`, `images` (`url`, `title`, `description`), `overlay_color`, `background_image`, `background_fixed`, `background_position`, `background_overlay_color`, `background_overlay_opacity`
-- `banner`: `title`, `subtitle`, `text`, `button_text`, `button_url`, `image_url`, `background_image`, `background_fixed`, `background_position`, `background_overlay_color`, `background_overlay_opacity`
+- `banner`: `title`, `subtitle`, `description`, `button_text`, `button_url`, `image_url`, `overlay_color`, `overlay_opacity`, `background_fixed`, `background_position`
 - `shop_invite`: `title`, `subtitle`, `description`, `button_text`, `image_url`, `overlay_color`, `overlay_opacity`, `background_position`
 - `testimonials`: `title`, `subtitle`, `items` (`name`, `text`, `rating`, `image_url`), `google_review_url`, `background_image`, `background_fixed`, `background_position`, `background_overlay_color`, `background_overlay_opacity`
 - `faq`: `title`, `subtitle`, `items` (`question`, `answer`), `background_image`, `background_fixed`, `background_position`, `background_overlay_color`, `background_overlay_opacity`

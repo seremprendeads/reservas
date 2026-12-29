@@ -576,7 +576,19 @@ function sanitizeSections(input: Obj, warnings: string[]): LandingSections {
     }
 
     const template = (DEFAULT_SECTIONS as unknown as Obj)[key];
-    const sanitized = sanitizeObject(value, template, key, warnings);
+    let sectionValue = value;
+    if (key === 'banner') {
+      const normalized = { ...value };
+      if (
+        typeof normalized.text === 'string' &&
+        !(typeof normalized.description === 'string' && normalized.description.trim())
+      ) {
+        normalized.description = normalized.text;
+      }
+      delete normalized.text;
+      sectionValue = normalized;
+    }
+    const sanitized = sanitizeObject(sectionValue, template, key, warnings);
     if (isPlainObject(sanitized)) out[key] = sanitized;
   }
 
