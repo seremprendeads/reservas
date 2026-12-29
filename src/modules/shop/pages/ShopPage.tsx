@@ -12,6 +12,7 @@ import { useModuleAccess, ModuleBlockedScreen } from '../../subscription';
 import { LegalFooterLinks } from '../../../components/legal/LegalFooterLinks';
 import { BiowebLinkWatermark } from '../../../components/BiowebLinkWatermark';
 import { brandingFontStack, ensureGoogleFonts } from '../../../lib/google-fonts';
+import { getLandingBrandLogo } from '../../../lib/landing-brand';
 
 declare global {
   interface Window {
@@ -1030,27 +1031,11 @@ function useShopBranding() {
         title?: string | null;
         subtitle?: string | null;
       } | null;
-      const landing = landingRes.data as {
-        logo_url?: string | null;
-        sections?: unknown;
-      } | null;
-      const sections = landing?.sections && typeof landing.sections === 'object'
-        ? landing.sections as Record<string, unknown>
-        : {};
-      const header = sections.header && typeof sections.header === 'object'
-        ? sections.header as Record<string, unknown>
-        : {};
-      const landingLogo = (typeof landing?.logo_url === 'string' ? landing.logo_url.trim() : '')
-        || (typeof header.logo_image_url === 'string' ? header.logo_image_url.trim() : '');
-      const landingShape = header.logo_shape === 'square'
-        ? 'square'
-        : header.logo_shape === 'circle'
-        ? 'circle'
-        : '';
+      const landingLogo = getLandingBrandLogo(landingRes.data);
 
       setBranding({
-        logo_url: landingLogo || (typeof brand?.logo_url === 'string' ? brand.logo_url : ''),
-        logo_shape: landingShape || (brand?.logo_shape === 'square' ? 'square' : 'circle'),
+        logo_url: landingLogo.logoUrl || (typeof brand?.logo_url === 'string' ? brand.logo_url : ''),
+        logo_shape: landingLogo.logoShape || (brand?.logo_shape === 'square' ? 'square' : 'circle'),
         title: typeof brand?.title === 'string' ? brand.title : '',
         subtitle: typeof brand?.subtitle === 'string' ? brand.subtitle : '',
       });

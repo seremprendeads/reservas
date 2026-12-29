@@ -143,9 +143,9 @@ function extractIdentity(sectionsRaw: unknown, landingLogoRaw: unknown): SyncIde
   const hero = isObj(sections.hero) ? sections.hero : {};
   const footer = isObj(sections.footer) ? sections.footer : {};
 
-  const logo = safeImageUrl(header.logo_image_url)
-    || safeImageUrl(hero.logo_url)
-    || safeImageUrl(landingLogoRaw);
+  const logo = safeImageUrl(landingLogoRaw)
+    || safeImageUrl(header.logo_image_url)
+    || safeImageUrl(hero.logo_url);
   const logoShape = header.logo_shape === "square"
     ? "square"
     : header.logo_shape === "circle"

@@ -7,6 +7,7 @@ import { getBioTextStyle } from '../text-styles';
 import { ensureGoogleFonts } from '../../../lib/google-fonts';
 import { BiowebLinkWatermark } from '../../../components/BiowebLinkWatermark';
 import { withAlphaHex } from '../../../lib/color';
+import { getLandingBrandLogo } from '../../../lib/landing-brand';
 
 const ICON_MAP: Record<string, string> = {};
 
@@ -20,6 +21,7 @@ export function BioPage({ slug: forcedSlug }: { slug?: string } = {}) {
   const { slug: urlSlug } = useParams<{ slug: string }>();
   const slug = forcedSlug || urlSlug;
   const [profile, setProfile] = useState<BioProfile | null>(null);
+  const [landingLogo, setLandingLogo] = useState('');
   const [links, setLinks] = useState<BioLink[]>([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -38,6 +40,7 @@ export function BioPage({ slug: forcedSlug }: { slug?: string } = {}) {
 
   useEffect(() => {
     if (!slug) return;
+    setLandingLogo('');
     (async () => {
       const { data: biz } = await supabase
         .from('public_businesses')
@@ -51,9 +54,13 @@ export function BioPage({ slug: forcedSlug }: { slug?: string } = {}) {
       const paidPlan = !biz.is_trial && biz.plan !== 'free';
       setIsPremium(trialActive || paidPlan);
 
-      const { data: p } = await supabase.from('public_bio_profiles').select('*').eq('business_id', biz.id).eq('is_active', true).maybeSingle();
+      const [{ data: p }, { data: landing }] = await Promise.all([
+        supabase.from('public_bio_profiles').select('*').eq('business_id', biz.id).eq('is_active', true).maybeSingle(),
+        supabase.from('landing_pages').select('logo_url, sections').eq('slug', slug).eq('status', 'published').maybeSingle(),
+      ]);
       if (!p) { setNotFound(true); setLoading(false); return; }
       setProfile(p);
+      setLandingLogo(getLandingBrandLogo(landing).logoUrl);
 
       const { data: l } = await supabase.from('bio_links').select('*').eq('profile_id', p.id).eq('is_active', true).order('sort_order');
       if (l) setLinks(l);
@@ -124,6 +131,7 @@ export function BioPage({ slug: forcedSlug }: { slug?: string } = {}) {
 
   const overlayOpacity = isPremium ? (profile.bg_opacity ?? 0) / 100 : 0;
   const overlayColor = profile.bg_overlay_color || '#000000';
+  const avatarUrl = landingLogo || profile.avatar_url;
 
   // Con la capa fuerte, lo que define la legibilidad es el color de la capa y
   // no el fondo de abajo: con una capa blanca al 80% el texto blanco desaparece.
@@ -191,8 +199,8 @@ const socialLinks = [
           style={{ color: textColor }}
         >
         {/* Avatar */}
-        {profile.avatar_url ? (
-          <img src={profile.avatar_url} alt={profile.name}
+        {avatarUrl ? (
+          <img src={avatarUrl} alt={profile.name}
             className="w-28 h-28 rounded-full object-cover mb-6 border-4"
             style={{ borderColor: withAlphaHex(profile.primary_color, '33') }} />
         ) : (

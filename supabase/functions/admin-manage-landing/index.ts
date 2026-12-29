@@ -395,7 +395,11 @@ Deno.serve(async (req: Request) => {
       if (error) throw error;
     }
 
-    const synced = await syncThemeToModules(content.value.theme);
+    const synced = await syncThemeToModules(
+      content.value.theme,
+      content.value.sections,
+      content.value.logo_url,
+    );
     if (!synced.ok) throw new Error(synced.error);
     const plansSynced = await syncPlansToServices(content.value.sections);
     const themeSynced = {

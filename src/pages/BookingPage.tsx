@@ -15,6 +15,7 @@ import { LegalFooterLinks } from '../components/legal/LegalFooterLinks';
 import { BiowebLinkWatermark } from '../components/BiowebLinkWatermark';
 import { publicPath, usePublicDomain } from '../contexts/PublicDomainContext';
 import { brandingFontStack, ensureGoogleFonts } from '../lib/google-fonts';
+import { getLandingBrandLogo, type LandingBrandLogo } from '../lib/landing-brand';
 
 // Paleta del ticket: recuadro crema con texto negro grisaceo. Se define acá y
 // no con las variables del tema porque el ticket tiene que leerse igual sobre
@@ -225,6 +226,7 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
   const { isCustomDomain } = usePublicDomain();
   const [branding, setBranding] = useState<Branding | null>(() => readCachedBranding(slug));
   const [brandingLoaded, setBrandingLoaded] = useState(() => !!readCachedBranding(slug));
+  const [landingBrand, setLandingBrand] = useState<LandingBrandLogo>({ logoUrl: '', logoShape: '' });
   const [services, setServices] = useState<Service[]>([]);
 
   useEffect(() => {
@@ -258,6 +260,7 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
     const cached = readCachedBranding(slug);
     setBranding(cached);
     setBrandingLoaded(!!cached);
+    setLandingBrand({ logoUrl: '', logoShape: '' });
   }, [slug]);
 
   useEffect(() => {
@@ -268,7 +271,15 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
     Promise.all([
       supabase.from('branding').select('*').eq('business_id', business.id).maybeSingle(),
       supabase.from('services').select('*').eq('business_id', business.id).eq('is_active', true).order('sort_order'),
-    ]).then(([brandingRes, servicesRes]) => {
+      slug
+        ? supabase
+          .from('landing_pages')
+          .select('logo_url, sections')
+          .eq('slug', slug)
+          .eq('status', 'published')
+          .maybeSingle()
+        : Promise.resolve({ data: null }),
+    ]).then(([brandingRes, servicesRes, landingRes]) => {
       if (cancelled) return;
       if (brandingRes.data) {
         const next = brandingRes.data as Branding;
@@ -281,6 +292,7 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
           }
         }
       }
+      setLandingBrand(getLandingBrandLogo(landingRes.data));
       if (servicesRes.data) setServices(servicesRes.data);
       setBrandingLoaded(true);
     }).catch(() => {
@@ -310,8 +322,8 @@ function BookingContent({ forcedSlug }: { forcedSlug?: string }) {
   const headerDescriptionColor = b?.header_description_color || mutedColor;
   const mainTitleColor = b?.main_title_color || textColor;
   const mainDescriptionColor = b?.main_description_color || captionColor;
-  const logoUrl = b?.logo_url || '';
-  const logoShape = b?.logo_shape || 'circle';
+  const logoUrl = landingBrand.logoUrl || b?.logo_url || '';
+  const logoShape = landingBrand.logoShape || b?.logo_shape || 'circle';
   const title = b?.title || 'Reserva tu Turno';
   const subtitle = b?.subtitle || 'Implementación digital para servicios';
   const bgImageUrl = b?.background_image_url || '';
