@@ -128,13 +128,19 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
     if (result.value.sections) setSections(result.value.sections);
     if (result.value.theme) setTheme(result.value.theme);
     if (result.value.visible_sections) setVisibleSections(result.value.visible_sections);
+    const templateLogo = result.value.sections?.header?.logo_image_url || '';
+    if (templateLogo) setLogoUrl(templateLogo);
 
     let syncText = '';
-    if (result.value.theme) {
-      const synced = await syncThemeToModules(result.value.theme);
+    if (result.value.theme || result.value.sections) {
+      const synced = await syncThemeToModules(
+        result.value.theme || theme,
+        result.value.sections,
+        templateLogo || logoUrl,
+      );
       syncText = synced.ok
-        ? '\n\nColores y tipografías sincronizados con Reservas, Bio y Tienda.'
-        : `\n\nNo se pudieron sincronizar los estilos: ${synced.message || 'error'}`;
+        ? '\n\nColores, tipografías y branding sincronizados con Reservas, Bio y Tienda.'
+        : `\n\nNo se pudo sincronizar el branding: ${synced.message || 'error'}`;
     }
 
     alert(`Plantilla aplicada correctamente. Guardá desde el constructor.${syncText}${warningText}`);

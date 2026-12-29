@@ -33,7 +33,7 @@ function isObject(value: unknown): value is JsonObject {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function cleanText(value: unknown, max: number): string {
+export function cleanText(value: unknown, max: number): string {
   if (typeof value !== "string") return "";
   let out = "";
   for (const char of value) {
@@ -58,7 +58,7 @@ function hasUnsafeUrlChars(value: string): boolean {
   return false;
 }
 
-function safeImageUrl(value: unknown): string {
+export function safeImageUrl(value: unknown): string {
   if (typeof value !== "string") return "";
   const v = value.trim();
   if (!v || v.length > MAX_URL) return "";

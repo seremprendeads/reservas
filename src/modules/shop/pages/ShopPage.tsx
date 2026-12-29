@@ -42,6 +42,46 @@ function formatPrice(amount: number) {
   return `$${amount.toLocaleString('es-AR')}`;
 }
 
+type ShopBranding = {
+  logo_url: string;
+  logo_shape: 'circle' | 'square';
+  title: string;
+  subtitle: string;
+};
+
+function ShopBrand({ branding }: { branding: ShopBranding }) {
+  const title = branding.title || 'Tienda';
+  return (
+    <div className="flex items-center gap-3 min-w-0">
+      {branding.logo_url && (
+        <img
+          src={branding.logo_url}
+          alt={title}
+          className={branding.logo_shape === 'square'
+            ? 'h-10 w-auto max-w-[140px] object-contain'
+            : 'h-10 w-10 rounded-full object-cover'}
+        />
+      )}
+      <div className="min-w-0">
+        <span
+          className="block text-xl font-bold leading-tight truncate"
+          style={{ color: 'var(--booking-text)', fontFamily: 'var(--booking-font-heading)' }}
+        >
+          {title}
+        </span>
+        {branding.subtitle && (
+          <span
+            className="block text-xs leading-tight truncate"
+            style={{ color: 'var(--booking-text-muted)' }}
+          >
+            {branding.subtitle}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function ShopPageContent({ forcedSlug }: { forcedSlug?: string }) {
   // La tienda tomaba el negocio solo de lo que hubiera quedado guardado en el
   // navegador: al abrir el link compartido por primera vez, no habia negocio y
@@ -53,6 +93,7 @@ function ShopPageContent({ forcedSlug }: { forcedSlug?: string }) {
   // LandingPage y "/reservas" en BookingPage.
   const slug = forcedSlug || urlSlug;
   const { business, setBusinessBySlug } = useBusiness();
+  const branding = useShopBranding();
   const { isModuleEnabled } = useModuleAccess();
   const { items, addItem, setItem, removeItem, updateQuantity, clearCart, itemCount, subtotal, currency } = useCart();
   const [products, setProducts] = useState<Product[]>([]);
@@ -314,7 +355,7 @@ function ShopPageContent({ forcedSlug }: { forcedSlug?: string }) {
       <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'var(--booking-bg)' }}>
         <header className="py-4 px-6 border-b" style={{ backgroundColor: 'var(--booking-card-bg)', borderColor: 'var(--booking-border)' }}>
           <div className="max-w-6xl mx-auto flex items-center justify-between">
-            <span className="text-xl font-bold" style={{ color: 'var(--booking-text)' }}>Tienda</span>
+            <ShopBrand branding={branding} />
           </div>
         </header>
         <div className="flex-1 flex items-center justify-center p-6">
@@ -345,7 +386,7 @@ function ShopPageContent({ forcedSlug }: { forcedSlug?: string }) {
                 <ChevronLeft className="w-5 h-5" />
               </button>
             )}
-            <span className="text-xl font-bold" style={{ color: 'var(--booking-text)' }}>Tienda</span>
+            <ShopBrand branding={branding} />
           </div>
           {view === 'catalog' && (
             <button onClick={() => setView('cart')} className="relative p-2 rounded-lg hover:bg-accent transition-colors" style={{ color: 'var(--booking-text)' }}>
@@ -950,6 +991,38 @@ function useShopConfig() {
   }, [business?.id]);
 
   return config;
+}
+
+function useShopBranding() {
+  const { business } = useBusiness();
+  const [branding, setBranding] = useState<ShopBranding>({
+    logo_url: '',
+    logo_shape: 'circle',
+    title: '',
+    subtitle: '',
+  });
+
+  useEffect(() => {
+    if (!business?.id) return;
+    let cancelled = false;
+    supabase
+      .from('branding')
+      .select('logo_url, logo_shape, title, subtitle')
+      .eq('business_id', business.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (cancelled || !data) return;
+        setBranding({
+          logo_url: typeof data.logo_url === 'string' ? data.logo_url : '',
+          logo_shape: data.logo_shape === 'square' ? 'square' : 'circle',
+          title: typeof data.title === 'string' ? data.title : '',
+          subtitle: typeof data.subtitle === 'string' ? data.subtitle : '',
+        });
+      });
+    return () => { cancelled = true; };
+  }, [business?.id]);
+
+  return branding;
 }
 
 function useShopFonts() {

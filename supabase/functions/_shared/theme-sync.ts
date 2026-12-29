@@ -1,15 +1,22 @@
 /**
- * Sincroniza lo relevante del tema de la landing (colores + tipografías)
- * hacia el branding (Reservas), la Bio y la paleta de la Tienda.
+ * Sincroniza lo relevante de la landing (tema + identidad de marca) hacia
+ * el branding (Reservas), la Bio y la paleta de la Tienda.
  *
- * No toca imágenes, logos, textos ni títulos: el cliente puede seguir
- * editando cada módulo después de aplicar una plantilla JSON.
+ * Copia colores, tipografías, logo, título, subtítulo y fondo de marca. Si la
+ * landing no trae identidad, conserva la que ya tenga cada módulo. El cliente
+ * puede seguir editando cada módulo después de aplicar una plantilla JSON.
  *
  * Todo lo que sale de acá pasa por `normalizarBranding()` (que a su vez
  * valida `shop_config`) para no abrir una vía de inyección CSS.
  */
 
-import { normalizarBranding, safeColor, type BrandingValue } from "./branding.ts";
+import {
+  cleanText,
+  normalizarBranding,
+  safeColor,
+  safeImageUrl,
+  type BrandingValue,
+} from "./branding.ts";
 import { bioFontStack, isAllowedBrandingFont } from "./fonts.ts";
 
 type Obj = Record<string, unknown>;
@@ -20,14 +27,19 @@ const TEXT_FALLBACK = "#111827";
 const DEFAULT_HEADING = "Newsreader";
 const DEFAULT_BODY = "Inter";
 
+export interface ThemeSyncBio {
+  primary_color: string;
+  headingStack: string;
+  bodyStack: string;
+  name: string;
+  description: string;
+  avatar_url: string;
+}
+
 export interface ThemeSyncResultOk {
   ok: true;
   branding: BrandingValue;
-  bio: {
-    primary_color: string;
-    headingStack: string;
-    bodyStack: string;
-  };
+  bio: ThemeSyncBio;
 }
 
 export type ThemeSyncResult =
@@ -117,7 +129,42 @@ function extractSyncValues(themeRaw: Obj): SyncValues {
   return { primary, background, text, muted, cardBg, heading, body };
 }
 
-export function buildBrandingSync(themeRaw: unknown, existingRaw: unknown): ThemeSyncResult {
+interface SyncIdentity {
+  logo: string;
+  logoShape: string;
+  title: string;
+  description: string;
+  background: string;
+}
+
+function extractIdentity(sectionsRaw: unknown, landingLogoRaw: unknown): SyncIdentity {
+  const sections = isObj(sectionsRaw) ? sectionsRaw : {};
+  const header = isObj(sections.header) ? sections.header : {};
+  const hero = isObj(sections.hero) ? sections.hero : {};
+  const footer = isObj(sections.footer) ? sections.footer : {};
+
+  const logo = safeImageUrl(header.logo_image_url)
+    || safeImageUrl(hero.logo_url)
+    || safeImageUrl(landingLogoRaw);
+  const logoShape = header.logo_shape === "square"
+    ? "square"
+    : header.logo_shape === "circle"
+    ? "circle"
+    : "";
+  const title = cleanText(header.logo_title, 120) || cleanText(footer.logo_title, 120);
+  const description = cleanText(header.logo_description, 200)
+    || cleanText(footer.logo_description, 200);
+  const background = safeImageUrl(hero.background_image);
+
+  return { logo, logoShape, title, description, background };
+}
+
+export function buildBrandingSync(
+  themeRaw: unknown,
+  existingRaw: unknown,
+  sectionsRaw?: unknown,
+  landingLogoRaw?: unknown,
+): ThemeSyncResult {
   if (!isObj(themeRaw)) return { ok: false, error: "Tema inválido." };
 
   const { primary, background, text, muted, cardBg, heading, body } = extractSyncValues(themeRaw);
@@ -129,6 +176,15 @@ export function buildBrandingSync(themeRaw: unknown, existingRaw: unknown): Them
   const existing = isObj(existingRaw) ? existingRaw : {};
   const existingShop = isObj(existing.shop_config) ? existing.shop_config : {};
   const existingShopColors = isObj(existingShop.colors) ? existingShop.colors : {};
+  const identity = extractIdentity(sectionsRaw, landingLogoRaw);
+
+  const existingLogo = typeof existing.logo_url === "string" ? existing.logo_url : "";
+  const existingShape = existing.logo_shape === "square" ? "square" : "circle";
+  const existingTitle = typeof existing.title === "string" ? existing.title : "";
+  const existingSubtitle = typeof existing.subtitle === "string" ? existing.subtitle : "";
+  const existingBackground = typeof existing.background_image_url === "string"
+    ? existing.background_image_url
+    : "";
 
   const mergedShop: Obj = {
     ...existingShop,
@@ -147,6 +203,11 @@ export function buildBrandingSync(themeRaw: unknown, existingRaw: unknown): Them
 
   const merged: Obj = {
     ...existing,
+    logo_url: identity.logo || existingLogo,
+    logo_shape: identity.logoShape || existingShape,
+    title: identity.title || existingTitle,
+    subtitle: identity.description || existingSubtitle,
+    background_image_url: identity.background || existingBackground,
     primary_color: primary,
     background_color: background,
     card_bg_color: cardBg,
@@ -174,6 +235,9 @@ export function buildBrandingSync(themeRaw: unknown, existingRaw: unknown): Them
       primary_color: normalized.value.primary_color,
       headingStack: bioFontStack(heading, "heading"),
       bodyStack: bioFontStack(body, "body"),
+      name: identity.title,
+      description: identity.description,
+      avatar_url: identity.logo,
     },
   };
 }

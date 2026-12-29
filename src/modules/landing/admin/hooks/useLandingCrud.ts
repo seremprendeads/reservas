@@ -31,7 +31,11 @@ interface UseLandingCrudResult {
   toggleVisibleSection: (key: string) => void;
   handleSave: () => Promise<string | null>;
   handlePublish: () => Promise<void>;
-  syncThemeToModules: (theme: LandingTheme) => Promise<{ ok: boolean; message?: string }>;
+  syncThemeToModules: (
+    theme: LandingTheme,
+    sections?: LandingSections,
+    logoUrl?: string | null,
+  ) => Promise<{ ok: boolean; message?: string }>;
   reloadLanding: () => Promise<void>;
   clearBrandingCache: () => void;
 }
@@ -179,17 +183,24 @@ export function useLandingCrud({ business }: UseLandingCrudOptions): UseLandingC
     }
   }, [business?.id, sections, theme, template, visibleSections, logoUrl, loadLanding]);
 
-  const syncThemeToModules = useCallback(async (nextTheme: LandingTheme): Promise<{ ok: boolean; message?: string }> => {
+  const syncThemeToModules = useCallback(async (
+    nextTheme: LandingTheme,
+    nextSections?: LandingSections,
+    nextLogoUrl?: string | null,
+  ): Promise<{ ok: boolean; message?: string }> => {
     try {
       const { data: res, error } = await authInvoke('admin-manage-landing', {
         action: 'sync_theme',
         theme: nextTheme,
+        ...(nextSections ? { sections: nextSections } : {}),
+        logo_url: nextLogoUrl || null,
       });
       if (error || !res?.success) {
         const message = (res as { error?: string } | undefined)?.error
           || await describeFunctionError(error, 'No se pudieron sincronizar los estilos.');
         return { ok: false, message };
       }
+      clearBookingBrandingCache();
       return { ok: true };
     } catch (err) {
       return { ok: false, message: err instanceof Error ? err.message : 'Error de conexión' };

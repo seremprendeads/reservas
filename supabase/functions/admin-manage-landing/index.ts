@@ -12,6 +12,7 @@ import {
 import { resolveLandingSlug } from "../_shared/slug.ts";
 import { sanitizeLandingContent } from "../_shared/landing-security.ts";
 import { buildBrandingSync, mergeBioTextStyles } from "../_shared/theme-sync.ts";
+import { resolveBioSlug } from "../_shared/bio-profile.ts";
 import { buildPlanServices } from "../_shared/plan-services.ts";
 
 // ============================================================================
@@ -67,8 +68,16 @@ Deno.serve(async (req: Request) => {
 
     const supabase = createServiceClient();
 
-    const syncThemeToModules = async (rawTheme: unknown) => {
-      const content = sanitizeLandingContent({ theme: rawTheme });
+    const syncThemeToModules = async (
+      rawTheme: unknown,
+      rawSections?: unknown,
+      rawLogoUrl?: unknown,
+    ) => {
+      const content = sanitizeLandingContent({
+        theme: rawTheme,
+        sections: rawSections,
+        logo_url: rawLogoUrl,
+      });
       if (!content.ok) return { ok: false as const, error: content.error };
 
       const { data: existingBranding, error: brandingError } = await supabase
@@ -78,7 +87,12 @@ Deno.serve(async (req: Request) => {
         .maybeSingle();
       if (brandingError) throw brandingError;
 
-      const sync = buildBrandingSync(content.value.theme, existingBranding);
+      const sync = buildBrandingSync(
+        content.value.theme,
+        existingBranding,
+        content.value.sections,
+        content.value.logo_url,
+      );
       if (!sync.ok) return { ok: false as const, error: sync.error };
 
       const { error: upsertError } = await supabase
@@ -100,10 +114,57 @@ Deno.serve(async (req: Request) => {
       if (profilesError) throw profilesError;
 
       let bioUpdated = 0;
-      for (const profile of profiles ?? []) {
-        const { error } = await supabase
-          .from("bio_profiles")
-          .update({
+      let bioCreated = false;
+      const profileRows = profiles ?? [];
+      const hasBrandIdentity = Boolean(sync.bio.name || sync.bio.description || sync.bio.avatar_url);
+
+      if (profileRows.length === 0 && hasBrandIdentity) {
+        const { data: business, error: businessError } = await supabase
+          .from("businesses")
+          .select("slug, name")
+          .eq("id", businessId)
+          .maybeSingle();
+        if (businessError) throw businessError;
+
+        const bioSlug = resolveBioSlug(business?.slug || "");
+        if (bioSlug.ok) {
+          const { data: slugConflict, error: slugConflictError } = await supabase
+            .from("bio_profiles")
+            .select("id")
+            .eq("slug", bioSlug.slug)
+            .neq("business_id", businessId)
+            .limit(1)
+            .maybeSingle();
+          if (slugConflictError) throw slugConflictError;
+
+          if (!slugConflict) {
+            const { error: createError } = await supabase
+              .from("bio_profiles")
+              .insert({
+                business_id: businessId,
+                admin_email: auth.admin.email,
+                slug: bioSlug.slug,
+                name: sync.bio.name || business?.name || "",
+                description: sync.bio.description,
+                avatar_url: sync.bio.avatar_url || null,
+                primary_color: sync.bio.primary_color,
+                text_styles: mergeBioTextStyles(
+                  null,
+                  sync.bio.headingStack,
+                  sync.bio.bodyStack,
+                ),
+                updated_at: new Date().toISOString(),
+              });
+            if (createError) {
+              if (createError.code !== "23505") throw createError;
+            } else {
+              bioCreated = true;
+            }
+          }
+        }
+      } else if (profileRows.length > 0) {
+        for (const profile of profileRows) {
+          const update: Record<string, unknown> = {
             primary_color: sync.bio.primary_color,
             text_styles: mergeBioTextStyles(
               profile.text_styles,
@@ -111,14 +172,22 @@ Deno.serve(async (req: Request) => {
               sync.bio.bodyStack,
             ),
             updated_at: new Date().toISOString(),
-          })
-          .eq("id", profile.id)
-          .eq("business_id", businessId);
-        if (error) throw error;
-        bioUpdated += 1;
+          };
+          if (sync.bio.name) update.name = sync.bio.name;
+          if (sync.bio.description) update.description = sync.bio.description;
+          if (sync.bio.avatar_url) update.avatar_url = sync.bio.avatar_url;
+
+          const { error } = await supabase
+            .from("bio_profiles")
+            .update(update)
+            .eq("id", profile.id)
+            .eq("business_id", businessId);
+          if (error) throw error;
+          bioUpdated += 1;
+        }
       }
 
-      return { ok: true as const, bioUpdated };
+      return { ok: true as const, bioUpdated, bioCreated };
     };
 
     // Refleja la seccion Planes en servicios de Reservas (con su pack), sin
@@ -210,17 +279,22 @@ Deno.serve(async (req: Request) => {
 
     // ── Sincronizar tema a Reservas / Bio / Tienda ────────────────────────
     // Se llama al aplicar una plantilla JSON y también al guardar/publicar
-    // la landing (ver más abajo). Copia solo colores y tipografías; no toca
-    // logos, imágenes ni textos.
+    // la landing (ver más abajo). Copia colores, tipografías e identidad de
+    // marca (logo, título, subtítulo y fondo) sin pisar lo que ya exista si la
+    // landing no trae ese dato.
     if (action === "sync_theme") {
       if (!body.theme || typeof body.theme !== "object") {
         return jsonError("Tema inválido", 400);
       }
-      const synced = await syncThemeToModules(body.theme);
+      const synced = await syncThemeToModules(body.theme, body.sections, body.logo_url);
       if (!synced.ok) return jsonError(synced.error, 400);
       return jsonSuccess({
         success: true,
-        synced: { branding: true, bio: synced.bioUpdated },
+        synced: {
+          branding: true,
+          bio: synced.bioUpdated,
+          bio_created: synced.bioCreated,
+        },
       });
     }
 
