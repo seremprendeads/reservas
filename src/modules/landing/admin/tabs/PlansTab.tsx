@@ -85,7 +85,7 @@ export function PlansTab({ sections, updateSection, triggerUpload, uploadingImag
       </p>
       {!sections.footer.whatsapp && (
         <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
-          Todavía no cargaste un número de WhatsApp en la pestaña <strong>Footer</strong>. Sin ese número, el botón
+          Todavía no cargaste un número de WhatsApp en la pestaña <strong>Pie de Página</strong>. Sin ese número, el botón
           "Reservar" no aparece en ninguna tarjeta de esta sección.
         </div>
       )}

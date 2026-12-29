@@ -147,7 +147,7 @@ const DIVIDER_OPTIONS: { id: DividerChoice; label: string; path?: string }[] = [
 
 const DIVIDER_POSITIONS: { key: keyof FormState['dividers']; title: string; description: string }[] = [
   { key: 'heroAbout', title: 'Hero → Nosotros', description: 'Se dibuja al final de la portada, antes de Nosotros.' },
-  { key: 'ctaFooter', title: 'CTA → Footer', description: 'Se dibuja al final de la llamada a la acción, antes del pie de página.' },
+  { key: 'ctaFooter', title: 'CTA → Pie de Página', description: 'Se dibuja al final de la llamada a la acción, antes del pie de página.' },
 ];
 
 function dividerLabel(choice: DividerChoice): string {
@@ -181,22 +181,22 @@ const PATTERN_OPTIONS: { value: PatternChoice; label: string }[] = [
 ];
 
 const DECOR_SECTION_OPTIONS: { key: DecorSectionKey; label: string; gradient: boolean }[] = [
-  { key: 'header', label: 'Cabecera (header)', gradient: true },
-  { key: 'hero', label: 'Portada principal (hero)', gradient: true },
-  { key: 'about', label: 'Nosotros / presentación (about)', gradient: true },
-  { key: 'about_text', label: 'Nosotros solo texto (about_text)', gradient: true },
-  { key: 'main_service', label: 'Servicio principal (main_service)', gradient: true },
-  { key: 'secondary_services', label: 'Servicios o tratamientos (secondary_services)', gradient: true },
-  { key: 'why_choose_us', label: 'Por qué elegirnos / beneficios (why_choose_us)', gradient: true },
-  { key: 'gallery', label: 'Galería de imágenes (gallery)', gradient: true },
-  { key: 'banner', label: 'Banner promocional (banner)', gradient: true },
-  { key: 'plans', label: 'Planes o paquetes (plans)', gradient: true },
-  { key: 'testimonials', label: 'Testimonios (testimonials)', gradient: true },
-  { key: 'shop_invite', label: 'Invitación a la tienda (shop_invite)', gradient: true },
-  { key: 'faq', label: 'Preguntas frecuentes (faq)', gradient: true },
-  { key: 'map', label: 'Mapa o ubicación (map)', gradient: true },
-  { key: 'cta', label: 'Llamada a la acción final (cta)', gradient: true },
-  { key: 'footer', label: 'Pie de página (footer)', gradient: true },
+  { key: 'header', label: 'Cabecera', gradient: true },
+  { key: 'hero', label: 'Portada principal', gradient: true },
+  { key: 'about', label: 'Nosotros / presentación', gradient: true },
+  { key: 'about_text', label: 'Nosotros solo texto', gradient: true },
+  { key: 'main_service', label: 'Servicio principal', gradient: true },
+  { key: 'secondary_services', label: 'Servicios o tratamientos', gradient: true },
+  { key: 'why_choose_us', label: 'Por qué elegirnos / beneficios', gradient: true },
+  { key: 'gallery', label: 'Galería de imágenes', gradient: true },
+  { key: 'banner', label: 'Banner promocional', gradient: true },
+  { key: 'plans', label: 'Planes o paquetes', gradient: true },
+  { key: 'testimonials', label: 'Testimonios', gradient: true },
+  { key: 'shop_invite', label: 'Invitación a la tienda', gradient: true },
+  { key: 'faq', label: 'Preguntas frecuentes', gradient: true },
+  { key: 'map', label: 'Mapa o ubicación', gradient: true },
+  { key: 'cta', label: 'Llamada a la acción final', gradient: true },
+  { key: 'footer', label: 'Pie de página', gradient: true },
 ];
 
 function createDefaultDecor(): DecorState {
@@ -390,7 +390,7 @@ function buildFormText(form: FormState): string {
   }
   lines.push('- Separadores entre secciones (sections.dividers):');
   lines.push(`  - Hero → Nosotros (hero_about): ${dividerLabel(form.dividers.heroAbout)}`);
-  lines.push(`  - CTA → Footer (cta_footer): ${dividerLabel(form.dividers.ctaFooter)}`);
+  lines.push(`  - CTA → Pie de Página (cta_footer): ${dividerLabel(form.dividers.ctaFooter)}`);
   lines.push('');
   lines.push('- Imágenes (todas opcionales; si están vacías se cargan después desde el constructor):');
   lines.push(`  - Logo: ${image(form.images.logo)}`);
@@ -426,12 +426,12 @@ function buildFormText(form: FormState): string {
   lines.push('  - Si falta cualquiera de los datos mínimos (logo/fondo de branding, avatar/fondo de Bio, 6 URLs en "Imágenes para la galería", o los 3 productos con nombre, descripción, precio numérico e imagen principal), NO incluyas la propiedad "demo" en el JSON.');
   lines.push('');
   lines.push('- Secciones que querés en la landing:');
-  lines.push('  - Cabecera (header): sí (siempre)');
-  lines.push('  - Portada principal (hero): sí (siempre)');
+  lines.push('  - Cabecera: sí (siempre)');
+  lines.push('  - Portada principal: sí (siempre)');
   for (const option of SECTION_OPTIONS) {
-    lines.push(`  - ${option.label} (${option.key}): ${form.sections[option.key] ? 'sí' : 'no'}`);
+    lines.push(`  - ${option.label}: ${form.sections[option.key] ? 'sí' : 'no'}`);
   }
-  lines.push('  - Pie de página (footer): sí (siempre)');
+  lines.push('  - Pie de página: sí (siempre)');
   if (form.sections.map) {
     lines.push(`- Mapa: ${value(form.mapInfo, 'dejar vacío para cargarlo desde el constructor')}`);
   }
@@ -651,13 +651,13 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
             <h3 className="text-lg font-semibold font-display text-foreground">Formulario para generar la web con IA</h3>
           </div>
           <p className="text-sm text-muted-foreground">
-            Completalo con tus datos, descargalo y compartilo con la IA junto con el prompt. Después pegá el JSON que te devuelva en Plantilla JSON.
+            Completalo con tus datos, descargalo y compartilo con la IA junto con el prompt. Después pegá el JSON que te devuelva en Crear Plantilla.
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <Button variant="outline" size="sm" onClick={onBack} className="gap-1.5">
             <ArrowLeft className="h-4 w-4" />
-            Volver a Plantilla JSON
+            Volver a Crear Plantilla
           </Button>
         </div>
       </div>
@@ -828,7 +828,7 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
           <div>
             <h4 className="text-base font-medium text-foreground">Separadores entre secciones</h4>
             <p className="text-xs text-muted-foreground mt-1">
-              Elegí la forma de la curva que une Hero con Nosotros y CTA con Footer. La altura y el color se ajustan después en Constructor → Separadores.
+              Elegí la forma de la curva que une Hero con Nosotros y CTA con Pie de Página. La altura y el color se ajustan después en Constructor → Separadores.
             </p>
           </div>
           {DIVIDER_POSITIONS.map((position, index) => (
@@ -1049,10 +1049,10 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             <div className="flex items-center gap-2 rounded-lg bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
-              <Check className="h-4 w-4 text-primary" /> Cabecera (header)
+              <Check className="h-4 w-4 text-primary" /> Cabecera
             </div>
             <div className="flex items-center gap-2 rounded-lg bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
-              <Check className="h-4 w-4 text-primary" /> Portada principal (hero)
+              <Check className="h-4 w-4 text-primary" /> Portada principal
             </div>
             {SECTION_OPTIONS.map(option => (
               <label key={option.key} className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm text-foreground cursor-pointer hover:bg-muted/40 transition-colors">
@@ -1066,7 +1066,7 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
               </label>
             ))}
             <div className="flex items-center gap-2 rounded-lg bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
-              <Check className="h-4 w-4 text-primary" /> Pie de página (footer)
+              <Check className="h-4 w-4 text-primary" /> Pie de página
             </div>
           </div>
           {form.sections.map && (
@@ -1255,7 +1255,7 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
         </Button>
         <Button variant="outline" onClick={onBack} className="gap-1.5">
           <ArrowLeft className="h-4 w-4" />
-          Volver a Plantilla JSON
+          Volver a Crear Plantilla
         </Button>
       </div>
     </div>

@@ -7,7 +7,7 @@
 3. Si tenés imágenes subidas a un lugar público, pegá sus URLs HTTPS. Si no las tenés, dejá "sin imagen": el JSON quedará con esos campos vacíos para que subas las imágenes después desde el constructor.
 4. Si elegís cabecera con video y todavía no tenés el link, dejalo vacío: lo pegás después desde el constructor.
 5. Pegalo en ChatGPT, Claude o la IA que uses.
-6. Copiá únicamente el JSON que devuelve la IA y pegalo en **Constructor web → Plantilla JSON → Aplicar**.
+6. Copiá únicamente el JSON que devuelve la IA y pegalo en **Constructor web → Crear Plantilla → Aplicar**.
 
 ---
 

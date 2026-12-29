@@ -321,7 +321,7 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                     <div>
                       <div className="flex items-center gap-2 mb-2">
                         <FileJson className="h-5 w-5 text-primary" />
-                        <h3 className="text-base font-medium text-foreground">Plantilla JSON</h3>
+                        <h3 className="text-base font-medium text-foreground">Crear Plantilla</h3>
                       </div>
                       <p className="text-sm text-foreground/60">
                         Pegá solo el JSON con <code className="text-xs bg-muted px-1 py-0.5 rounded">template</code>, <code className="text-xs bg-muted px-1 py-0.5 rounded">sections</code>, <code className="text-xs bg-muted px-1 py-0.5 rounded">theme</code>, <code className="text-xs bg-muted px-1 py-0.5 rounded">visible_sections</code> y, si viene completo, el bloque <code className="text-xs bg-muted px-1 py-0.5 rounded">demo</code> (branding, Bio, galería de 6 y 3 productos). Se aplica únicamente a este negocio.

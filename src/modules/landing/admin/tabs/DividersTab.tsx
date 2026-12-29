@@ -31,7 +31,7 @@ const DIVIDER_COLOR_KEY: Record<DividerKey, keyof LandingTheme> = {
 
 const DIVIDER_BLOCKS: { key: DividerKey; label: string; help: string }[] = [
   { key: 'hero_about', label: 'Hero → Nosotros', help: 'Se dibuja al final del hero. El fondo del hero (color o imagen) se ve por detrás de la curva.' },
-  { key: 'cta_footer', label: 'CTA → Footer', help: 'Se dibuja al final de la sección de llamada a la acción, antes del footer.' },
+  { key: 'cta_footer', label: 'CTA → Pie de Página', help: 'Se dibuja al final de la sección de llamada a la acción, antes del Pie de Página.' },
 ];
 
 export function DividersTab({ sections, updateSection, theme }: DividersTabProps) {

@@ -50,7 +50,7 @@ const CLASS_TARGETS: { key: ClassTarget; label: string }[] = [
   { key: 'plans', label: 'Planes' },
   { key: 'map', label: 'Mapa' },
   { key: 'popup', label: 'Popup de marketing' },
-  { key: 'footer', label: 'Footer' },
+  { key: 'footer', label: 'Pie de Página' },
 ];
 
 export function AdvancedTab({ sections, updateSection }: AdvancedTabProps) {

@@ -76,7 +76,7 @@ export function FooterTab({ sections, updateSection, triggerUpload, uploadingIma
       <Separator />
 
       <SectionColorField
-        label="Fondo del footer"
+        label="Fondo del Pie de Página"
         description="Color de fondo del pie de página."
         value={theme.footer_bg_color}
         fallback={DEFAULT_THEME.footer_bg_color}
@@ -87,11 +87,11 @@ export function FooterTab({ sections, updateSection, triggerUpload, uploadingIma
       />
       <Separator />
       <div>
-        <label className="text-sm font-medium text-foreground">Título del logo (Footer)</label>
+        <label className="text-sm font-medium text-foreground">Título del logo</label>
         <Input value={f.logo_title} onChange={e => update('logo_title', e.target.value)} className="mt-1.5 h-12 rounded-xl" placeholder="Nombre del negocio" />
       </div>
       <div>
-        <label className="text-sm font-medium text-foreground">Descripción del logo (Footer)</label>
+        <label className="text-sm font-medium text-foreground">Descripción del logo</label>
         <Input value={f.logo_description} onChange={e => update('logo_description', e.target.value)} className="mt-1.5 h-12 rounded-xl" placeholder="Subtítulo o descripción" />
       </div>
       <div>

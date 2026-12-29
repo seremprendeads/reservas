@@ -771,7 +771,7 @@ export const SECTION_TEXT_STYLE_GROUPS: SectionTextStyleGroup[] = [
     ],
   },
   {
-    key: 'footer', label: 'Footer', slots: [
+    key: 'footer', label: 'Pie de Página', slots: [
       { label: 'Título', color: 'footer_title_color', size: 'footer_title_size' },
       { label: 'Subtítulo', color: 'footer_subtitle_color', size: 'footer_subtitle_size' },
       { label: 'Texto', color: 'footer_text_color', size: 'footer_text_size' },
@@ -803,7 +803,7 @@ export const SECTION_DEFINITIONS = [
   { key: 'map', label: 'Mapa', icon: 'MapPin' as const },
   { key: 'popup', label: 'Popup Marketing', icon: 'Megaphone' as const },
   { key: 'seo_marketing', label: 'SEO Marketing', icon: 'Search' as const },
-  { key: 'footer', label: 'Footer', icon: 'Phone' as const },
+  { key: 'footer', label: 'Pie de Página', icon: 'Phone' as const },
 ] as const;
 
 export type SectionKey = typeof SECTION_DEFINITIONS[number]['key'];

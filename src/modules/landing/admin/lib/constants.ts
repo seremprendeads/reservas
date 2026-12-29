@@ -40,11 +40,11 @@ export const ADMIN_TABS: { id: AdminTab; label: string; icon: typeof Sparkles }[
   { id: 'map', label: 'Mapa', icon: MapPin },
   { id: 'maintenance', label: 'En Construcción / Mantenimiento', icon: Construction },
   { id: 'seo_marketing', label: 'SEO Marketing', icon: Search },
-  { id: 'footer', label: 'Footer', icon: Phone },
+  { id: 'footer', label: 'Pie de Página', icon: Phone },
   { id: 'design', label: 'Diseño', icon: Palette },
   { id: 'dividers', label: 'Separadores', icon: Waves },
   { id: 'advanced', label: 'Texturas de fondo', icon: Code2 },
-  { id: 'preset_json', label: 'Plantilla JSON', icon: FileJson },
-  // Pestaña oculta: solo se accede desde el botón de Plantilla JSON.
+  { id: 'preset_json', label: 'Crear Plantilla', icon: FileJson },
+  // Pestaña oculta: solo se accede desde el botón de Crear Plantilla.
   { id: 'formulario_ia', label: 'Formulario para IA', icon: FileText },
 ];

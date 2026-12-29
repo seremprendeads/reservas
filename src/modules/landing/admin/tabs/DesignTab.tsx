@@ -248,7 +248,7 @@ export function DesignTab({ theme, updateTheme, businessId }: DesignTabProps) {
             { label: 'Secundario', key: 'secondary_color' },
             { label: 'Texto', key: 'text_color' },
             { label: 'Botones', key: 'button_color' },
-            { label: 'Texto Footer', key: 'footer_text_color' },
+            { label: 'Texto Pie de Página', key: 'footer_text_color' },
             { label: 'Iconos Redes', key: 'social_icon_color' },
             { label: 'Iconos Servicios', key: 'service_icon_color' },
           ].map(c => (
@@ -283,7 +283,7 @@ export function DesignTab({ theme, updateTheme, businessId }: DesignTabProps) {
             onChange={v => updateTheme('divider_hero_about_color', v)}
           />
           <AutoColorRow
-            label="Separador CTA → Footer"
+            label="Separador CTA → Pie de Página"
             value={theme.divider_cta_footer_color}
             fallback={theme.footer_bg_color}
             onChange={v => updateTheme('divider_cta_footer_color', v)}

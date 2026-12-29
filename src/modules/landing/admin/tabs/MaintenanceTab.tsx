@@ -170,7 +170,7 @@ export function MaintenanceTab({ sections, updateSection, triggerUpload, uploadi
               onChange={() => update({ show_contact: !m.show_contact })}
               className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
             />
-            <span className="text-sm font-medium text-foreground">Mostrar datos de contacto del footer (WhatsApp y email)</span>
+            <span className="text-sm font-medium text-foreground">Mostrar datos de contacto del Pie de Página (WhatsApp y email)</span>
           </label>
 
           <p className="text-xs text-muted-foreground">
