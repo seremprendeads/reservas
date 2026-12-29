@@ -63,6 +63,8 @@ Actuá como diseñador web senior y especialista en copywriting para negocios. T
   - Imágenes para los servicios (una URL por servicio): [COMPLETAR o "sin imágenes"]
   - Imágenes para la galería (URLs separadas por coma): [COMPLETAR o "sin imágenes"]
   - Imagen para el CTA final (URL pública HTTPS): [COMPLETAR o "sin imagen"]
+  - Fondo del banner promocional (URL pública HTTPS): [COMPLETAR o "sin imagen"]
+  - Fondo de la invitación a la tienda (URL pública HTTPS): [COMPLETAR o "sin imagen"]
   - Imágenes para los planes (opcionales): [COMPLETAR o "sin imágenes"]
   - Video de cabecera (YouTube o Vimeo): [COMPLETAR o dejar vacío para pegar el link después en el constructor]
 
@@ -187,6 +189,8 @@ Usá las imágenes que el cliente compartió en estos campos (las que no compart
 - Servicios → `sections.secondary_services.items[].image_url`
 - Galería → `sections.gallery.images[].url`
 - CTA final → `sections.cta.image_url`
+- Banner promocional → `sections.banner.image_url`
+- Invitación a la tienda → `sections.shop_invite.image_url`
 - Planes → `sections.plans.items[].image_url`
 - Testimonios → `sections.testimonials.items[].image_url`
 - Popup → `sections.popup.image_url` solo si el cliente pidió popup

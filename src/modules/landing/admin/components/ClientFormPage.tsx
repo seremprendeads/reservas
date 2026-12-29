@@ -89,6 +89,8 @@ interface FormState {
     services: string;
     gallery: string;
     cta: string;
+    bannerBackground: string;
+    shopInviteBackground: string;
     plans: string;
     video: string;
   };
@@ -294,6 +296,8 @@ function createDefaultForm(businessName?: string): FormState {
       services: '',
       gallery: '',
       cta: '',
+      bannerBackground: '',
+      shopInviteBackground: '',
       plans: '',
       video: '',
     },
@@ -397,6 +401,8 @@ function buildFormText(form: FormState): string {
   lines.push(`  - Imágenes para los servicios: ${splitList(form.images.services) || 'sin imágenes'}`);
   lines.push(`  - Imágenes para la galería: ${splitList(form.images.gallery) || 'sin imágenes'}`);
   lines.push(`  - Imagen para el CTA final: ${image(form.images.cta)}`);
+  lines.push(`  - Fondo del banner promocional: ${image(form.images.bannerBackground)}`);
+  lines.push(`  - Fondo de la invitación a la tienda: ${image(form.images.shopInviteBackground)}`);
   lines.push(`  - Imágenes para los planes: ${splitList(form.images.plans) || 'sin imágenes'}`);
   lines.push(`  - Video de cabecera: ${value(form.images.video, 'sin video')}`);
   lines.push('');
@@ -909,6 +915,14 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
             <div>
               <label className="text-sm font-medium text-foreground">Imagen para el CTA final</label>
               <Input value={form.images.cta} onChange={e => updateImage('cta', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://..." />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Fondo del banner promocional</label>
+              <Input value={form.images.bannerBackground} onChange={e => updateImage('bannerBackground', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://..." />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-foreground">Fondo de la invitación a la tienda</label>
+              <Input value={form.images.shopInviteBackground} onChange={e => updateImage('shopInviteBackground', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://..." />
             </div>
             <div className="sm:col-span-2">
               <label className="text-sm font-medium text-foreground">Imágenes para los servicios</label>
