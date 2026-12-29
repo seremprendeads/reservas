@@ -931,19 +931,19 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="text-sm font-medium text-foreground">Logo de branding / Reservas (URL demo)</label>
+              <label className="text-sm font-medium text-foreground">Logo de Reservas</label>
               <Input value={form.demo.brandingLogo} onChange={e => updateDemoField('brandingLogo', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://images.unsplash.com/..." />
             </div>
             <div>
-              <label className="text-sm font-medium text-foreground">Fondo de branding / Reservas (URL demo)</label>
+              <label className="text-sm font-medium text-foreground">Fondo de Reservas</label>
               <Input value={form.demo.brandingBackground} onChange={e => updateDemoField('brandingBackground', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://images.unsplash.com/..." />
             </div>
             <div>
-              <label className="text-sm font-medium text-foreground">Avatar de Bio (URL demo)</label>
+              <label className="text-sm font-medium text-foreground">Logo Bio</label>
               <Input value={form.demo.bioAvatar} onChange={e => updateDemoField('bioAvatar', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://images.unsplash.com/..." />
             </div>
             <div>
-              <label className="text-sm font-medium text-foreground">Fondo de Bio (URL demo)</label>
+              <label className="text-sm font-medium text-foreground">Fondo de Bio</label>
               <Input value={form.demo.bioBackground} onChange={e => updateDemoField('bioBackground', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://images.unsplash.com/..." />
             </div>
           </div>
