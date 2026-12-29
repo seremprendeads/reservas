@@ -18,13 +18,12 @@ type DecorSectionKey =
   | 'why_choose_us'
   | 'gallery'
   | 'banner'
-  | 'shop_invite'
-  | 'testimonials'
-  | 'faq'
-  | 'cta'
   | 'plans'
+  | 'testimonials'
+  | 'shop_invite'
+  | 'faq'
   | 'map'
-  | 'popup'
+  | 'cta'
   | 'footer';
 
 interface SectionDecorState {
@@ -107,7 +106,6 @@ interface FormState {
     cta: boolean;
     plans: boolean;
     map: boolean;
-    popup: boolean;
     maintenance: boolean;
   };
   mapInfo: string;
@@ -164,13 +162,12 @@ const SECTION_OPTIONS: { key: keyof FormState['sections']; label: string; hint?:
   { key: 'why_choose_us', label: 'Por qué elegirnos / beneficios' },
   { key: 'gallery', label: 'Galería de imágenes' },
   { key: 'banner', label: 'Banner promocional' },
-  { key: 'shop_invite', label: 'Invitación a la tienda' },
-  { key: 'testimonials', label: 'Testimonios' },
-  { key: 'faq', label: 'Preguntas frecuentes' },
-  { key: 'cta', label: 'Llamada a la acción final' },
   { key: 'plans', label: 'Planes o paquetes' },
+  { key: 'testimonials', label: 'Testimonios' },
+  { key: 'shop_invite', label: 'Invitación a la tienda' },
+  { key: 'faq', label: 'Preguntas frecuentes' },
   { key: 'map', label: 'Mapa o ubicación' },
-  { key: 'popup', label: 'Popup promocional' },
+  { key: 'cta', label: 'Llamada a la acción final' },
   { key: 'maintenance', label: 'Página en mantenimiento o construcción' },
 ];
 
@@ -191,13 +188,12 @@ const DECOR_SECTION_OPTIONS: { key: DecorSectionKey; label: string; gradient: bo
   { key: 'why_choose_us', label: 'Por qué elegirnos / beneficios (why_choose_us)', gradient: true },
   { key: 'gallery', label: 'Galería de imágenes (gallery)', gradient: true },
   { key: 'banner', label: 'Banner promocional (banner)', gradient: true },
-  { key: 'shop_invite', label: 'Invitación a la tienda (shop_invite)', gradient: true },
-  { key: 'testimonials', label: 'Testimonios (testimonials)', gradient: true },
-  { key: 'faq', label: 'Preguntas frecuentes (faq)', gradient: true },
-  { key: 'cta', label: 'Llamada a la acción final (cta)', gradient: true },
   { key: 'plans', label: 'Planes o paquetes (plans)', gradient: true },
+  { key: 'testimonials', label: 'Testimonios (testimonials)', gradient: true },
+  { key: 'shop_invite', label: 'Invitación a la tienda (shop_invite)', gradient: true },
+  { key: 'faq', label: 'Preguntas frecuentes (faq)', gradient: true },
   { key: 'map', label: 'Mapa o ubicación (map)', gradient: true },
-  { key: 'popup', label: 'Popup promocional (popup)', gradient: false },
+  { key: 'cta', label: 'Llamada a la acción final (cta)', gradient: true },
   { key: 'footer', label: 'Pie de página (footer)', gradient: true },
 ];
 
@@ -315,7 +311,6 @@ function createDefaultForm(businessName?: string): FormState {
       cta: true,
       plans: false,
       map: false,
-      popup: false,
       maintenance: false,
     },
     mapInfo: '',
