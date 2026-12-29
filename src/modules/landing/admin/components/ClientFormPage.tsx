@@ -385,7 +385,7 @@ function buildFormText(form: FormState): string {
   lines.push('');
   lines.push('- Imágenes (todas opcionales; si están vacías se cargan después desde el constructor):');
   lines.push(`  - Logo: ${image(form.images.logo)}`);
-  lines.push(`  - Imagen de portada o fondo de cabecera: ${image(form.images.heroBackground)}`);
+  lines.push(`  - Fondo de cabecera: ${image(form.images.heroBackground)}`);
   lines.push(`  - Imagen al costado de la cabecera: ${image(form.images.heroCover)}`);
   lines.push(`  - Imagen para "Nosotros": ${image(form.images.about)}`);
   lines.push(`  - Imagen para el servicio principal: ${image(form.images.mainService)}`);
@@ -411,7 +411,7 @@ function buildFormText(form: FormState): string {
     lines.push(`      - Imágenes adicionales: ${extraImages}`);
   });
   lines.push('  - Logo de landing demo: usar la misma URL de "Logo" de Imágenes y videos para el sitio web.');
-  lines.push('  - Fondo de landing demo: usar la misma URL de "Imagen de portada o fondo de cabecera" de Imágenes y videos para el sitio web.');
+  lines.push('  - Fondo de landing demo: usar la misma URL de "Fondo de cabecera" de Imágenes y videos para el sitio web.');
   lines.push('  - Si falta cualquiera de los datos mínimos (logo/fondo de branding, avatar/fondo de Bio, 6 URLs en "Imágenes para la galería", o los 3 productos con nombre, descripción, precio numérico e imagen principal), NO incluyas la propiedad "demo" en el JSON.');
   lines.push('');
   lines.push('- Secciones que querés en la landing:');
@@ -868,7 +868,7 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
               <Input value={form.images.video} onChange={e => updateImage('video', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://youtube.com/... o vacío" />
             </div>
             <div>
-              <label className="text-sm font-medium text-foreground">Imagen de portada o fondo de cabecera</label>
+              <label className="text-sm font-medium text-foreground">Fondo de cabecera</label>
               <Input value={form.images.heroBackground} onChange={e => updateImage('heroBackground', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://..." />
             </div>
             <div>
