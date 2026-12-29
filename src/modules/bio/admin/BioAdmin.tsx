@@ -14,6 +14,7 @@ import { authInvoke } from '../../../pages/admin/helpers';
 import { PLAN_CARDS, linkDePlan } from '../../subscription/lib/plans';
 import { ImagePositionField } from '../../landing/admin/components/ImagePositionField';
 import { BioTextStyleFields } from './components/BioTextStyleFields';
+import { getLandingBrandLogo } from '../../../lib/landing-brand';
 import { getBioTextStyle } from '../text-styles';
 import { allThemes } from '../../../themes';
 import { Button } from '../../../components/ui/button';
@@ -64,7 +65,9 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
   const isPro = trialActive || (!business?.is_trial && !!business?.plan && business.plan !== 'free');
   const [tab, setTab] = useState<Tab>('profile');
   const [profile, setProfile] = useState<BioProfile | null>(null);
+  const [landingLogo, setLandingLogo] = useState('');
   const previewTextStyles = isPro ? profile?.text_styles : null;
+  const previewAvatarUrl = landingLogo || profile?.avatar_url;
   const displayBgType = isPro ? profile?.bg_type : (profile?.bg_type === 'image' ? 'solid' : profile?.bg_type);
   const [links, setLinks] = useState<BioLink[]>([]);
   const activeLinkCount = links.filter(l => !isPromoIcon(l.icon) && l.is_active).length;
@@ -116,6 +119,21 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
   }, [adminEmail, business?.id, business?.slug]);
 
   useEffect(() => { loadProfile(); }, [loadProfile]);
+
+  useEffect(() => {
+    if (!business?.slug) return;
+    let cancelled = false;
+    supabase
+      .from('landing_pages')
+      .select('logo_url, sections')
+      .eq('slug', business.slug)
+      .eq('status', 'published')
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!cancelled) setLandingLogo(getLandingBrandLogo(data).logoUrl);
+      });
+    return () => { cancelled = true; };
+  }, [business?.slug]);
 
   const promoLink = links.find(l => isPromoIcon(l.icon)) || null;
   const promoLinkId = promoLink?.id;
@@ -1398,8 +1416,8 @@ export function BioAdmin({ adminEmail }: { adminEmail: string }) {
                     <div className="absolute inset-0" style={{ backgroundColor: profile?.bg_overlay_color || '#000000', opacity: (profile?.bg_opacity ?? 0) / 100 }} />
                   )}
                   <div className="relative p-6 flex flex-col items-center text-center space-y-5 pt-10">
-                    {profile?.avatar_url ? (
-                      <img src={profile.avatar_url} alt="" className="w-20 h-20 rounded-full object-cover border-2 border-white/20 shadow-lg" />
+                    {previewAvatarUrl ? (
+                      <img src={previewAvatarUrl} alt="" className="w-20 h-20 rounded-full object-cover border-2 border-white/20 shadow-lg" />
                     ) : (
                       <div className="w-20 h-20 rounded-full flex items-center justify-center text-2xl font-bold text-white shadow-lg"
                         style={{ background: profile?.primary_color || '#059669' }}>
