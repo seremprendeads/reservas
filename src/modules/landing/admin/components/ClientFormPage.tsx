@@ -345,6 +345,11 @@ function mergeWithDefaults(saved: Partial<FormState>, fallback: FormState): Form
   };
 }
 
+function listSlots(value: string, count: number): string[] {
+  const lines = value.split(/\r?\n/);
+  return Array.from({ length: count }, (_, index) => lines[index] || '');
+}
+
 function splitList(value: string): string {
   return value
     .split(/[\n,]+/)
@@ -517,6 +522,24 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
   const updateImage = (key: keyof FormState['images'], value: string) => {
     setForm(prev => ({ ...prev, images: { ...prev.images, [key]: value } }));
   };
+
+  const updateImageList = (
+    key: 'services' | 'gallery' | 'plans',
+    count: number,
+    index: number,
+    value: string,
+  ) => {
+    setForm(prev => {
+      const lines = prev.images[key].split(/\r?\n/);
+      const next = Array.from({ length: Math.max(count, lines.length) }, (_, i) => lines[i] || '');
+      next[index] = value;
+      return { ...prev, images: { ...prev.images, [key]: next.join('\n') } };
+    });
+  };
+
+  const serviceImages = listSlots(form.images.services, 6);
+  const galleryImages = listSlots(form.images.gallery, 6);
+  const planImages = listSlots(form.images.plans, 3);
 
   const updateDivider = (key: keyof FormState['dividers'], value: DividerChoice) => {
     setForm(prev => ({ ...prev, dividers: { ...prev.dividers, [key]: value } }));
@@ -887,35 +910,53 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
               <label className="text-sm font-medium text-foreground">Imagen para el CTA final</label>
               <Input value={form.images.cta} onChange={e => updateImage('cta', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://..." />
             </div>
-            <div>
+            <div className="sm:col-span-2">
               <label className="text-sm font-medium text-foreground">Imágenes para los servicios</label>
-              <textarea
-                value={form.images.services}
-                onChange={e => updateImage('services', e.target.value)}
-                rows={2}
-                placeholder="Una URL por línea"
-                className="mt-1.5 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20"
-              />
+              <div className="mt-1.5 grid gap-3 sm:grid-cols-2">
+                {serviceImages.map((url, index) => (
+                  <div key={index}>
+                    <label className="text-xs text-muted-foreground">Imagen {index + 1}</label>
+                    <Input
+                      value={url}
+                      onChange={e => updateImageList('services', 6, index, e.target.value)}
+                      className={`mt-1 ${inputClass}`}
+                      placeholder="https://..."
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
-            <div>
+            <div className="sm:col-span-2">
               <label className="text-sm font-medium text-foreground">Imágenes para la galería</label>
-              <textarea
-                value={form.images.gallery}
-                onChange={e => updateImage('gallery', e.target.value)}
-                rows={2}
-                placeholder="Una URL por línea"
-                className="mt-1.5 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20"
-              />
+              <div className="mt-1.5 grid gap-3 sm:grid-cols-2">
+                {galleryImages.map((url, index) => (
+                  <div key={index}>
+                    <label className="text-xs text-muted-foreground">Imagen {index + 1}</label>
+                    <Input
+                      value={url}
+                      onChange={e => updateImageList('gallery', 6, index, e.target.value)}
+                      className={`mt-1 ${inputClass}`}
+                      placeholder="https://..."
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
-            <div>
+            <div className="sm:col-span-2">
               <label className="text-sm font-medium text-foreground">Imágenes para los planes</label>
-              <textarea
-                value={form.images.plans}
-                onChange={e => updateImage('plans', e.target.value)}
-                rows={2}
-                placeholder="Una URL por línea"
-                className="mt-1.5 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/20"
-              />
+              <div className="mt-1.5 grid gap-3 sm:grid-cols-2">
+                {planImages.map((url, index) => (
+                  <div key={index}>
+                    <label className="text-xs text-muted-foreground">Imagen {index + 1}</label>
+                    <Input
+                      value={url}
+                      onChange={e => updateImageList('plans', 3, index, e.target.value)}
+                      className={`mt-1 ${inputClass}`}
+                      placeholder="https://..."
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </CardContent>
