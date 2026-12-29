@@ -1005,22 +1005,60 @@ function useShopBranding() {
   useEffect(() => {
     if (!business?.id) return;
     let cancelled = false;
-    supabase
-      .from('branding')
-      .select('logo_url, logo_shape, title, subtitle')
-      .eq('business_id', business.id)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (cancelled || !data) return;
-        setBranding({
-          logo_url: typeof data.logo_url === 'string' ? data.logo_url : '',
-          logo_shape: data.logo_shape === 'square' ? 'square' : 'circle',
-          title: typeof data.title === 'string' ? data.title : '',
-          subtitle: typeof data.subtitle === 'string' ? data.subtitle : '',
-        });
+
+    const load = async () => {
+      const [brandingRes, landingRes] = await Promise.all([
+        supabase
+          .from('branding')
+          .select('logo_url, logo_shape, title, subtitle')
+          .eq('business_id', business.id)
+          .maybeSingle(),
+        business.slug
+          ? supabase
+            .from('landing_pages')
+            .select('logo_url, sections')
+            .eq('slug', business.slug)
+            .eq('status', 'published')
+            .maybeSingle()
+          : Promise.resolve({ data: null }),
+      ]);
+      if (cancelled) return;
+
+      const brand = brandingRes.data as {
+        logo_url?: string | null;
+        logo_shape?: string | null;
+        title?: string | null;
+        subtitle?: string | null;
+      } | null;
+      const landing = landingRes.data as {
+        logo_url?: string | null;
+        sections?: unknown;
+      } | null;
+      const sections = landing?.sections && typeof landing.sections === 'object'
+        ? landing.sections as Record<string, unknown>
+        : {};
+      const header = sections.header && typeof sections.header === 'object'
+        ? sections.header as Record<string, unknown>
+        : {};
+      const landingLogo = (typeof landing?.logo_url === 'string' ? landing.logo_url.trim() : '')
+        || (typeof header.logo_image_url === 'string' ? header.logo_image_url.trim() : '');
+      const landingShape = header.logo_shape === 'square'
+        ? 'square'
+        : header.logo_shape === 'circle'
+        ? 'circle'
+        : '';
+
+      setBranding({
+        logo_url: landingLogo || (typeof brand?.logo_url === 'string' ? brand.logo_url : ''),
+        logo_shape: landingShape || (brand?.logo_shape === 'square' ? 'square' : 'circle'),
+        title: typeof brand?.title === 'string' ? brand.title : '',
+        subtitle: typeof brand?.subtitle === 'string' ? brand.subtitle : '',
       });
+    };
+
+    load();
     return () => { cancelled = true; };
-  }, [business?.id]);
+  }, [business?.id, business?.slug]);
 
   return branding;
 }
