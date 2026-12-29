@@ -103,4 +103,4 @@ Tres cosas a tener en cuenta:
 Paso 2 — Mientras tanto, preparo el código
 Arranco con la migración de permisos y el fix de admin-forgot-password, sin aplicar nada. Te aviso cuando estén listos para que los revises.
 Un aviso sobre el paso 2: la migración que voy a escribir no incluye el borrado del master admin. Es SQL de permisos, terpisah del cleanup. Así si algo sale mal con el db push, no se re-crea ni se borra nada de master_admins por accidente.
-Avisame qué devuelve el primer SELECT y sigo con la migración.
+Avisame qué devuelve el primer SELECT y sigo con la migración.nota.txt
