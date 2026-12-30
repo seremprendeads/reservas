@@ -889,10 +889,6 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="text-sm font-medium text-foreground">Logo (URL pública HTTPS)</label>
-              <Input value={form.images.logo} onChange={e => updateImage('logo', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://..." />
-            </div>
-            <div>
               <label className="text-sm font-medium text-foreground">Video de cabecera (YouTube o Vimeo)</label>
               <Input value={form.images.video} onChange={e => updateImage('video', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://youtube.com/... o vacío" />
             </div>
@@ -986,16 +982,8 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="text-sm font-medium text-foreground">Logo de Reservas</label>
-              <Input value={form.demo.brandingLogo} onChange={e => updateDemoField('brandingLogo', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://images.unsplash.com/..." />
-            </div>
-            <div>
               <label className="text-sm font-medium text-foreground">Fondo de Reservas</label>
               <Input value={form.demo.brandingBackground} onChange={e => updateDemoField('brandingBackground', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://images.unsplash.com/..." />
-            </div>
-            <div>
-              <label className="text-sm font-medium text-foreground">Logo Bio</label>
-              <Input value={form.demo.bioAvatar} onChange={e => updateDemoField('bioAvatar', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://images.unsplash.com/..." />
             </div>
             <div>
               <label className="text-sm font-medium text-foreground">Fondo de Bio</label>
