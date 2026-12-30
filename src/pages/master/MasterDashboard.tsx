@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { masterGetToken, masterGetName, masterGetEmail, masterClearSession } from '../../lib/master-session';
-import { ShieldCheck, Users, Clock, Ban, CheckCircle, LogOut, RefreshCw, ChevronDown, ChevronUp, Plus, Copy, Check, ExternalLink, Edit2, Trash2 } from 'lucide-react';
+import { ShieldCheck, Users, Clock, Ban, CheckCircle, LogOut, RefreshCw, ChevronDown, ChevronUp, Plus, Copy, Check, ExternalLink, Edit2, Trash2, Upload } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Alert, AlertDescription } from '../../components/ui/alert';
@@ -17,6 +17,7 @@ interface DashboardStats {
 }
 
 import { TrialTracking } from './TrialTracking';
+import { TenantRestorePanel } from './TenantRestorePanel';
 import { PLAN_LIMITS } from '../../modules/shop/config';
 
 interface Tenant {
@@ -37,6 +38,7 @@ interface InviteResult {
   temp_password: string;
   trial_ends_at: string | null;
   slug: string;
+  business_id: string;
 }
 
 type ActionType = 'suspend' | 'reactivate' | 'change_plan' | 'extend_trial' | 'delete';
@@ -90,7 +92,13 @@ async function invokeMaster(fn: string, body: Record<string, unknown>) {
 }
 
 // ── Panel de nueva invitación ─────────────────────────────────────────────────
-function CreateInvitePanel({ onDone }: { onDone: () => void }) {
+function CreateInvitePanel({
+  onDone,
+  onRestoreSetup,
+}: {
+  onDone: () => void;
+  onRestoreSetup?: (businessId: string) => void;
+}) {
   const [businessName, setBusinessName] = useState('');
   const [ownerEmail, setOwnerEmail] = useState('');
   const [ownerName, setOwnerName] = useState('');
@@ -169,7 +177,12 @@ function CreateInvitePanel({ onDone }: { onDone: () => void }) {
               Trial activo hasta: <strong>{trialDate}</strong> · Slug: <strong>/{result.slug}</strong>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            {onRestoreSetup && (
+              <Button size="sm" onClick={() => onRestoreSetup(result.business_id)}>
+                <Upload className="h-4 w-4 mr-1" /> Cargar setup demo
+              </Button>
+            )}
             <Button variant="outline" size="sm" onClick={() => { setResult(null); setBusinessName(''); setOwnerEmail(''); setOwnerName(''); }}>
               Crear otra invitación
             </Button>
@@ -514,7 +527,14 @@ export function MasterDashboard({ onLogout }: { onLogout: () => void }) {
         ) : view === 'tenants' ? (
           <>
             {showCreateInvite ? (
-              <CreateInvitePanel onDone={() => { setShowCreateInvite(false); loadTenants(); }} />
+              <CreateInvitePanel
+                onDone={() => { setShowCreateInvite(false); loadTenants(); }}
+                onRestoreSetup={(businessId) => {
+                  setShowCreateInvite(false);
+                  setExpandedTenant(businessId);
+                  loadTenants();
+                }}
+              />
             ) : (
               <div className="flex items-center gap-4 mb-6">
                 <input
@@ -650,6 +670,8 @@ export function MasterDashboard({ onLogout }: { onLogout: () => void }) {
                                 </Button>
                               </div>
                             </div>
+
+                            <TenantRestorePanel tenant={t} />
                           </div>
                         )}
                       </CardContent>
