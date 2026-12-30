@@ -1,17 +1,77 @@
-import { useState, useEffect } from 'react';
-import { XCircle, Eye, EyeOff, Camera, Save, Loader2, Download } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { XCircle, Eye, EyeOff, Camera, Save, Loader2, Download, Upload, AlertTriangle } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../components/ui/card';
 import { Alert, AlertDescription } from '../../components/ui/alert';
 import { Separator } from '../../components/ui/separator';
 import { Avatar } from '../../components/ui/avatar';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../../components/ui/dialog';
 import { useBusiness } from '../../contexts/BusinessContext';
 import { authInvoke, describeFunctionError } from './helpers';
 import { setEmail as setSessionEmail, setName as setSessionName } from '../../lib/admin-session';
 import { useImageUpload } from '../../hooks/useImageUpload';
 import { LegalInfoSection } from './LegalInfoSection';
 import { DomainManager } from './DomainManager';
+
+const MAX_BACKUP_MB = 10;
+
+type RestorePreview = {
+  fileName: string;
+  sourceName: string;
+  sections: { label: string; detail: string }[];
+};
+
+type PendingRestore = {
+  backup: Record<string, unknown>;
+  preview: RestorePreview;
+};
+
+function isObj(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function buildRestorePreview(fileName: string, backup: Record<string, unknown>): RestorePreview {
+  const data = isObj(backup.data) ? backup.data : {};
+  const business = isObj(data.business) ? data.business : {};
+  const bio = isObj(data.bio) ? data.bio : {};
+  const shop = isObj(data.shop) ? data.shop : {};
+  const len = (value: unknown) => (Array.isArray(value) ? value.length : 0);
+
+  const sections: { label: string; detail: string }[] = [];
+  const addCount = (label: string, count: number, singular: string, plural: string) => {
+    sections.push({ label, detail: `${count} ${count === 1 ? singular : plural}` });
+  };
+
+  const businessFields: string[] = [];
+  if (business.timezone) businessFields.push('zona horaria');
+  if (business.currency) businessFields.push('moneda');
+  if (business.language) businessFields.push('idioma');
+  if (businessFields.length > 0) {
+    sections.push({ label: 'Configuración general', detail: businessFields.join(', ') });
+  }
+  if (isObj(data.branding)) {
+    sections.push({ label: 'Apariencia', detail: 'colores, tipografías, logo y tienda' });
+  }
+  if (isObj(data.legal_info)) {
+    sections.push({ label: 'Datos legales', detail: 'datos fiscales y de contacto' });
+  }
+  addCount('Servicios', len(data.services), 'servicio', 'servicios');
+  addCount('Disponibilidad', len(data.availability_settings), 'día', 'días');
+  addCount('Configuración de reservas', len(data.settings), 'ajuste', 'ajustes');
+  addCount('Perfiles de Bio', len(bio.profiles), 'perfil', 'perfiles');
+  addCount('Enlaces de Bio', len(bio.links), 'enlace', 'enlaces');
+  addCount('Sitio web', len(data.landing_pages), 'página', 'páginas');
+  addCount('Categorías de tienda', len(shop.categories), 'categoría', 'categorías');
+  addCount('Productos de tienda', len(shop.products), 'producto', 'productos');
+  addCount('Promociones', len(data.promotions), 'promoción', 'promociones');
+
+  return {
+    fileName,
+    sourceName: typeof business.name === 'string' ? business.name : '',
+    sections,
+  };
+}
 
 export function ProfileManager({
   adminEmail, adminName, avatarUrl, onRefresh, showSuccess, onProfileUpdated, onAvatarChange, showLegalInfo = true, showDomainManager = true
@@ -39,8 +99,12 @@ export function ProfileManager({
   const [saving, setSaving] = useState(false);
   const [backingUp, setBackingUp] = useState(false);
   const [backupError, setBackupError] = useState('');
+  const [restoreError, setRestoreError] = useState('');
+  const [pendingRestore, setPendingRestore] = useState<PendingRestore | null>(null);
+  const [restoring, setRestoring] = useState(false);
+  const restoreInputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState('');
-  const { uploading, uploadError, clearError, fileInputRef, handleFileChange } = useImageUpload({
+  const { uploading, fileInputRef, handleFileChange } = useImageUpload({
     bucket: 'avatars',
     filePrefix: `avatar-${adminEmail.replace(/[^a-zA-Z0-9]/g, '_')}`,
     maxFileSize: 2 * 1024 * 1024,
@@ -96,6 +160,74 @@ export function ProfileManager({
       setBackupError(await describeFunctionError(err, 'Error al descargar el backup'));
     } finally {
       setBackingUp(false);
+    }
+  };
+
+  const handleRestoreFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    setRestoreError('');
+    if (!file) return;
+
+    if (file.size > MAX_BACKUP_MB * 1024 * 1024) {
+      setRestoreError(`El archivo supera el máximo permitido (${MAX_BACKUP_MB} MB).`);
+      return;
+    }
+
+    try {
+      const raw = await file.text();
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(raw);
+      } catch {
+        setRestoreError('El archivo no es un JSON válido.');
+        return;
+      }
+
+      if (
+        !isObj(parsed)
+        || parsed.format !== 'bioweblink-backup'
+        || parsed.format_version !== 1
+        || !isObj(parsed.data)
+      ) {
+        setRestoreError('El archivo no es un backup válido de BiowebLink.');
+        return;
+      }
+
+      setPendingRestore({ backup: parsed, preview: buildRestorePreview(file.name, parsed) });
+    } catch {
+      setRestoreError('No se pudo leer el archivo.');
+    }
+  };
+
+  const handleConfirmRestore = async () => {
+    if (!pendingRestore) return;
+    setRestoreError('');
+    setRestoring(true);
+    try {
+      const { data, error: fnError } = await authInvoke('admin-restore-backup', {
+        backup: pendingRestore.backup,
+        confirm_overwrite: true,
+      });
+
+      if (fnError || !data?.success) {
+        const message = fnError
+          ? await describeFunctionError(fnError, 'No se pudo restaurar el backup')
+          : (data?.error || 'No se pudo restaurar el backup');
+        setPendingRestore(null);
+        setRestoreError(message);
+        return;
+      }
+
+      setPendingRestore(null);
+      refreshBusiness();
+      onRefresh();
+      showSuccess('Backup restaurado correctamente');
+    } catch (err) {
+      setPendingRestore(null);
+      setRestoreError(await describeFunctionError(err, 'Error al restaurar el backup'));
+    } finally {
+      setRestoring(false);
     }
   };
 
@@ -294,24 +426,136 @@ export function ProfileManager({
             reservas, productos, pedidos, promociones, equipo y el listado de archivos con sus URLs.
             No incluye contraseñas ni credenciales de pago.
           </p>
-          {backupError && (
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            También podés subir un backup de BiowebLink para replicar su configuración y diseños
+            en este negocio. Se reemplazan los datos de configuración actuales; no se restauran
+            reservas, pedidos, clientes, estadísticas ni usuarios.
+          </p>
+          {(backupError || restoreError) && (
             <Alert variant="destructive">
               <XCircle className="h-4 w-4" />
-              <AlertDescription>{backupError}</AlertDescription>
+              <AlertDescription>{backupError || restoreError}</AlertDescription>
             </Alert>
           )}
-          <Button
-            onClick={handleDownloadBackup}
-            disabled={backingUp}
-            variant="outline"
-            size="lg"
-            className="w-full gap-1.5"
-          >
-            {backingUp ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-            {backingUp ? 'Preparando backup...' : 'Descargar backup completo'}
-          </Button>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Button
+              onClick={handleDownloadBackup}
+              disabled={backingUp || restoring}
+              variant="outline"
+              size="lg"
+              className="w-full gap-1.5"
+            >
+              {backingUp ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+              {backingUp ? 'Preparando backup...' : 'Descargar backup completo'}
+            </Button>
+            <Button
+              onClick={() => restoreInputRef.current?.click()}
+              disabled={backingUp || restoring}
+              variant="outline"
+              size="lg"
+              className="w-full gap-1.5"
+            >
+              {restoring ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+              {restoring ? 'Restaurando...' : 'Subir backup'}
+            </Button>
+            <input
+              ref={restoreInputRef}
+              type="file"
+              accept=".json,application/json"
+              className="hidden"
+              onChange={handleRestoreFile}
+            />
+          </div>
         </CardContent>
       </Card>
+
+      <Dialog
+        open={pendingRestore !== null}
+        onOpenChange={(open) => {
+          if (!open && !restoring) setPendingRestore(null);
+        }}
+      >
+        <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-amber-600" />
+              Restaurar backup
+            </DialogTitle>
+            <DialogDescription>
+              {pendingRestore && (
+                <>
+                  Vas a reemplazar la configuración actual de{' '}
+                  <strong>{business?.name || 'tu negocio'}</strong> con el backup{' '}
+                  <span className="font-mono break-all">{pendingRestore.preview.fileName}</span>.
+                </>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+
+          {pendingRestore && (
+            <div className="space-y-4 text-sm">
+              {pendingRestore.preview.sections.length > 0 ? (
+                <div>
+                  <p className="mb-2 font-medium">Se va a restaurar:</p>
+                  <ul className="space-y-1">
+                    {pendingRestore.preview.sections.map((section) => (
+                      <li
+                        key={section.label}
+                        className="flex items-start justify-between gap-3 rounded-lg bg-muted/50 px-3 py-1.5"
+                      >
+                        <span>{section.label}</span>
+                        <span className="text-right text-muted-foreground">{section.detail}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <p className="text-muted-foreground">
+                  El backup no contiene secciones de configuración para restaurar.
+                </p>
+              )}
+
+              <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertDescription className="space-y-1.5 text-xs leading-relaxed">
+                  <p>
+                    Esta acción reemplaza servicios, estilos, Bio, sitio web, catálogo y promociones
+                    actuales. No se puede deshacer.
+                  </p>
+                  <p>
+                    Los productos actuales de la tienda se envían a la papelera para conservar el
+                    historial de pedidos.
+                  </p>
+                  <p>
+                    No se restauran reservas, pedidos, clientes, estadísticas ni usuarios/contraseñas.
+                    Las imágenes siguen apuntando a las URLs del backup original.
+                  </p>
+                </AlertDescription>
+              </Alert>
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setPendingRestore(null)}
+              disabled={restoring}
+            >
+              Cancelar
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={handleConfirmRestore}
+              disabled={restoring || !pendingRestore || pendingRestore.preview.sections.length === 0}
+            >
+              {restoring ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+              {restoring ? 'Restaurando...' : 'Restaurar backup'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
