@@ -49,22 +49,6 @@ interface FaqItem {
   answer: string;
 }
 
-interface DemoProductItem {
-  name: string;
-  description: string;
-  price: string;
-  image: string;
-  images: string[];
-}
-
-interface DemoFormState {
-  brandingLogo: string;
-  brandingBackground: string;
-  bioAvatar: string;
-  bioBackground: string;
-  products: DemoProductItem[];
-}
-
 interface FormState {
   profession: string;
   businessName: string;
@@ -79,20 +63,6 @@ interface FormState {
   dividers: {
     heroAbout: DividerChoice;
     ctaFooter: DividerChoice;
-  };
-  images: {
-    logo: string;
-    heroBackground: string;
-    heroCover: string;
-    about: string;
-    mainService: string;
-    services: string;
-    gallery: string;
-    cta: string;
-    bannerBackground: string;
-    shopInviteBackground: string;
-    plans: string;
-    video: string;
   };
   sections: {
     about: boolean;
@@ -123,7 +93,6 @@ interface FormState {
   instagram: string;
   facebook: string;
   otherSocials: string;
-  demo: DemoFormState;
 }
 
 interface ClientFormPageProps {
@@ -226,51 +195,6 @@ function mergeDecor(
   return result;
 }
 
-function createDefaultDemoProduct(): DemoProductItem {
-  return {
-    name: '',
-    description: '',
-    price: '',
-    image: '',
-    images: ['', '', '', ''],
-  };
-}
-
-function createDefaultDemo(): DemoFormState {
-  return {
-    brandingLogo: '',
-    brandingBackground: '',
-    bioAvatar: '',
-    bioBackground: '',
-    products: [createDefaultDemoProduct(), createDefaultDemoProduct(), createDefaultDemoProduct()],
-  };
-}
-
-function mergeDemoProduct(saved: Partial<DemoProductItem> | undefined, fallback: DemoProductItem): DemoProductItem {
-  const savedImages = Array.isArray(saved?.images) ? saved.images : [];
-  return {
-    name: typeof saved?.name === 'string' ? saved.name : fallback.name,
-    description: typeof saved?.description === 'string' ? saved.description : fallback.description,
-    price: typeof saved?.price === 'string' ? saved.price : fallback.price,
-    image: typeof saved?.image === 'string' ? saved.image : fallback.image,
-    images: Array.from({ length: 4 }, (_, index) => {
-      const value = savedImages[index];
-      return typeof value === 'string' ? value : '';
-    }),
-  };
-}
-
-function mergeDemo(saved: Partial<DemoFormState> | undefined, fallback: DemoFormState): DemoFormState {
-  const savedProducts = Array.isArray(saved?.products) ? saved.products : [];
-  return {
-    brandingLogo: typeof saved?.brandingLogo === 'string' ? saved.brandingLogo : fallback.brandingLogo,
-    brandingBackground: typeof saved?.brandingBackground === 'string' ? saved.brandingBackground : fallback.brandingBackground,
-    bioAvatar: typeof saved?.bioAvatar === 'string' ? saved.bioAvatar : fallback.bioAvatar,
-    bioBackground: typeof saved?.bioBackground === 'string' ? saved.bioBackground : fallback.bioBackground,
-    products: fallback.products.map((product, index) => mergeDemoProduct(savedProducts[index], product)),
-  };
-}
-
 function createDefaultForm(businessName?: string): FormState {
   return {
     profession: '',
@@ -286,20 +210,6 @@ function createDefaultForm(businessName?: string): FormState {
     dividers: {
       heroAbout: '',
       ctaFooter: '',
-    },
-    images: {
-      logo: '',
-      heroBackground: '',
-      heroCover: '',
-      about: '',
-      mainService: '',
-      services: '',
-      gallery: '',
-      cta: '',
-      bannerBackground: '',
-      shopInviteBackground: '',
-      plans: '',
-      video: '',
     },
     sections: {
       about: true,
@@ -330,7 +240,6 @@ function createDefaultForm(businessName?: string): FormState {
     instagram: '',
     facebook: '',
     otherSocials: '',
-    demo: createDefaultDemo(),
   };
 }
 
@@ -340,31 +249,15 @@ function mergeWithDefaults(saved: Partial<FormState>, fallback: FormState): Form
     ...saved,
     decor: mergeDecor(saved.decor, fallback.decor),
     dividers: { ...fallback.dividers, ...(saved.dividers || {}) },
-    images: { ...fallback.images, ...(saved.images || {}) },
     sections: { ...fallback.sections, ...(saved.sections || {}) },
     services: Array.isArray(saved.services) ? saved.services : fallback.services,
     plans: Array.isArray(saved.plans) ? saved.plans : fallback.plans,
     faqs: Array.isArray(saved.faqs) ? saved.faqs : fallback.faqs,
-    demo: mergeDemo(saved.demo, fallback.demo),
   };
-}
-
-function listSlots(value: string, count: number): string[] {
-  const lines = value.split(/\r?\n/);
-  return Array.from({ length: count }, (_, index) => lines[index] || '');
-}
-
-function splitList(value: string): string {
-  return value
-    .split(/[\n,]+/)
-    .map(item => item.trim())
-    .filter(Boolean)
-    .join(', ');
 }
 
 function buildFormText(form: FormState): string {
   const value = (text: string, fallback = '') => text.trim() || fallback;
-  const image = (url: string) => url.trim() || 'sin imagen';
   const lines: string[] = [];
 
   lines.push('# DATOS DEL CLIENTE');
@@ -391,39 +284,6 @@ function buildFormText(form: FormState): string {
   lines.push('- Separadores entre secciones (sections.dividers):');
   lines.push(`  - Hero → Nosotros (hero_about): ${dividerLabel(form.dividers.heroAbout)}`);
   lines.push(`  - CTA → Pie de Página (cta_footer): ${dividerLabel(form.dividers.ctaFooter)}`);
-  lines.push('');
-  lines.push('- Imágenes (todas opcionales; si están vacías se cargan después desde el constructor):');
-  lines.push(`  - Logo: ${image(form.images.logo)}`);
-  lines.push(`  - Fondo de cabecera: ${image(form.images.heroBackground)}`);
-  lines.push(`  - Imagen al costado de la cabecera: ${image(form.images.heroCover)}`);
-  lines.push(`  - Imagen para "Nosotros": ${image(form.images.about)}`);
-  lines.push(`  - Imagen para el servicio principal: ${image(form.images.mainService)}`);
-  lines.push(`  - Imágenes para los servicios: ${splitList(form.images.services) || 'sin imágenes'}`);
-  lines.push(`  - Imágenes para la galería: ${splitList(form.images.gallery) || 'sin imágenes'}`);
-  lines.push(`  - Imagen para el CTA final: ${image(form.images.cta)}`);
-  lines.push(`  - Fondo del banner promocional: ${image(form.images.bannerBackground)}`);
-  lines.push(`  - Fondo de la invitación a la tienda: ${image(form.images.shopInviteBackground)}`);
-  lines.push(`  - Imágenes para los planes: ${splitList(form.images.plans) || 'sin imágenes'}`);
-  lines.push(`  - Video de cabecera: ${value(form.images.video, 'sin video')}`);
-  lines.push('');
-  lines.push('- Plantilla demo (opcional; incluir el bloque "demo" SOLO si TODOS estos datos están completos):');
-  lines.push('  - Todas las URLs demo deben ser HTTPS de images.unsplash.com o images.pexels.com.');
-  lines.push(`  - Branding: logo ${image(form.demo.brandingLogo)}; fondo ${image(form.demo.brandingBackground)}`);
-  lines.push(`  - Bio: avatar ${image(form.demo.bioAvatar)}; fondo ${image(form.demo.bioBackground)}`);
-  lines.push('  - Galería demo: usar exactamente las 6 URLs de "Imágenes para la galería" solo si son HTTPS de images.unsplash.com o images.pexels.com; si no hay 6 o no cumplen, NO generar demo.');
-  lines.push('  - Productos demo (exactamente 3; nombre, descripción, precio numérico, imagen principal y hasta 4 imágenes adicionales):');
-  form.demo.products.forEach((product, index) => {
-    const extraImages = splitList(product.images.filter(Boolean).join('\n')) || 'sin imágenes adicionales';
-    lines.push(`    Producto demo-${index + 1}:`);
-    lines.push(`      - Nombre: ${value(product.name)}`);
-    lines.push(`      - Descripción: ${value(product.description)}`);
-    lines.push(`      - Precio (número, sin símbolo de moneda): ${product.price.trim() || 'sin precio (NO generar bloque demo)'}`);
-    lines.push(`      - Imagen principal: ${image(product.image)}`);
-    lines.push(`      - Imágenes adicionales: ${extraImages}`);
-  });
-  lines.push('  - Logo de landing demo: usar la misma URL de "Logo" de Imágenes y videos para el sitio web.');
-  lines.push('  - Fondo de landing demo: usar la misma URL de "Fondo de cabecera" de Imágenes y videos para el sitio web.');
-  lines.push('  - Si falta cualquiera de los datos mínimos (logo/fondo de branding, avatar/fondo de Bio, 6 URLs en "Imágenes para la galería", o los 3 productos con nombre, descripción, precio numérico e imagen principal), NO incluyas la propiedad "demo" en el JSON.');
   lines.push('');
   lines.push('- Secciones que querés en la landing:');
   lines.push('  - Cabecera: sí (siempre)');
@@ -525,29 +385,8 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
     setForm(prev => ({ ...prev, [key]: value }));
   };
 
-  const updateImage = (key: keyof FormState['images'], value: string) => {
-    setForm(prev => ({ ...prev, images: { ...prev.images, [key]: value } }));
-  };
-
-  const updateImageList = (
-    key: 'services' | 'gallery' | 'plans',
-    count: number,
-    index: number,
-    value: string,
-  ) => {
-    setForm(prev => {
-      const lines = prev.images[key].split(/\r?\n/);
-      const next = Array.from({ length: Math.max(count, lines.length) }, (_, i) => lines[i] || '');
-      next[index] = value;
-      return { ...prev, images: { ...prev.images, [key]: next.join('\n') } };
-    });
-  };
-
-  const serviceImages = listSlots(form.images.services, 6);
-  const galleryImages = listSlots(form.images.gallery, 6);
-  const planImages = listSlots(form.images.plans, 3);
-
   const updateDivider = (key: keyof FormState['dividers'], value: DividerChoice) => {
+
     setForm(prev => ({ ...prev, dividers: { ...prev.dividers, [key]: value } }));
   };
 
@@ -557,28 +396,6 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
 
   const toggleSection = (key: keyof FormState['sections']) => {
     setForm(prev => ({ ...prev, sections: { ...prev.sections, [key]: !prev.sections[key] } }));
-  };
-
-  const updateDemoField = (key: keyof Omit<DemoFormState, 'products'>, value: string) => {
-    setForm(prev => ({ ...prev, demo: { ...prev.demo, [key]: value } }));
-  };
-
-  const updateDemoProduct = (index: number, key: keyof Omit<DemoProductItem, 'images'>, value: string) => {
-    setForm(prev => {
-      const products = [...prev.demo.products];
-      products[index] = { ...products[index], [key]: value };
-      return { ...prev, demo: { ...prev.demo, products } };
-    });
-  };
-
-  const updateDemoProductImage = (productIndex: number, imageIndex: number, value: string) => {
-    setForm(prev => {
-      const products = [...prev.demo.products];
-      const images = [...products[productIndex].images];
-      images[imageIndex] = value;
-      products[productIndex] = { ...products[productIndex], images };
-      return { ...prev, demo: { ...prev.demo, products } };
-    });
   };
 
   const addService = () => {
@@ -876,168 +693,6 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
               </div>
             </div>
           ))}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardContent className="p-6 space-y-4">
-          <div>
-            <h4 className="text-base font-medium text-foreground">Imágenes y videos para el sitio web (opcional)</h4>
-            <p className="text-xs text-muted-foreground mt-1">
-              Si no tenés una URL ahora, dejá el campo vacío: después podés subir las imágenes desde el constructor. Para video, podés dejar el link vacío y completarlo después.
-            </p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="text-sm font-medium text-foreground">Logo (URL pública HTTPS)</label>
-              <Input value={form.images.logo} onChange={e => updateImage('logo', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://..." />
-            </div>
-            <div>
-              <label className="text-sm font-medium text-foreground">Video de cabecera (YouTube o Vimeo)</label>
-              <Input value={form.images.video} onChange={e => updateImage('video', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://youtube.com/... o vacío" />
-            </div>
-            <div>
-              <label className="text-sm font-medium text-foreground">Fondo de cabecera</label>
-              <Input value={form.images.heroBackground} onChange={e => updateImage('heroBackground', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://..." />
-            </div>
-            <div>
-              <label className="text-sm font-medium text-foreground">Imagen al costado de la cabecera</label>
-              <Input value={form.images.heroCover} onChange={e => updateImage('heroCover', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://..." />
-            </div>
-            <div>
-              <label className="text-sm font-medium text-foreground">Imagen para "Nosotros"</label>
-              <Input value={form.images.about} onChange={e => updateImage('about', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://..." />
-            </div>
-            <div>
-              <label className="text-sm font-medium text-foreground">Imagen para el servicio principal</label>
-              <Input value={form.images.mainService} onChange={e => updateImage('mainService', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://..." />
-            </div>
-            <div>
-              <label className="text-sm font-medium text-foreground">Imagen para el CTA final</label>
-              <Input value={form.images.cta} onChange={e => updateImage('cta', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://..." />
-            </div>
-            <div>
-              <label className="text-sm font-medium text-foreground">Fondo del banner promocional</label>
-              <Input value={form.images.bannerBackground} onChange={e => updateImage('bannerBackground', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://..." />
-            </div>
-            <div>
-              <label className="text-sm font-medium text-foreground">Fondo de la invitación a la tienda</label>
-              <Input value={form.images.shopInviteBackground} onChange={e => updateImage('shopInviteBackground', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://..." />
-            </div>
-            <div className="sm:col-span-2">
-              <label className="text-sm font-medium text-foreground">Imágenes para los servicios</label>
-              <div className="mt-1.5 grid gap-3 sm:grid-cols-2">
-                {serviceImages.map((url, index) => (
-                  <div key={index}>
-                    <label className="text-xs text-muted-foreground">Imagen {index + 1}</label>
-                    <Input
-                      value={url}
-                      onChange={e => updateImageList('services', 6, index, e.target.value)}
-                      className={`mt-1 ${inputClass}`}
-                      placeholder="https://..."
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="sm:col-span-2">
-              <label className="text-sm font-medium text-foreground">Imágenes para la galería</label>
-              <div className="mt-1.5 grid gap-3 sm:grid-cols-2">
-                {galleryImages.map((url, index) => (
-                  <div key={index}>
-                    <label className="text-xs text-muted-foreground">Imagen {index + 1}</label>
-                    <Input
-                      value={url}
-                      onChange={e => updateImageList('gallery', 6, index, e.target.value)}
-                      className={`mt-1 ${inputClass}`}
-                      placeholder="https://..."
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="sm:col-span-2">
-              <label className="text-sm font-medium text-foreground">Imágenes para los planes</label>
-              <div className="mt-1.5 grid gap-3 sm:grid-cols-2">
-                {planImages.map((url, index) => (
-                  <div key={index}>
-                    <label className="text-xs text-muted-foreground">Imagen {index + 1}</label>
-                    <Input
-                      value={url}
-                      onChange={e => updateImageList('plans', 3, index, e.target.value)}
-                      className={`mt-1 ${inputClass}`}
-                      placeholder="https://..."
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardContent className="p-6 space-y-5">
-          <div>
-            <h4 className="text-base font-medium text-foreground">Plantilla demo: branding, Bio y productos</h4>
-            <p className="text-xs text-muted-foreground mt-1">
-              Opcional. Usá URLs HTTPS de <code>images.unsplash.com</code> o <code>images.pexels.com</code>. Para que la IA incluya el bloque <code>demo</code> tienen que estar completos: branding (logo y fondo), Bio (avatar y fondo), los 3 productos con nombre, descripción, precio numérico e imagen principal, y <strong>Imágenes para la galería</strong> tiene que tener exactamente 6 URLs de esas fuentes. Si falta algo, la IA no debe generar <code>demo</code>.
-            </p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="text-sm font-medium text-foreground">Logo de Reservas</label>
-              <Input value={form.demo.brandingLogo} onChange={e => updateDemoField('brandingLogo', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://images.unsplash.com/..." />
-            </div>
-            <div>
-              <label className="text-sm font-medium text-foreground">Fondo de Reservas</label>
-              <Input value={form.demo.brandingBackground} onChange={e => updateDemoField('brandingBackground', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://images.unsplash.com/..." />
-            </div>
-            <div>
-              <label className="text-sm font-medium text-foreground">Logo Bio</label>
-              <Input value={form.demo.bioAvatar} onChange={e => updateDemoField('bioAvatar', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://images.unsplash.com/..." />
-            </div>
-            <div>
-              <label className="text-sm font-medium text-foreground">Fondo de Bio</label>
-              <Input value={form.demo.bioBackground} onChange={e => updateDemoField('bioBackground', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://images.unsplash.com/..." />
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            <span className="block text-sm font-medium text-foreground">Productos demo (exactamente 3)</span>
-            {form.demo.products.map((product, index) => (
-              <div key={index} className="rounded-xl border border-border p-4 space-y-3">
-                <span className="block text-sm font-medium text-foreground">Producto demo-{index + 1}</span>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Input value={product.name} onChange={e => updateDemoProduct(index, 'name', e.target.value)} className={inputClass} placeholder="Nombre" />
-                  <Input
-                    value={product.price}
-                    onChange={e => updateDemoProduct(index, 'price', e.target.value)}
-                    className={inputClass}
-                    inputMode="decimal"
-                    placeholder="Precio numérico (vacío = no generar demo)"
-                  />
-                  <div className="sm:col-span-2">
-                    <Input value={product.description} onChange={e => updateDemoProduct(index, 'description', e.target.value)} className={inputClass} placeholder="Descripción" />
-                  </div>
-                  <div className="sm:col-span-2">
-                    <Input value={product.image} onChange={e => updateDemoProduct(index, 'image', e.target.value)} className={inputClass} placeholder="Imagen principal (URL demo)" />
-                  </div>
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {product.images.map((image, imageIndex) => (
-                    <Input
-                      key={imageIndex}
-                      value={image}
-                      onChange={e => updateDemoProductImage(index, imageIndex, e.target.value)}
-                      className={inputClass}
-                      placeholder={`Imagen adicional ${imageIndex + 1} (opcional, URL demo)`}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
         </CardContent>
       </Card>
 
