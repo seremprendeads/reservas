@@ -288,19 +288,19 @@ export function validateDemoTemplate(raw: unknown): DemoValidation {
   if (!landingBackground.ok) return landingBackground;
 
   if (!isObject(demoRaw.branding)) return { ok: false, error: "El bloque demo debe incluir demo.branding." };
-  const brandingLogo = requiredImage(demoRaw.branding.logo_url, "Branding: logo");
-  if (!brandingLogo.ok) return brandingLogo;
   const brandingBackground = requiredImage(demoRaw.branding.background_image_url, "Branding: fondo");
   if (!brandingBackground.ok) return brandingBackground;
+  const brandingLogo = optionalLandingImage(demoRaw.branding.logo_url, "Branding: logo");
+  if (!brandingLogo.ok) return brandingLogo;
 
   if (!isObject(demoRaw.bio)) return { ok: false, error: "El bloque demo debe incluir demo.bio." };
-  const bioAvatar = requiredImage(demoRaw.bio.avatar_url, "Bio: avatar");
-  if (!bioAvatar.ok) return bioAvatar;
   const bioBackground = requiredImage(
     demoRaw.bio.bg_image_url ?? demoRaw.bio.background_image_url,
     "Bio: fondo",
   );
   if (!bioBackground.ok) return bioBackground;
+  const bioAvatar = optionalLandingImage(demoRaw.bio.avatar_url, "Bio: avatar");
+  if (!bioAvatar.ok) return bioAvatar;
 
   const products = parseProducts(demoRaw.products);
   if (!products.ok) return products;
@@ -314,11 +314,11 @@ export function validateDemoTemplate(raw: unknown): DemoValidation {
         gallery: gallery.gallery,
       },
       branding: {
-        logo_url: brandingLogo.url,
+        logo_url: brandingLogo.url ?? brandingBackground.url,
         background_image_url: brandingBackground.url,
       },
       bio: {
-        avatar_url: bioAvatar.url,
+        avatar_url: bioAvatar.url ?? bioBackground.url,
         bg_image_url: bioBackground.url,
       },
       products: products.products,
@@ -350,4 +350,55 @@ export function parseDemoTemplateJson(text: string): DemoParseResult {
   const result = validateDemoTemplate(parsed);
   if (!result.ok) return result;
   return { ok: true, demo: result.value };
+}
+
+export interface TemplateBackgrounds {
+  branding_background_url: string | null;
+  bio_background_url: string | null;
+}
+
+export type TemplateBackgroundsValidation =
+  | { ok: true; value: TemplateBackgrounds }
+  | { ok: false; error: string };
+
+function optionalHttpsUrl(
+  value: unknown,
+  label: string,
+): { ok: true; url: string | null } | { ok: false; error: string } {
+  if (value === undefined || value === null) return { ok: true, url: null };
+  if (typeof value !== "string") {
+    return { ok: false, error: `${label} debe ser una URL HTTPS o null.` };
+  }
+  const trimmed = value.trim();
+  if (!trimmed) return { ok: true, url: null };
+  if (trimmed.length > MAX_URL_LENGTH) {
+    return { ok: false, error: `${label} supera el largo máximo permitido.` };
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    return { ok: false, error: `${label} no es una URL válida.` };
+  }
+  if (parsed.protocol !== "https:" || !parsed.hostname || parsed.username || parsed.password) {
+    return { ok: false, error: `${label} debe ser una URL HTTPS pública.` };
+  }
+  return { ok: true, url: trimmed };
+}
+
+export function validateTemplateBackgrounds(raw: unknown): TemplateBackgroundsValidation {
+  if (!isObject(raw)) return { ok: false, error: "La plantilla debe ser un objeto JSON." };
+
+  const branding = optionalHttpsUrl(raw.branding_background_url, "Fondo de Reservas");
+  if (!branding.ok) return branding;
+  const bio = optionalHttpsUrl(raw.bio_background_url, "Fondo de Bio");
+  if (!bio.ok) return bio;
+
+  return {
+    ok: true,
+    value: {
+      branding_background_url: branding.url,
+      bio_background_url: bio.url,
+    },
+  };
 }

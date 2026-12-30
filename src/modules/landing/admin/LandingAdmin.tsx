@@ -30,7 +30,7 @@ import { ShopInviteTab } from './tabs/ShopInviteTab';
 import { SeoMarketingTab } from './tabs/SeoMarketingTab';
 import { AdvancedTab } from './tabs/AdvancedTab';
 import { parseLandingTemplateJson } from '../lib/template-security';
-import { parseDemoTemplateJson, type DemoBlock } from '../lib/demo-template-security';
+import { parseDemoTemplateJson, validateTemplateBackgrounds, type DemoBlock } from '../lib/demo-template-security';
 import { ClientFormPage } from './components/ClientFormPage';
 import { useDemoTemplate } from './hooks/useDemoTemplate';
 
@@ -57,6 +57,7 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
     applying: demoApplying,
     refresh: refreshDemoState,
     applyWithConfirmation: applyDemoWithConfirmation,
+    applyBackgroundsWithConfirmation: applyTemplateBackgroundsWithConfirmation,
   } = useDemoTemplate();
 
   const [localActiveTab, setLocalActiveTab] = useState<AdminTab | null>(null);
@@ -91,20 +92,27 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
     const demoResult = parseDemoTemplateJson(text);
     if (!demoResult.ok) { alert(demoResult.error); return; }
 
+    let rawTemplate: unknown;
+    try {
+      rawTemplate = JSON.parse(text);
+    } catch {
+      alert('JSON inválido.');
+      return;
+    }
+
+    const backgroundsResult = validateTemplateBackgrounds(rawTemplate);
+    if (!backgroundsResult.ok) { alert(backgroundsResult.error); return; }
+    const backgrounds = backgroundsResult.value;
+    const hasBackgrounds = Boolean(
+      backgrounds.branding_background_url || backgrounds.bio_background_url,
+    );
+
     const warningText = result.warnings.length
       ? `\n\nAvisos de seguridad:\n${result.warnings.slice(0, 6).join('\n')}${result.warnings.length > 6 ? '\n…' : ''}`
       : '';
 
     if (demoResult.demo) {
       if (!business?.id) { alert('No hay un negocio activo.'); return; }
-
-      let rawTemplate: unknown;
-      try {
-        rawTemplate = JSON.parse(text);
-      } catch {
-        alert('JSON inválido.');
-        return;
-      }
 
       const applied = await applyDemoWithConfirmation(rawTemplate);
       if (applied.cancelled) return;
@@ -121,6 +129,19 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
         `Plantilla demo aplicada: la landing quedó publicada y se actualizaron branding, Bio, productos demo y planes.${warningText}`,
       );
       return;
+    }
+
+    let backgroundsApplied = false;
+    if (hasBackgrounds) {
+      if (!business?.id) { alert('No hay un negocio activo.'); return; }
+      const appliedBackgrounds = await applyTemplateBackgroundsWithConfirmation(backgrounds);
+      if (appliedBackgrounds.cancelled) return;
+      if (!appliedBackgrounds.ok) {
+        alert(appliedBackgrounds.message || 'No se pudieron aplicar los fondos.');
+        return;
+      }
+      backgroundsApplied = true;
+      clearBrandingCache();
     }
 
     setAppliedDemo(null);
@@ -143,7 +164,9 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
         : `\n\nNo se pudo sincronizar el branding: ${synced.message || 'error'}`;
     }
 
-    alert(`Plantilla aplicada correctamente. Guardá desde el constructor.${syncText}${warningText}`);
+    const backgroundText = backgroundsApplied ? '\n\nFondos de Reservas y Bio actualizados.' : '';
+
+    alert(`Plantilla aplicada correctamente. Guardá desde el constructor.${syncText}${backgroundText}${warningText}`);
     if (ta) ta.value = '';
   };
 

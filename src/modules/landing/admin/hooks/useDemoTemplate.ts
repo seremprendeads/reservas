@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { authInvoke, describeFunctionError } from '../../../../pages/admin/helpers';
+import type { TemplateBackgrounds } from '../../lib/demo-template-security';
 
 export interface DemoProductState {
   id: string;
@@ -156,6 +157,61 @@ export function useDemoTemplate() {
     return apply(rawTemplate, true);
   }, [apply]);
 
+  const applyBackgrounds = useCallback(async (
+    backgrounds: TemplateBackgrounds,
+    confirmOverwrite = false,
+  ): Promise<DemoApplyResult> => {
+    setApplying(true);
+    setError(null);
+    try {
+      const { data, error: fnError } = await authInvoke('admin-demo-template', {
+        action: 'apply_backgrounds',
+        ...backgrounds,
+        confirm_overwrite: confirmOverwrite,
+      });
+
+      if (fnError || !data?.success) {
+        const body = await readFunctionErrorBody(fnError);
+        const payload = body ?? ((data as Record<string, unknown> | undefined) ?? {});
+        const message = typeof payload.error === 'string'
+          ? payload.error
+          : await describeFunctionError(fnError, 'No se pudieron aplicar los fondos.');
+
+        if (payload.requires_confirmation === true && !confirmOverwrite) {
+          return { ok: false, requiresConfirmation: true, message };
+        }
+
+        setError(message);
+        return { ok: false, message };
+      }
+
+      const nextState = (data as { state?: DemoTemplateState }).state;
+      setState(prev => nextState ?? prev);
+      return { ok: true, state: nextState };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'No se pudieron aplicar los fondos.';
+      setError(message);
+      return { ok: false, message };
+    } finally {
+      setApplying(false);
+    }
+  }, []);
+
+  const applyBackgroundsWithConfirmation = useCallback(async (
+    backgrounds: TemplateBackgrounds,
+  ): Promise<DemoApplyResult> => {
+    const first = await applyBackgrounds(backgrounds, false);
+    if (!first.requiresConfirmation) return first;
+
+    const confirmed = window.confirm(
+      first.message
+        || 'Ya tenés imágenes propias cargadas. ¿Querés reemplazarlas por las del template?',
+    );
+    if (!confirmed) return { ok: false, cancelled: true };
+
+    return applyBackgrounds(backgrounds, true);
+  }, [applyBackgrounds]);
+
   return {
     state,
     loading,
@@ -163,6 +219,7 @@ export function useDemoTemplate() {
     error,
     refresh,
     applyWithConfirmation,
+    applyBackgroundsWithConfirmation,
     setError,
   };
 }

@@ -393,7 +393,6 @@ function buildFormText(form: FormState): string {
   lines.push(`  - CTA → Pie de Página (cta_footer): ${dividerLabel(form.dividers.ctaFooter)}`);
   lines.push('');
   lines.push('- Imágenes (todas opcionales; si están vacías se cargan después desde el constructor):');
-  lines.push(`  - Logo: ${image(form.images.logo)}`);
   lines.push(`  - Fondo de cabecera: ${image(form.images.heroBackground)}`);
   lines.push(`  - Imagen al costado de la cabecera: ${image(form.images.heroCover)}`);
   lines.push(`  - Imagen para "Nosotros": ${image(form.images.about)}`);
@@ -406,10 +405,14 @@ function buildFormText(form: FormState): string {
   lines.push(`  - Imágenes para los planes: ${splitList(form.images.plans) || 'sin imágenes'}`);
   lines.push(`  - Video de cabecera: ${value(form.images.video, 'sin video')}`);
   lines.push('');
+  lines.push('- Fondos de Reservas y Bio (opcionales; se aplican aunque el bloque "demo" esté incompleto):');
+  lines.push(`  - Fondo de Reservas (campo raíz branding_background_url): ${image(form.demo.brandingBackground)}`);
+  lines.push(`  - Fondo de Bio (campo raíz bio_background_url): ${image(form.demo.bioBackground)}`);
+  lines.push('');
   lines.push('- Plantilla demo (opcional; incluir el bloque "demo" SOLO si TODOS estos datos están completos):');
   lines.push('  - Todas las URLs demo deben ser HTTPS de images.unsplash.com o images.pexels.com.');
-  lines.push(`  - Branding: logo ${image(form.demo.brandingLogo)}; fondo ${image(form.demo.brandingBackground)}`);
-  lines.push(`  - Bio: avatar ${image(form.demo.bioAvatar)}; fondo ${image(form.demo.bioBackground)}`);
+  lines.push('  - Branding: fondo demo = usar el mismo "Fondo de Reservas" de arriba.');
+  lines.push('  - Bio: fondo demo = usar el mismo "Fondo de Bio" de arriba.');
   lines.push('  - Galería demo: usar exactamente las 6 URLs de "Imágenes para la galería" solo si son HTTPS de images.unsplash.com o images.pexels.com; si no hay 6 o no cumplen, NO generar demo.');
   lines.push('  - Productos demo (exactamente 3; nombre, descripción, precio numérico, imagen principal y hasta 4 imágenes adicionales):');
   form.demo.products.forEach((product, index) => {
@@ -421,9 +424,9 @@ function buildFormText(form: FormState): string {
     lines.push(`      - Imagen principal: ${image(product.image)}`);
     lines.push(`      - Imágenes adicionales: ${extraImages}`);
   });
-  lines.push('  - Logo de landing demo: usar la misma URL de "Logo" de Imágenes y videos para el sitio web.');
   lines.push('  - Fondo de landing demo: usar la misma URL de "Fondo de cabecera" de Imágenes y videos para el sitio web.');
-  lines.push('  - Si falta cualquiera de los datos mínimos (logo/fondo de branding, avatar/fondo de Bio, 6 URLs en "Imágenes para la galería", o los 3 productos con nombre, descripción, precio numérico e imagen principal), NO incluyas la propiedad "demo" en el JSON.');
+  lines.push('  - Aunque NO generes la propiedad "demo", incluí siempre en la raíz del JSON los campos "branding_background_url" y "bio_background_url" con las URLs de fondos de arriba que estén completas (o null si no hay).');
+  lines.push('  - Si falta cualquiera de los datos mínimos del demo (alguno de los fondos, 6 URLs en "Imágenes para la galería", o los 3 productos con nombre, descripción, precio numérico e imagen principal), NO incluyas la propiedad "demo" en el JSON.');
   lines.push('');
   lines.push('- Secciones que querés en la landing:');
   lines.push('  - Cabecera: sí (siempre)');
@@ -977,7 +980,7 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
           <div>
             <h4 className="text-base font-medium text-foreground">Plantilla demo: branding, Bio y productos</h4>
             <p className="text-xs text-muted-foreground mt-1">
-              Opcional. Usá URLs HTTPS de <code>images.unsplash.com</code> o <code>images.pexels.com</code>. Para que la IA incluya el bloque <code>demo</code> tienen que estar completos: branding (logo y fondo), Bio (avatar y fondo), los 3 productos con nombre, descripción, precio numérico e imagen principal, y <strong>Imágenes para la galería</strong> tiene que tener exactamente 6 URLs de esas fuentes. Si falta algo, la IA no debe generar <code>demo</code>.
+              Opcional. Fondos de Reservas y Bio aceptan cualquier URL HTTPS pública y se aplican aunque el bloque <code>demo</code> esté incompleto. Para que la IA incluya <code>demo</code> también tienen que estar completos: los 3 productos con nombre, descripción, precio numérico e imagen principal, y <strong>Imágenes para la galería</strong> con exactamente 6 URLs HTTPS de <code>images.unsplash.com</code> o <code>images.pexels.com</code>. Si falta algo del demo, la IA no debe generar <code>demo</code>, pero sí los fondos en la raíz del JSON.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">

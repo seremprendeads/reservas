@@ -14,15 +14,17 @@ import { resolveBioSlug } from "../_shared/bio-profile.ts";
 import { sanitizeLandingContent } from "../_shared/landing-security.ts";
 import { buildBrandingSync } from "../_shared/theme-sync.ts";
 import { buildPlanServices } from "../_shared/plan-services.ts";
-import { validateDemoTemplate } from "../_shared/demo-security.ts";
+import { validateDemoTemplate, validateTemplateBackgrounds } from "../_shared/demo-security.ts";
 
 // ============================================================================
 // admin-demo-template
 //
-// get   → estado actual de Landing, Branding, Bio, productos demo y Planes.
-// apply → valida el bloque `demo`, arma los payloads y llama a la RPC atómica
-//         public.apply_demo_template(). El negocio sale del token, nunca del
-//         cliente.
+// get              → estado actual de Landing, Branding, Bio, productos demo y Planes.
+// apply            → valida el bloque `demo`, arma los payloads y llama a la RPC atómica
+//                    public.apply_demo_template(). El negocio sale del token, nunca del
+//                    cliente.
+// apply_backgrounds → aplica solo los fondos de Reservas/Bio del template, sin exigir
+//                    el bloque demo completo.
 // ============================================================================
 
 const DEFAULT_PRODUCT_LIMIT = 12;
@@ -207,6 +209,130 @@ Deno.serve(async (req: Request) => {
     const supabase = createServiceClient();
 
     if (action === "get") {
+      const state = await buildState(supabase, businessId);
+      return jsonSuccess({ success: true, state });
+    }
+
+    if (action === "apply_backgrounds") {
+      const backgroundsValidation = validateTemplateBackgrounds(body);
+      if (!backgroundsValidation.ok) {
+        return jsonError(backgroundsValidation.error, 400);
+      }
+      const {
+        branding_background_url: brandingBackground,
+        bio_background_url: bioBackground,
+      } = backgroundsValidation.value;
+
+      if (!brandingBackground && !bioBackground) {
+        return jsonError("No hay fondos para aplicar.", 400);
+      }
+
+      const [brandingRes, bioRes] = await Promise.all([
+        supabase
+          .from("branding")
+          .select("business_id, background_image_url")
+          .eq("business_id", businessId)
+          .maybeSingle(),
+        supabase
+          .from("bio_profiles")
+          .select("id, bg_image_url")
+          .eq("business_id", businessId),
+      ]);
+
+      if (brandingRes.error) throw brandingRes.error;
+      if (bioRes.error) throw bioRes.error;
+
+      const existingBrandingBg = typeof brandingRes.data?.background_image_url === "string"
+        ? brandingRes.data.background_image_url.trim()
+        : "";
+      const bioProfiles = bioRes.data ?? [];
+
+      const brandingWouldOverwrite = Boolean(
+        brandingBackground &&
+        existingBrandingBg &&
+        existingBrandingBg !== brandingBackground
+      );
+      const bioWouldOverwrite = Boolean(
+        bioBackground &&
+        bioProfiles.some((profile) => {
+          const current = typeof profile.bg_image_url === "string" ? profile.bg_image_url.trim() : "";
+          return current !== "" && current !== bioBackground;
+        })
+      );
+
+      if ((brandingWouldOverwrite || bioWouldOverwrite) && body.confirm_overwrite !== true) {
+        return jsonErrorWith(
+          "Ya tenés imágenes propias cargadas en Reservas o Bio. Confirmá si querés reemplazarlas por las del template.",
+          409,
+          { code: "overwrite_confirmation_required", requires_confirmation: true },
+        );
+      }
+
+      const now = new Date().toISOString();
+
+      if (brandingBackground) {
+        const { error } = await supabase
+          .from("branding")
+          .upsert(
+            {
+              business_id: businessId,
+              background_image_url: brandingBackground,
+              updated_at: now,
+            },
+            { onConflict: "business_id" },
+          );
+        if (error) throw error;
+      }
+
+      if (bioBackground) {
+        if (bioProfiles.length > 0) {
+          const { error } = await supabase
+            .from("bio_profiles")
+            .update({
+              bg_image_url: bioBackground,
+              bg_type: "image",
+              updated_at: now,
+            })
+            .eq("business_id", businessId);
+          if (error) throw error;
+        } else {
+          const { data: business, error: businessError } = await supabase
+            .from("businesses")
+            .select("slug, name")
+            .eq("id", businessId)
+            .maybeSingle();
+          if (businessError) throw businessError;
+          if (!business) return jsonError("Negocio no encontrado", 404);
+
+          const bioSlugResult = resolveBioSlug(business.slug || "");
+          if (!bioSlugResult.ok) {
+            return jsonError(bioSlugResult.error, bioSlugResult.status);
+          }
+
+          const { error: insertError } = await supabase
+            .from("bio_profiles")
+            .insert({
+              business_id: businessId,
+              admin_email: auth.admin.email,
+              slug: bioSlugResult.slug,
+              name: business.name || "",
+              bg_type: "image",
+              bg_image_url: bioBackground,
+              updated_at: now,
+            });
+          if (insertError) {
+            if (insertError.code === "23505") {
+              return jsonErrorWith(
+                "El enlace de Bio de este negocio ya está en uso. Cambiá el slug del negocio o cargá el fondo desde el constructor de Bio.",
+                409,
+                { code: "bio_slug_taken" },
+              );
+            }
+            throw insertError;
+          }
+        }
+      }
+
       const state = await buildState(supabase, businessId);
       return jsonSuccess({ success: true, state });
     }
