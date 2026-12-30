@@ -190,7 +190,6 @@ function sanitizeServices(raw: unknown): JsonObject[] {
       description: text(item.description, 2000),
       price: redondear(num(item.price, 0, 0)),
       currency: text(item.currency, 10, "ARS"),
-      duration_minutes: int(item.duration_minutes, 60, 0, 1440),
       image_url: safeImageUrl(item.image_url) || null,
       is_active: bool(item.is_active, true),
       sort_order: int(item.sort_order, index),
