@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Eye, Save, Loader2, Globe, Download, FileJson, FileText } from 'lucide-react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { Eye, Save, Loader2, Globe, Download, FileJson, FileText, Upload } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { Card, CardContent } from '../../../components/ui/card';
 import type { Business } from '../../../lib/supabase';
@@ -62,6 +62,8 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
 
   const [localActiveTab, setLocalActiveTab] = useState<AdminTab | null>(null);
   const [appliedDemo, setAppliedDemo] = useState<DemoBlock | null>(null);
+  const [presetFileName, setPresetFileName] = useState('');
+  const presetFileInputRef = useRef<HTMLInputElement | null>(null);
   const activeTab = externalActiveTab !== undefined ? externalActiveTab : localActiveTab;
   const setActiveTab = externalSetActiveTab ?? setLocalActiveTab;
 
@@ -77,6 +79,31 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
   useEffect(() => {
     if (business?.id) refreshDemoState();
   }, [business?.id, refreshDemoState]);
+
+  const handlePresetFileUpload = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      alert('El archivo de plantilla es demasiado grande.');
+      return;
+    }
+    try {
+      const text = await file.text();
+      if (!text.trim()) {
+        alert('El archivo de plantilla está vacío.');
+        return;
+      }
+      const ta = document.getElementById('preset-json-textarea') as HTMLTextAreaElement | null;
+      if (ta) {
+        ta.value = text;
+        ta.focus();
+      }
+      setPresetFileName(file.name);
+    } catch {
+      alert('No se pudo leer el archivo de plantilla.');
+    }
+  };
 
   const handleSaveAndClose = async () => {
     await handleSave();
@@ -125,6 +152,7 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
       clearBrandingCache();
       await reloadLanding();
       if (ta) ta.value = '';
+      setPresetFileName('');
       alert(
         `Plantilla demo aplicada: la landing quedó publicada y se actualizaron branding, Bio, productos demo y planes.${warningText}`,
       );
@@ -168,6 +196,7 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
 
     alert(`Plantilla aplicada correctamente. Guardá desde el constructor.${syncText}${backgroundText}${warningText}`);
     if (ta) ta.value = '';
+    setPresetFileName('');
   };
 
   const handleDownloadJson = () => {
@@ -373,7 +402,31 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                       </div>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-foreground mb-2">JSON de plantilla</label>
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-2">
+                        <label htmlFor="preset-json-textarea" className="text-sm font-medium text-foreground">JSON de plantilla</label>
+                        <div>
+                          <input
+                            ref={presetFileInputRef}
+                            type="file"
+                            accept=".json,.txt,application/json,text/plain"
+                            className="hidden"
+                            onChange={handlePresetFileUpload}
+                          />
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => presetFileInputRef.current?.click()}
+                            className="w-full sm:w-auto gap-1.5"
+                          >
+                            <Upload className="h-4 w-4" />
+                            Subir plantilla
+                          </Button>
+                        </div>
+                      </div>
+                      {presetFileName && (
+                        <p className="text-xs text-muted-foreground mb-2">Archivo cargado: {presetFileName}</p>
+                      )}
                       <textarea
                         id="preset-json-textarea"
                         placeholder='{\n  "template": "legal",\n  "sections": {...},\n  "theme": {...},\n  "visible_sections": ["header", "hero", ...]\n}'
