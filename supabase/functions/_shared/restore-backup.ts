@@ -1,5 +1,5 @@
 import { normalizarBranding, cleanText, safeColor, safeImageUrl } from "./branding.ts";
-import { sanitizeClientForm } from "./client-form.ts";
+import { deriveClientForm, hasMeaningfulClientForm, sanitizeClientForm } from "./client-form.ts";
 import { sanitizeLandingContent } from "./landing-security.ts";
 import { normalizarCodigo, redondear } from "./promo.ts";
 
@@ -487,9 +487,6 @@ export function buildRestorePayload(backup: unknown): JsonObject {
     promotions: sanitizePromotions(data.promotions),
   };
 
-  const clientForm = sanitizeClientForm(data.client_form);
-  if (clientForm && Object.keys(clientForm).length > 0) payload.client_form = clientForm;
-
   const branding = sanitizeBranding(data.branding);
   if (branding) payload.branding = branding;
 
@@ -506,6 +503,15 @@ export function buildRestorePayload(backup: unknown): JsonObject {
     if (language) business.language = language;
   }
   if (Object.keys(business).length > 0) payload.business = business;
+
+  const savedClientForm = sanitizeClientForm(data.client_form);
+  let clientForm = hasMeaningfulClientForm(savedClientForm) ? savedClientForm : null;
+  if (!clientForm) {
+    clientForm = deriveClientForm(payload, {
+      businessName: text(sourceBusiness.name, 200),
+    });
+  }
+  if (clientForm && Object.keys(clientForm).length > 0) payload.client_form = clientForm;
 
   return payload;
 }

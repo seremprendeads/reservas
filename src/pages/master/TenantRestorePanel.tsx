@@ -44,6 +44,13 @@ function buildRestorePreview(fileName: string, backup: Record<string, unknown>):
   }
   if (isObj(data.client_form) && Object.keys(data.client_form).length > 0) {
     sections.push({ label: 'Formulario con IA', detail: 'textos, enlaces y estilos' });
+  } else if (
+    (Array.isArray(data.landing_pages) && data.landing_pages.length > 0)
+    || isObj(data.branding)
+    || isObj(data.bio)
+    || isObj(data.shop)
+  ) {
+    sections.push({ label: 'Formulario con IA', detail: 'se completa automáticamente' });
   }
   addCount('Servicios', len(data.services), 'servicio', 'servicios');
   addCount('Disponibilidad', len(data.availability_settings), 'día', 'días');
