@@ -2,7 +2,9 @@
 import type { LandingSections } from '../../types';
 import { DEFAULT_SECTIONS } from '../../config';
 import {
+  DEFAULT_PATTERN_DOTS_BG_COLOR,
   DEFAULT_PATTERN_DOTS_COLOR,
+  DEFAULT_PATTERN_GRID_BG_COLOR,
   DEFAULT_PATTERN_GRID_COLOR,
   PATTERN_DOTS_CLASS,
   PATTERN_GRID_CLASS,
@@ -83,6 +85,20 @@ export function AdvancedTab({ sections, updateSection }: AdvancedTabProps) {
           fallback={DEFAULT_PATTERN_DOTS_COLOR}
           onChange={v => patchAdvanced({ pattern_dots_color: v })}
           description="Color de los puntos de .bg-puntos."
+        />
+        <SectionColorField
+          label="Fondo de cuadrícula"
+          value={advanced.pattern_grid_bg_color}
+          fallback={DEFAULT_PATTERN_GRID_BG_COLOR}
+          onChange={v => patchAdvanced({ pattern_grid_bg_color: v })}
+          description="Color de fondo de .bg-cuadricula."
+        />
+        <SectionColorField
+          label="Fondo de puntos"
+          value={advanced.pattern_dots_bg_color}
+          fallback={DEFAULT_PATTERN_DOTS_BG_COLOR}
+          onChange={v => patchAdvanced({ pattern_dots_bg_color: v })}
+          description="Color de fondo de .bg-puntos."
         />
       </div>
 

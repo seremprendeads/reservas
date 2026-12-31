@@ -303,7 +303,12 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
     ? undefined
     : backgroundGradientSpec(theme, 'footer_bg', theme.footer_bg_color);
   const popupCustomClass = sanitizeCssClassList(s.popup?.custom_class);
-  const patternVars = patternCssVars(s.advanced?.pattern_grid_color, s.advanced?.pattern_dots_color);
+  const patternVars = patternCssVars(
+    s.advanced?.pattern_grid_color,
+    s.advanced?.pattern_dots_color,
+    s.advanced?.pattern_grid_bg_color,
+    s.advanced?.pattern_dots_bg_color,
+  );
 
   return (
     <div data-landing-root className="min-h-screen" style={{ backgroundColor: theme.bg_color, color: theme.text_color, ...bodyStyle, ...patternVars }}>

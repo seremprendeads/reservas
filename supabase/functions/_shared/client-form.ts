@@ -115,6 +115,11 @@ const GRADIENT_BASES: Record<(typeof DECOR_KEYS)[number], string | null> = {
 
 const DIVIDER_SHAPES = new Set(["wave_soft", "wave_double", "curve", "slant", "zigzag"]);
 
+const DEFAULT_PATTERN_GRID_COLOR = "#D6A354";
+const DEFAULT_PATTERN_DOTS_COLOR = "#D6A354";
+const DEFAULT_PATTERN_GRID_BG_COLOR = "#111111";
+const DEFAULT_PATTERN_DOTS_BG_COLOR = "#1a1a1a";
+
 function asObj(value: unknown): Obj | null {
   return isPlainObject(value) ? value : null;
 }
@@ -229,6 +234,10 @@ export function hasMeaningfulClientForm(form: Obj | null): form is Obj {
     "tone",
     "palette",
     "visualStyle",
+    "patternGridColor",
+    "patternDotsColor",
+    "patternGridBgColor",
+    "patternDotsBgColor",
     "mapInfo",
     "benefits",
     "testimonials",
@@ -319,6 +328,7 @@ export function deriveClientForm(payload: unknown, options: { businessName?: str
   const map = sectionObj(sections, "map");
   const maintenance = sectionObj(sections, "maintenance");
   const footer = sectionObj(sections, "footer");
+  const advanced = sectionObj(sections, "advanced");
   const dividersRaw = asObj(sections.dividers) ?? {};
   const seoMarketing = sectionObj(sections, "seo_marketing");
   const seoSchema = asObj(seoMarketing.schema) ?? {};
@@ -510,6 +520,10 @@ export function deriveClientForm(payload: unknown, options: { businessName?: str
     tone,
     palette,
     visualStyle,
+    patternGridColor: firstText(advanced.pattern_grid_color, DEFAULT_PATTERN_GRID_COLOR),
+    patternDotsColor: firstText(advanced.pattern_dots_color, DEFAULT_PATTERN_DOTS_COLOR),
+    patternGridBgColor: firstText(advanced.pattern_grid_bg_color, DEFAULT_PATTERN_GRID_BG_COLOR),
+    patternDotsBgColor: firstText(advanced.pattern_dots_bg_color, DEFAULT_PATTERN_DOTS_BG_COLOR),
     headerDesign,
     decor,
     dividers: {
@@ -521,6 +535,7 @@ export function deriveClientForm(payload: unknown, options: { businessName?: str
       heroBackground,
       heroCover,
       about: txt(about.image_url),
+      aboutTextBackground: txt(aboutText.background_image),
       mainService: txt(mainService.image_url),
       services: serviceImageUrls.join("\n"),
       gallery: galleryUrls.join("\n"),

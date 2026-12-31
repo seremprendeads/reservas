@@ -10,6 +10,10 @@ type DerivedForm = {
   tone: string;
   headerDesign: string;
   valueProposition: string;
+  patternGridColor: string;
+  patternDotsColor: string;
+  patternGridBgColor: string;
+  patternDotsBgColor: string;
   decor: Record<string, { pattern: string; gradient: boolean }>;
   dividers: { heroAbout: string; ctaFooter: string };
   images: Record<string, string>;
@@ -114,7 +118,7 @@ function demoBackupWithoutForm(clientForm?: unknown) {
       landing_pages: [{
         slug: 'aurea',
         visible_sections: [
-          'header', 'hero', 'about', 'main_service', 'secondary_services',
+          'header', 'hero', 'about', 'about_text', 'main_service', 'secondary_services',
           'why_choose_us', 'faq', 'plans', 'testimonials', 'map', 'footer',
         ],
         theme: {
@@ -137,6 +141,11 @@ function demoBackupWithoutForm(clientForm?: unknown) {
             custom_class: 'bg-puntos',
           },
           about: { title: 'Nosotros', description: 'Un espacio para reconectar.', image_url: 'https://example.com/about.jpg' },
+          about_text: {
+            title: 'Nuestra filosofía',
+            text: 'Cada detalle está pensado para vos.',
+            background_image: 'https://example.com/about-text-bg.jpg',
+          },
           main_service: { title: 'Ritual ÁUREA', description: 'Experiencia completa', image_url: 'https://example.com/main.jpg' },
           secondary_services: {
             items: [
@@ -176,6 +185,12 @@ function demoBackupWithoutForm(clientForm?: unknown) {
             instagram: 'https://instagram.com/aurea',
             tiktok: 'https://tiktok.com/@aurea',
             background_image: 'https://example.com/footer-bg.jpg',
+          },
+          advanced: {
+            pattern_grid_color: '#33AA99',
+            pattern_dots_color: '#FF8800',
+            pattern_grid_bg_color: '#0A0B0C',
+            pattern_dots_bg_color: '#1D1E1F',
           },
           dividers: {
             hero_about: { enabled: true, shape: 'wave_soft', height: 80, flip: false },
@@ -228,6 +243,10 @@ test('arma el formulario automáticamente desde la plantilla restaurada', () => 
   assert.equal(form.tone, 'elegante');
   assert.equal(form.headerDesign, 'image');
   assert.equal(form.valueProposition, 'Rituales de cuidado personal diseñados para vos.');
+  assert.equal(form.patternGridColor, '#33AA99');
+  assert.equal(form.patternDotsColor, '#FF8800');
+  assert.equal(form.patternGridBgColor, '#0A0B0C');
+  assert.equal(form.patternDotsBgColor, '#1D1E1F');
 
   assert.equal(form.decor.header.pattern, 'bg-cuadricula');
   assert.equal(form.decor.hero.pattern, 'bg-puntos');
@@ -242,6 +261,7 @@ test('arma el formulario automáticamente desde la plantilla restaurada', () => 
   assert.equal(form.images.heroBackground, 'https://example.com/hero-bg.jpg');
   assert.equal(form.images.heroCover, 'https://example.com/hero-cover.jpg');
   assert.equal(form.images.about, 'https://example.com/about.jpg');
+  assert.equal(form.images.aboutTextBackground, 'https://example.com/about-text-bg.jpg');
   assert.equal(form.images.mainService, 'https://example.com/main.jpg');
   assert.equal(form.images.services, 'https://example.com/s1.jpg');
   assert.equal(form.images.gallery, 'https://example.com/g1.jpg\nhttps://example.com/g2.jpg');

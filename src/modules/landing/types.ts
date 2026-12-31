@@ -417,6 +417,8 @@ export interface LandingSections {
     custom_css_url: string;
     pattern_grid_color: string;
     pattern_dots_color: string;
+    pattern_grid_bg_color: string;
+    pattern_dots_bg_color: string;
   };
   dividers: {
     hero_about: LandingDivider;

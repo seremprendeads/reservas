@@ -346,6 +346,8 @@ export const DEFAULT_SECTIONS: LandingSections = {
     custom_css_url: '',
     pattern_grid_color: '#D6A354',
     pattern_dots_color: '#D6A354',
+    pattern_grid_bg_color: '#111111',
+    pattern_dots_bg_color: '#1a1a1a',
   },
   dividers: {
     hero_about: {
