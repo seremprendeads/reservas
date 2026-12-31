@@ -230,6 +230,7 @@ export function hasMeaningfulClientForm(form: Obj | null): form is Obj {
     "businessName",
     "location",
     "audience",
+    "keywords",
     "valueProposition",
     "tone",
     "palette",
@@ -331,6 +332,7 @@ export function deriveClientForm(payload: unknown, options: { businessName?: str
   const advanced = sectionObj(sections, "advanced");
   const dividersRaw = asObj(sections.dividers) ?? {};
   const seoMarketing = sectionObj(sections, "seo_marketing");
+  const seoGeneral = asObj(seoMarketing.general) ?? {};
   const seoSchema = asObj(seoMarketing.schema) ?? {};
 
   const visibleRaw = asArr(page?.visible_sections).filter((item): item is string => typeof item === "string");
@@ -516,6 +518,7 @@ export function deriveClientForm(payload: unknown, options: { businessName?: str
     businessName,
     location,
     audience: "",
+    keywords: txt(seoGeneral.keywords),
     valueProposition: firstText(hero.subtitle, hero.description, about.description),
     tone,
     palette,
@@ -563,7 +566,7 @@ export function deriveClientForm(payload: unknown, options: { businessName?: str
       brandingLogo: txt(branding?.logo_url),
       brandingBackground: txt(branding?.background_image_url),
       bioAvatar: txt(bioProfile?.avatar_url),
-      bioBackground: txt(bioProfile?.bg_image_url),
+      bioBackground: firstText(bioProfile?.bg_image_url, bioProfile?.background_image_url),
       products: demoProducts,
     },
   };

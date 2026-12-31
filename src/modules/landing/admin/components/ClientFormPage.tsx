@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Check, Download, FileText, Plus, Trash2 } from 'lucide-react';
+import { Check, Download, FileText, Plus, Trash2 } from 'lucide-react';
 import { Button } from '../../../../components/ui/button';
 import { Card, CardContent } from '../../../../components/ui/card';
 import { ColorField } from '../../../../components/ui/color-field';
@@ -78,6 +78,7 @@ interface FormState {
   businessName: string;
   location: string;
   audience: string;
+  keywords: string;
   valueProposition: string;
   tone: string;
   palette: string;
@@ -143,7 +144,6 @@ interface ClientFormPageProps {
   businessId?: string;
   businessName?: string;
   slug?: string;
-  onBack: () => void;
 }
 
 const HEADER_OPTIONS: { value: HeaderDesign; title: string; description: string }[] = [
@@ -290,6 +290,7 @@ function createDefaultForm(businessName?: string): FormState {
     businessName: businessName || '',
     location: '',
     audience: '',
+    keywords: '',
     valueProposition: '',
     tone: '',
     palette: '',
@@ -393,6 +394,7 @@ function buildFormText(form: FormState): string {
   lines.push(`- Nombre del negocio o marca: ${value(form.businessName)}`);
   lines.push(`- Ciudad y país: ${value(form.location)}`);
   lines.push(`- Público objetivo: ${value(form.audience)}`);
+  lines.push(`- Palabras clave para buscadores (sections.seo_marketing.general.keywords): ${value(form.keywords, 'elegir automáticamente')}`);
   lines.push(`- Propuesta de valor principal: ${value(form.valueProposition)}`);
   lines.push(`- Tono de comunicación: ${value(form.tone, 'elegir automáticamente')}`);
   lines.push(`- Paleta de colores preferida: ${value(form.palette, 'elegir automáticamente')}`);
@@ -538,7 +540,7 @@ function hasMeaningfulForm(form: FormState, businessName?: string): boolean {
   return JSON.stringify(form) !== JSON.stringify(createDefaultForm(businessName));
 }
 
-export function ClientFormPage({ businessId, businessName, slug, onBack }: ClientFormPageProps) {
+export function ClientFormPage({ businessId, businessName, slug }: ClientFormPageProps) {
   const storageKey = `bioweblink_client_form_v1_${businessId || 'default'}`;
   const businessNameRef = useRef(businessName);
   businessNameRef.current = businessName;
@@ -736,31 +738,18 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
     URL.revokeObjectURL(url);
   };
 
-  const handleReset = () => {
-    if (!window.confirm('¿Querés borrar todas las respuestas del formulario?')) return;
-    setForm(createDefaultForm(businessName));
-  };
-
   const inputClass = 'h-11 rounded-xl';
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <FileText className="h-5 w-5 text-primary" />
-            <h3 className="text-lg font-semibold font-display text-foreground">Formulario para generar la web con IA</h3>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Completalo con tus datos, descargalo y compartilo con la IA junto con el prompt. Después pegá el JSON que te devuelva en Crear Plantilla.
-          </p>
+      <div>
+        <div className="flex items-center gap-2 mb-1">
+          <FileText className="h-5 w-5 text-primary" />
+          <h3 className="text-lg font-semibold font-display text-foreground">Formulario para generar la web con IA</h3>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <Button variant="outline" size="sm" onClick={onBack} className="gap-1.5">
-            <ArrowLeft className="h-4 w-4" />
-            Volver a Crear Plantilla
-          </Button>
-        </div>
+        <p className="text-sm text-muted-foreground">
+          Completalo con tus datos, descargalo y compartilo con la IA junto con el prompt. Después pegá el JSON que te devuelva en Crear Plantilla.
+        </p>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -773,9 +762,6 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
             <FileText className="h-4 w-4" />
             Descargar prompt para IA
           </a>
-        </Button>
-        <Button variant="ghost" size="sm" onClick={handleReset} className="text-muted-foreground">
-          Limpiar formulario
         </Button>
         <span className={`text-xs transition-opacity ${savedNotice ? 'opacity-100' : 'opacity-0'} text-muted-foreground`}>
           Guardado automático
@@ -840,6 +826,26 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
               <label className="text-sm font-medium text-foreground">Paleta de colores preferida</label>
               <Input value={form.palette} onChange={e => update('palette', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="Colores HEX separados por coma o dejar vacío para elegir automáticamente" />
             </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-6 space-y-4">
+          <div>
+            <h4 className="text-base font-medium text-foreground">Palabras clave</h4>
+            <p className="text-xs text-muted-foreground mt-1">
+              Escribí las palabras o frases por las que te gustaría que te encuentren en los buscadores, separadas por coma.
+            </p>
+          </div>
+          <div>
+            <label className="text-sm font-medium text-foreground">Palabras clave</label>
+            <Input
+              value={form.keywords}
+              onChange={e => update('keywords', e.target.value)}
+              className={`mt-1.5 ${inputClass}`}
+              placeholder="tatuajes, blackwork, Buenos Aires"
+            />
           </div>
         </CardContent>
       </Card>
@@ -1136,22 +1142,33 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
       </Card>
 
       <Card>
-        <CardContent className="p-6 space-y-5">
+        <CardContent className="p-6 space-y-4">
           <div>
-            <h4 className="text-base font-medium text-foreground">Plantilla demo: branding, Bio y productos</h4>
+            <h4 className="text-base font-medium text-foreground">Fondos de Reservas y Bio (opcional)</h4>
             <p className="text-xs text-muted-foreground mt-1">
-              Opcional. Fondos de Reservas y Bio aceptan cualquier URL HTTPS pública y se aplican aunque el bloque <code>demo</code> esté incompleto. Para que la IA incluya <code>demo</code> también tienen que estar completos: los 3 productos con nombre, descripción, precio numérico e imagen principal, y <strong>Imágenes para la galería</strong> con exactamente 6 URLs HTTPS de <code>images.unsplash.com</code> o <code>images.pexels.com</code>. Si falta algo del demo, la IA no debe generar <code>demo</code>, pero sí los fondos en la raíz del JSON.
+              Aceptan cualquier URL HTTPS pública y se aplican al pegar el JSON aunque no generes la plantilla demo.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="text-sm font-medium text-foreground">Fondo de Reservas</label>
-              <Input value={form.demo.brandingBackground} onChange={e => updateDemoField('brandingBackground', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://images.unsplash.com/..." />
+              <Input value={form.demo.brandingBackground} onChange={e => updateDemoField('brandingBackground', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://..." />
             </div>
             <div>
               <label className="text-sm font-medium text-foreground">Fondo de Bio</label>
-              <Input value={form.demo.bioBackground} onChange={e => updateDemoField('bioBackground', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://images.unsplash.com/..." />
+              <Input value={form.demo.bioBackground} onChange={e => updateDemoField('bioBackground', e.target.value)} className={`mt-1.5 ${inputClass}`} placeholder="https://..." />
             </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-6 space-y-5">
+          <div>
+            <h4 className="text-base font-medium text-foreground">Plantilla demo: productos y galería</h4>
+            <p className="text-xs text-muted-foreground mt-1">
+              Opcional. Para que la IA incluya <code>demo</code> tienen que estar completos: los 3 productos con nombre, descripción, precio numérico e imagen principal, y <strong>Imágenes para la galería</strong> con exactamente 6 URLs HTTPS de <code>images.unsplash.com</code> o <code>images.pexels.com</code>. Si falta algo del demo, la IA no debe generar <code>demo</code>; los fondos de Reservas y Bio se aplican igual desde la sección anterior.
+            </p>
           </div>
 
           <div className="space-y-4">
@@ -1403,10 +1420,6 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
         <Button onClick={handleDownload} className="gap-1.5">
           <Download className="h-4 w-4" />
           Descargar formulario completado
-        </Button>
-        <Button variant="outline" onClick={onBack} className="gap-1.5">
-          <ArrowLeft className="h-4 w-4" />
-          Volver a Crear Plantilla
         </Button>
       </div>
     </div>

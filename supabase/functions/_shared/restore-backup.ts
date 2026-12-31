@@ -255,6 +255,11 @@ function safeEmail(value: unknown): string | null {
 function sanitizeBioProfiles(raw: unknown): JsonObject[] {
   return arr(raw, "bio.profiles").map((item) => {
     if (!isObject(item)) fail("El backup contiene un perfil de Bio inválido.");
+    const bgImageUrl = safeImageUrl(item.bg_image_url || item.background_image_url) || null;
+    const bgTypeRaw = String(item.bg_type ?? "");
+    const bgType = ["solid", "gradient", "image"].includes(bgTypeRaw)
+      ? bgTypeRaw
+      : (bgImageUrl ? "image" : "solid");
     return {
       source_id: typeof item.id === "string" ? item.id : "",
       name: text(item.name, 200),
@@ -275,11 +280,11 @@ function sanitizeBioProfiles(raw: unknown): JsonObject[] {
       title_color: nullableColor(item.title_color),
       description_color: nullableColor(item.description_color),
       text_styles: sanitizeBioTextStyles(item.text_styles),
-      bg_type: ["solid", "gradient", "image"].includes(String(item.bg_type)) ? item.bg_type : "solid",
+      bg_type: bgType,
       bg_solid_color: safeColor(item.bg_solid_color, "#ffffff"),
       bg_gradient_from: safeColor(item.bg_gradient_from, "#f0fdf4"),
       bg_gradient_to: safeColor(item.bg_gradient_to, "#dcfce7"),
-      bg_image_url: safeImageUrl(item.bg_image_url) || null,
+      bg_image_url: bgImageUrl,
       bg_position: ALLOWED_BG_POSITIONS.has(String(item.bg_position)) ? item.bg_position : "50% 50%",
       bg_opacity: int(item.bg_opacity, 0, 0, 100),
       bg_overlay_color: safeColor(item.bg_overlay_color, "#000000"),

@@ -8,6 +8,7 @@ type DerivedForm = {
   palette: string;
   visualStyle: string;
   tone: string;
+  keywords: string;
   headerDesign: string;
   valueProposition: string;
   patternGridColor: string;
@@ -186,6 +187,11 @@ function demoBackupWithoutForm(clientForm?: unknown) {
             tiktok: 'https://tiktok.com/@aurea',
             background_image: 'https://example.com/footer-bg.jpg',
           },
+          seo_marketing: {
+            general: {
+              keywords: 'rituales, cuidado personal, Buenos Aires',
+            },
+          },
           advanced: {
             pattern_grid_color: '#33AA99',
             pattern_dots_color: '#FF8800',
@@ -241,6 +247,7 @@ test('arma el formulario automáticamente desde la plantilla restaurada', () => 
   assert.equal(form.palette, '#B08968, #6B705C, #FAF7F2, #1F1B16');
   assert.equal(form.visualStyle, 'claro');
   assert.equal(form.tone, 'elegante');
+  assert.equal(form.keywords, 'rituales, cuidado personal, Buenos Aires');
   assert.equal(form.headerDesign, 'image');
   assert.equal(form.valueProposition, 'Rituales de cuidado personal diseñados para vos.');
   assert.equal(form.patternGridColor, '#33AA99');
@@ -328,6 +335,23 @@ test('reemplaza un formulario guardado con valores por defecto por el derivado d
   const form = payload.client_form as Record<string, unknown>;
   assert.equal(form.businessName, 'ÁUREA');
   assert.equal(form.headerDesign, 'image');
+});
+
+test('conserva el fondo de Bio con el alias background_image_url', () => {
+  const backup = demoBackupWithoutForm();
+  const profile = backup.data.bio.profiles[0];
+  profile.bg_image_url = '';
+  profile.bg_type = '';
+  Object.assign(profile, { background_image_url: 'https://example.com/bio-bg-alias.jpg' });
+
+  const payload = buildRestorePayload(backup);
+  const restored = (payload.bio_profiles as Record<string, unknown>[])[0];
+  const form = payload.client_form as Record<string, unknown>;
+  const demo = form.demo as Record<string, unknown>;
+
+  assert.equal(restored.bg_type, 'image');
+  assert.equal(restored.bg_image_url, 'https://example.com/bio-bg-alias.jpg');
+  assert.equal(demo.bioBackground, 'https://example.com/bio-bg-alias.jpg');
 });
 
 test('ignora un client_form inválido sin romper la restauración', () => {

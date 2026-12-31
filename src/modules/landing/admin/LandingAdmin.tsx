@@ -254,7 +254,6 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
           businessId={business?.id}
           businessName={business?.name}
           slug={slug}
-          onBack={() => setActiveTab('preset_json')}
         />
       ) : (
       <div className="flex gap-8">
