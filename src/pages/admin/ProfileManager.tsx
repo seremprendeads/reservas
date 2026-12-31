@@ -56,6 +56,9 @@ function buildRestorePreview(fileName: string, backup: Record<string, unknown>):
   if (isObj(data.legal_info)) {
     sections.push({ label: 'Datos legales', detail: 'datos fiscales y de contacto' });
   }
+  if (isObj(data.client_form) && Object.keys(data.client_form).length > 0) {
+    sections.push({ label: 'Formulario con IA', detail: 'textos, enlaces y estilos' });
+  }
   addCount('Servicios', len(data.services), 'servicio', 'servicios');
   addCount('Disponibilidad', len(data.availability_settings), 'día', 'días');
   addCount('Configuración de reservas', len(data.settings), 'ajuste', 'ajustes');
@@ -205,6 +208,7 @@ export function ProfileManager({
     setRestoreError('');
     setRestoring(true);
     try {
+      const sourceBusinessId = pendingRestore.backup.business_id;
       const { data, error: fnError } = await authInvoke('admin-restore-backup', {
         backup: pendingRestore.backup,
         confirm_overwrite: true,
@@ -217,6 +221,22 @@ export function ProfileManager({
         setPendingRestore(null);
         setRestoreError(message);
         return;
+      }
+
+      if (
+        business?.id
+        && typeof sourceBusinessId === 'string'
+        && sourceBusinessId
+        && sourceBusinessId !== business.id
+      ) {
+        try {
+          const sourceKey = `bioweblink_client_form_v1_${sourceBusinessId}`;
+          const targetKey = `bioweblink_client_form_v1_${business.id}`;
+          const raw = localStorage.getItem(sourceKey);
+          if (raw && !localStorage.getItem(targetKey)) localStorage.setItem(targetKey, raw);
+        } catch {
+          // Sin acceso a localStorage: no es bloqueante.
+        }
       }
 
       setPendingRestore(null);

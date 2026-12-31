@@ -90,6 +90,23 @@ Deno.serve(async (req: Request) => {
       return jsonError(mapped.error, mapped.status);
     }
 
+    if (isObject(payload.client_form)) {
+      const { error: formError } = await supabase
+        .from("landing_client_forms")
+        .upsert(
+          {
+            business_id: auth.businessId,
+            data: payload.client_form,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "business_id" },
+        );
+      if (formError) {
+        console.error("admin-restore-backup client form error:", formError);
+        return jsonError("Se restauró la configuración, pero no se pudo guardar el formulario.", 500);
+      }
+    }
+
     return jsonSuccess({
       success: true,
       restored: isObject(rpcResult) ? rpcResult.restored : {},

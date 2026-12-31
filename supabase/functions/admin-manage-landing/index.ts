@@ -10,6 +10,7 @@ import {
   corsHeaders,
 } from "../_shared/auth.ts";
 import { resolveLandingSlug } from "../_shared/slug.ts";
+import { sanitizeClientForm } from "../_shared/client-form.ts";
 import { sanitizeLandingContent } from "../_shared/landing-security.ts";
 import { buildBrandingSync, mergeBioTextStyles } from "../_shared/theme-sync.ts";
 import { resolveBioSlug } from "../_shared/bio-profile.ts";
@@ -43,6 +44,7 @@ interface Payload {
   template?: string;
   visible_sections?: string[];
   logo_url?: string | null;
+  form?: unknown;
 }
 
 Deno.serve(async (req: Request) => {
@@ -67,6 +69,34 @@ Deno.serve(async (req: Request) => {
     const action = body.action || "get";
 
     const supabase = createServiceClient();
+
+    // ── Formulario para generar la web con IA ────────────────────────────
+    if (action === "get_client_form") {
+      const { data, error } = await supabase
+        .from("landing_client_forms")
+        .select("data, updated_at")
+        .eq("business_id", businessId)
+        .maybeSingle();
+      if (error) throw error;
+      return jsonSuccess({ success: true, form: data?.data ?? null });
+    }
+
+    if (action === "save_client_form") {
+      const form = sanitizeClientForm(body.form);
+      if (!form) return jsonError("Formulario inválido", 400);
+      const { error } = await supabase
+        .from("landing_client_forms")
+        .upsert(
+          {
+            business_id: businessId,
+            data: form,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "business_id" },
+        );
+      if (error) throw error;
+      return jsonSuccess({ success: true });
+    }
 
     const syncThemeToModules = async (
       rawTheme: unknown,

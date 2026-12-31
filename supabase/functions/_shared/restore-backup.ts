@@ -1,4 +1,5 @@
 import { normalizarBranding, cleanText, safeColor, safeImageUrl } from "./branding.ts";
+import { sanitizeClientForm } from "./client-form.ts";
 import { sanitizeLandingContent } from "./landing-security.ts";
 import { normalizarCodigo, redondear } from "./promo.ts";
 
@@ -485,6 +486,9 @@ export function buildRestorePayload(backup: unknown): JsonObject {
     shop: sanitizeShop(data.shop),
     promotions: sanitizePromotions(data.promotions),
   };
+
+  const clientForm = sanitizeClientForm(data.client_form);
+  if (clientForm && Object.keys(clientForm).length > 0) payload.client_form = clientForm;
 
   const branding = sanitizeBranding(data.branding);
   if (branding) payload.branding = branding;

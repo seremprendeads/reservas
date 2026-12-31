@@ -42,6 +42,9 @@ function buildRestorePreview(fileName: string, backup: Record<string, unknown>):
   if (isObj(data.legal_info)) {
     sections.push({ label: 'Datos legales', detail: 'datos fiscales y de contacto' });
   }
+  if (isObj(data.client_form) && Object.keys(data.client_form).length > 0) {
+    sections.push({ label: 'Formulario con IA', detail: 'textos, enlaces y estilos' });
+  }
   addCount('Servicios', len(data.services), 'servicio', 'servicios');
   addCount('Disponibilidad', len(data.availability_settings), 'día', 'días');
   addCount('Configuración de reservas', len(data.settings), 'ajuste', 'ajustes');
@@ -57,6 +60,19 @@ function buildRestorePreview(fileName: string, backup: Record<string, unknown>):
     sourceName: typeof business.name === 'string' ? business.name : '',
     sections,
   };
+}
+
+function copyClientFormFromSource(sourceBusinessId: unknown, targetBusinessId: string) {
+  if (typeof sourceBusinessId !== 'string' || !sourceBusinessId || sourceBusinessId === targetBusinessId) return;
+  try {
+    const sourceKey = `bioweblink_client_form_v1_${sourceBusinessId}`;
+    const targetKey = `bioweblink_client_form_v1_${targetBusinessId}`;
+    const raw = localStorage.getItem(sourceKey);
+    if (!raw || localStorage.getItem(targetKey)) return;
+    localStorage.setItem(targetKey, raw);
+  } catch {
+    // Sin acceso a localStorage: no es bloqueante.
+  }
 }
 
 async function invokeMasterRestore(body: Record<string, unknown>) {
@@ -137,6 +153,7 @@ export function TenantRestorePanel({
     setError('');
     setRestoring(true);
     try {
+      const sourceBusinessId = pendingRestore.backup.business_id;
       const { data, error: fnError } = await invokeMasterRestore({
         business_id: tenant.id,
         backup: pendingRestore.backup,
@@ -147,6 +164,7 @@ export function TenantRestorePanel({
         setError(fnError || 'No se pudo restaurar el backup');
         return;
       }
+      copyClientFormFromSource(sourceBusinessId, tenant.id);
       setSuccess(`Setup demo restaurado en ${tenant.name}.`);
       onRestored?.();
     } catch {

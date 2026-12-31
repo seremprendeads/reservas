@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "node --test tests/shop-product-lifecycle.test.ts tests/custom-code.test.ts",
+    "test": "node --test tests/shop-product-lifecycle.test.ts tests/custom-code.test.ts tests/client-form.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.app.json"
   },
   "dependencies": {

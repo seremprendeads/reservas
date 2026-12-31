@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Check, Download, FileText, Plus, Trash2 } from 'lucide-react';
 import { Button } from '../../../../components/ui/button';
 import { Card, CardContent } from '../../../../components/ui/card';
 import { Input } from '../../../../components/ui/input';
+import { authInvoke } from '../../../../pages/admin/helpers';
 import { DIVIDER_SHAPES, DIVIDER_VIEWBOX, type DividerShapeId } from '../../lib/dividers';
 
 type HeaderDesign = 'centered' | 'image' | 'video' | 'auto';
@@ -497,21 +498,82 @@ function buildFormText(form: FormState): string {
   return lines.join('\n');
 }
 
+function readLocalForm(storageKey: string, fallback: FormState): { form: FormState; hadSaved: boolean } {
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) return { form: fallback, hadSaved: false };
+    const parsed = JSON.parse(raw) as Partial<FormState>;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { form: fallback, hadSaved: false };
+    }
+    return { form: mergeWithDefaults(parsed, fallback), hadSaved: true };
+  } catch {
+    return { form: fallback, hadSaved: false };
+  }
+}
+
+function hasMeaningfulForm(form: FormState, businessName?: string): boolean {
+  return JSON.stringify(form) !== JSON.stringify(createDefaultForm(businessName));
+}
+
 export function ClientFormPage({ businessId, businessName, slug, onBack }: ClientFormPageProps) {
   const storageKey = `bioweblink_client_form_v1_${businessId || 'default'}`;
-  const [form, setForm] = useState<FormState>(() => {
-    const fallback = createDefaultForm(businessName);
-    try {
-      const raw = localStorage.getItem(storageKey);
-      if (!raw) return fallback;
-      return mergeWithDefaults(JSON.parse(raw) as Partial<FormState>, fallback);
-    } catch {
-      return fallback;
-    }
-  });
+  const businessNameRef = useRef(businessName);
+  businessNameRef.current = businessName;
+  const [form, setForm] = useState<FormState>(() =>
+    readLocalForm(storageKey, createDefaultForm(businessName)).form,
+  );
+  const [hydrated, setHydrated] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
+  const persistedFormRef = useRef('');
 
   useEffect(() => {
+    let cancelled = false;
+    setHydrated(false);
+    const fallback = createDefaultForm(businessNameRef.current);
+    const local = readLocalForm(storageKey, fallback);
+
+    if (!businessId) {
+      persistedFormRef.current = JSON.stringify(local.form);
+      setHydrated(true);
+      return;
+    }
+
+    (async () => {
+      let serverForm: Partial<FormState> | null = null;
+      try {
+        const { data, error } = await authInvoke('admin-manage-landing', { action: 'get_client_form' });
+        if (!error && data?.success && data.form && typeof data.form === 'object' && !Array.isArray(data.form)) {
+          serverForm = data.form as Partial<FormState>;
+        }
+      } catch {
+        // Sin conexión: seguimos con lo guardado en el navegador.
+      }
+      if (cancelled) return;
+
+      if (serverForm) {
+        const merged = mergeWithDefaults(serverForm, fallback);
+        persistedFormRef.current = JSON.stringify(merged);
+        setForm(merged);
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(merged));
+        } catch {
+          // Si el navegador bloquea localStorage, el formulario sigue funcionando en memoria.
+        }
+      } else {
+        persistedFormRef.current = JSON.stringify(local.form);
+        if (local.hadSaved && hasMeaningfulForm(local.form, businessNameRef.current)) {
+          authInvoke('admin-manage-landing', { action: 'save_client_form', form: local.form }).catch(() => {});
+        }
+      }
+      setHydrated(true);
+    })();
+
+    return () => { cancelled = true; };
+  }, [businessId, storageKey]);
+
+  useEffect(() => {
+    if (!hydrated) return;
     try {
       localStorage.setItem(storageKey, JSON.stringify(form));
     } catch {
@@ -520,7 +582,21 @@ export function ClientFormPage({ businessId, businessName, slug, onBack }: Clien
     setSavedNotice(true);
     const timer = window.setTimeout(() => setSavedNotice(false), 1200);
     return () => window.clearTimeout(timer);
-  }, [form, storageKey]);
+  }, [form, storageKey, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated || !businessId) return;
+    const serialized = JSON.stringify(form);
+    if (serialized === persistedFormRef.current) return;
+    const timer = window.setTimeout(() => {
+      authInvoke('admin-manage-landing', { action: 'save_client_form', form })
+        .then(({ error }) => {
+          if (!error) persistedFormRef.current = serialized;
+        })
+        .catch(() => {});
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [form, hydrated, businessId]);
 
   const formText = useMemo(() => buildFormText(form), [form]);
 
