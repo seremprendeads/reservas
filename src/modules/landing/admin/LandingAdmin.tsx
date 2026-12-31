@@ -256,11 +256,11 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
           slug={slug}
         />
       ) : (
-      <div className="flex gap-8">
+      <div className={activeTab === 'preset_json' ? 'w-full' : 'flex gap-8'}>
 
         {/* Panel de edición — solo visible cuando hay tab activo */}
         {activeTab && (
-          <div className="w-full lg:w-[420px] shrink-0">
+          <div className={activeTab === 'preset_json' ? 'w-full' : 'w-full lg:w-[420px] shrink-0'}>
             <Card className="shadow-[0_8px_30px_rgba(0,0,0,.05)]">
               <CardContent key={activeTab} className="space-y-5 pt-5">
                 {activeTab === 'general' && (
@@ -437,18 +437,20 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
         )}
 
         {/* Vista previa — ocupa todo el espacio restante */}
-        <div className="flex-1 min-w-0">
-          <Card className="lg:sticky lg:top-4 shadow-[0_8px_30px_rgba(0,0,0,.05)]">
-            <CardContent className="p-0 overflow-hidden">
-              <div className="bg-muted/30 px-6 py-3 border-b">
-                <span className="text-xs font-medium text-muted-foreground">Vista previa</span>
-              </div>
-              <div data-preview-container className="h-[600px] overflow-auto">
-                <PreviewPanel sections={sections} theme={theme} template={template} slug={slug} logoUrl={logoUrl} visibleSections={visibleSections} previewMaintenance={activeTab === 'maintenance'} />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+        {activeTab !== 'preset_json' && (
+          <div className="flex-1 min-w-0">
+            <Card className="lg:sticky lg:top-4 shadow-[0_8px_30px_rgba(0,0,0,.05)]">
+              <CardContent className="p-0 overflow-hidden">
+                <div className="bg-muted/30 px-6 py-3 border-b">
+                  <span className="text-xs font-medium text-muted-foreground">Vista previa</span>
+                </div>
+                <div data-preview-container className="h-[600px] overflow-auto">
+                  <PreviewPanel sections={sections} theme={theme} template={template} slug={slug} logoUrl={logoUrl} visibleSections={visibleSections} previewMaintenance={activeTab === 'maintenance'} />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
 
       </div>
       )}
