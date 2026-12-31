@@ -1,6 +1,6 @@
 import { ChevronDown, PanelLeftClose, PanelLeftOpen, Sparkles, Heart, Settings } from 'lucide-react';
 import { Card, CardContent } from '../../../../components/ui/card';
-import { ADMIN_TABS, type AdminTab } from '../lib/constants';
+import { ADMIN_TABS, PRIMARY_LANDING_TABS, type AdminTab } from '../lib/constants';
 
 interface SidebarProps {
   activeTab: AdminTab | null;
@@ -14,7 +14,7 @@ interface SidebarProps {
 const SIDEBAR_GROUPS = [
   { id: 'secciones', label: 'Secciones', icon: Sparkles, tabs: ['menu', 'hero', 'about', 'about_text', 'main_service', 'services', 'why'] as AdminTab[] },
   { id: 'engagement', label: 'Interacción', icon: Heart, tabs: ['gallery', 'banner', 'shop_invite', 'testimonials', 'faq', 'cta', 'map'] as AdminTab[] },
-  { id: 'config', label: 'Configuración', icon: Settings, tabs: ['general', 'design', 'dividers', 'advanced', 'maintenance', 'seo_marketing', 'footer', 'preset_json'] as AdminTab[] },
+  { id: 'config', label: 'Configuración', icon: Settings, tabs: ['general', 'design', 'dividers', 'advanced', 'maintenance', 'seo_marketing', 'footer'] as AdminTab[] },
 ];
 
 export function Sidebar({ activeTab, setActiveTab, panelCollapsed, setPanelCollapsed, openGroups, setOpenGroups }: SidebarProps) {
@@ -33,6 +33,30 @@ export function Sidebar({ activeTab, setActiveTab, panelCollapsed, setPanelColla
           >
             {panelCollapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
           </button>
+
+          {PRIMARY_LANDING_TABS.map(tabId => {
+            const tab = ADMIN_TABS.find(t => t.id === tabId);
+            if (!tab) return null;
+            const TabIcon = tab.icon;
+            const isActive = activeTab === tabId;
+            return (
+              <button
+                key={tabId}
+                onClick={() => setActiveTab(tabId)}
+                title={panelCollapsed ? tab.label : undefined}
+                className={`w-full flex items-center rounded-xl text-base font-display transition-all duration-200 ${
+                  panelCollapsed ? 'justify-center px-2 py-2.5' : 'gap-2 px-3 py-2'
+                } ${
+                  isActive
+                    ? 'bg-primary text-primary-foreground font-medium shadow-sm'
+                    : 'bg-primary/10 text-primary hover:bg-primary/20 font-medium'
+                }`}
+              >
+                <TabIcon className="h-4 w-4 shrink-0" />
+                {!panelCollapsed && <span className="truncate">{tab.label}</span>}
+              </button>
+            );
+          })}
 
           {SIDEBAR_GROUPS.map(group => {
             const isOpen = openGroups[group.id];

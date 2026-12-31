@@ -2,7 +2,7 @@ import { useState, Fragment } from 'react';
 import { LogOut, Sun, Moon, ChevronDown, PanelLeftClose, PanelLeftOpen, LayoutDashboard, Sparkles, Settings, Heart } from 'lucide-react';
 import { Avatar } from '../../components/ui/avatar';
 import { cn } from '../../lib/utils';
-import { ADMIN_TABS, type AdminTab } from '../../modules/landing/admin/lib/constants';
+import { ADMIN_TABS, PRIMARY_LANDING_TABS, type AdminTab } from '../../modules/landing/admin/lib/constants';
 
 interface NavItem {
   id: string;
@@ -20,7 +20,7 @@ const NAV_GROUPS: { id: string; label: string; icon: React.ReactNode; ids: strin
 const SIDEBAR_GROUPS = [
   { id: 'secciones', label: 'Secciones', icon: Sparkles, tabs: ['menu', 'hero', 'about', 'about_text', 'main_service', 'services', 'why'] as AdminTab[] },
   { id: 'engagement', label: 'Interacción', icon: Heart, tabs: ['gallery', 'banner', 'shop_invite', 'testimonials', 'faq', 'cta', 'plans', 'map'] as AdminTab[] },
-  { id: 'config', label: 'Configuración', icon: Settings, tabs: ['general', 'design', 'dividers', 'advanced', 'maintenance', 'seo_marketing', 'footer', 'preset_json'] as AdminTab[] },
+  { id: 'config', label: 'Configuración', icon: Settings, tabs: ['general', 'design', 'dividers', 'advanced', 'maintenance', 'seo_marketing', 'footer'] as AdminTab[] },
 ];
 
 interface AdminSidebarProps {
@@ -238,6 +238,32 @@ export function AdminSidebar({
                           <div key={item.id} className="space-y-1">
                             {!collapsed && (
                               <div className="pl-4 pr-1 py-1 space-y-2 border-l border-primary/20 ml-4 mt-1">
+                                {PRIMARY_LANDING_TABS.map(tabId => {
+                                  const tab = ADMIN_TABS.find(t => t.id === tabId);
+                                  if (!tab) return null;
+                                  const TabIcon = tab.icon;
+                                  const isTabActive = landingActiveTab === tabId;
+                                  return (
+                                    <button
+                                      key={tabId}
+                                      onClick={() => {
+                                        if (setLandingActiveTab) {
+                                          setLandingActiveTab(tabId);
+                                        }
+                                        onSidebarClose();
+                                      }}
+                                      className={cn(
+                                        'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-display transition-all duration-200',
+                                        isTabActive
+                                          ? 'bg-primary text-primary-foreground font-medium shadow-sm'
+                                          : 'bg-primary/10 text-primary hover:bg-primary/20 font-medium'
+                                      )}
+                                    >
+                                      <TabIcon className="h-3.5 w-3.5 shrink-0" />
+                                      <span className="truncate text-left flex-1">{tab.label}</span>
+                                    </button>
+                                  );
+                                })}
                                 {SIDEBAR_GROUPS.map(subGroup => {
                                   const isSubOpen = openLandingGroups[subGroup.id];
                                   const SubGroupIcon = subGroup.icon;

@@ -21,6 +21,8 @@ export const LUCIDE_ICON_NAMES = [
 
 export type AdminTab = 'general' | 'menu' | 'hero' | 'about' | 'about_text' | 'main_service' | 'services' | 'why' | 'gallery' | 'banner' | 'shop_invite' | 'testimonials' | 'faq' | 'cta' | 'plans' | 'map' | 'maintenance' | 'seo_marketing' | 'footer' | 'design' | 'dividers' | 'advanced' | 'preset_json' | 'formulario_ia';
 
+export const PRIMARY_LANDING_TABS: AdminTab[] = ['preset_json'];
+
 export const ADMIN_TABS: { id: AdminTab; label: string; icon: typeof Sparkles }[] = [
   { id: 'general', label: 'General', icon: Settings },
   { id: 'menu', label: 'Menú', icon: Settings },
