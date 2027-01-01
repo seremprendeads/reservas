@@ -72,10 +72,10 @@ export function useLandingCrud({ business }: UseLandingCrudOptions): UseLandingC
       // borradores de cualquier negocio. Ahora pasa por admin-manage-landing,
       // que deduce el negocio del token.
       const { data: res } = await authInvoke('admin-manage-landing', { action: 'get' });
-      const data = res?.landing as any;
+      const data = (res?.landing ?? null) as LandingPage | null;
 
       if (data) {
-        setLanding(data as unknown as LandingPage);
+        setLanding(data);
         const loadedSections = data.sections as unknown as LandingSections;
         setSections(mergeSections(loadedSections));
         setTheme({ ...DEFAULT_THEME, ...(data.theme as unknown as LandingTheme) });
@@ -87,12 +87,19 @@ export function useLandingCrud({ business }: UseLandingCrudOptions): UseLandingC
           // Tienda) no se podia guardar porque al recargar reaparecia marcada.
           setVisibleSections(data.visible_sections as string[]);
         }
+      } else {
+        setLanding(null);
+        setSections(DEFAULT_SECTIONS);
+        setTheme(DEFAULT_THEME);
+        setTemplate('creative');
+        setVisibleSections(SECTION_DEFINITIONS.map(s => s.key));
+        setLogoUrl(business.logo_url || '');
       }
       setSlug(business.slug || '');
     } finally {
       setLoading(false);
     }
-  }, [business?.id, business?.slug]);
+  }, [business?.id, business?.slug, business?.logo_url]);
 
   useEffect(() => {
     if (business?.id) loadLanding();
