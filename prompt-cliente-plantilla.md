@@ -151,6 +151,9 @@ Crear una landing profesional, coherente y lista para publicar. La página debe 
 8. Incluí en `visible_sections` únicamente las secciones que el cliente pidió (más header, hero y footer). Si pidió una sección pero todavía no tiene imágenes o datos (por ejemplo galería sin fotos o mapa sin dirección), incluila con esos campos vacíos para que los complete desde el constructor. No agregues secciones que marcó como "no".
 9. Mantené una jerarquía visual clara: cabecera, presentación, beneficios, servicios, prueba social, preguntas, CTA y footer.
 10. La landing debe funcionar bien en celular y en escritorio.
+11. Tamaños y pesos de texto: completá en `theme` las variantes de tipografía de cada sección visible para que la landing no use valores genéricos. Los tamaños van como string en px sin unidad (por ejemplo `"18"`, `"22"`, `"28"`) y los pesos como string (`"400"` a `"800"`, `"normal"` o `"bold"`). Referencias que funcionan bien: títulos de sección y hero con peso `"700"`; `banner_subtitle_size: "28"`, `banner_text_size: "22"`, `banner_text_weight: "600"`; `faq_question_size: "22"`, `faq_question_weight: "500"`, `faq_text_size: "18"`; `shop_invite_title_weight: "700"`, `shop_invite_subtitle_weight: "700"`, `shop_invite_text_size: "18"`, `shop_invite_text_weight: "600"`. Adaptá los valores al rubro, pero no dejes los textos clave sin tamaño y peso explícitos.
+12. Capas de fondo (overlay): siempre que una sección tenga imagen de fondo (`background_image`, o `image_url` en `banner`, `shop_invite`, `cta` y `popup`), definí la opacidad de la capa con un número de 0 a 100. Usá `overlay_opacity` en `hero` (sin color) y `overlay_opacity` + `overlay_color` en `banner`, `shop_invite`, `cta` y `popup`; en las demás secciones usá `background_overlay_opacity` + `background_overlay_color`. Referencias: hero 85, about_text 80, banner 80, shop_invite 60, cta 80. En fondos claros usá un overlay claro de la paleta (por ejemplo `#FCF8F6`) al 60–80; en fondos oscuros usá overlay oscuro al 60–85. No dejes el overlay por defecto cuando hay imagen de fondo; si la sección no tiene imagen de fondo, omití esas claves.
+13. El banner promocional es solo texto e imagen decorativa: no lleva botón; verificá que título, subtítulo y descripción se lean bien sobre el overlay.
 
 ### MAPEO DE IMÁGENES
 
@@ -275,9 +278,12 @@ También podés usar variantes por sección con estos sufijos:
 - `hero_primary_bg`, `hero_primary_color`, `hero_primary_size`
 - `hero_secondary_bg`, `hero_secondary_color`, `hero_secondary_size`
 - `cta_button_bg`, `cta_button_color`, `cta_button_size`
+- `shop_invite_button_bg`, `shop_invite_button_color`, `shop_invite_button_size`
 - `plans_title_color`, `plans_text_color`
 - `gallery_title_color`, `gallery_subtitle_color`, `gallery_text_color`
 - `footer_title_color`, `footer_subtitle_color`
+
+Las claves de tamaño, peso y color siguen el patrón `<seccion>_<elemento>_size`, `<seccion>_<elemento>_weight` y `<seccion>_<elemento>_color` (por ejemplo `hero_title_weight`, `banner_subtitle_size`, `banner_text_size`, `banner_text_weight`, `faq_question_size`, `faq_question_weight`, `faq_text_size`, `shop_invite_title_weight`, `shop_invite_subtitle_weight`, `shop_invite_text_size`, `shop_invite_text_weight`). Los valores de `_size` son strings numéricos en px sin unidad (por ejemplo `"18"`, `"22"`, `"28"`) y los `_weight` admiten `"100"` a `"900"`, `"normal"` o `"bold"`.
 
 Usá colores HEX cuando sea posible. No uses `url()`, `expression()` ni valores CSS ejecutables.
 

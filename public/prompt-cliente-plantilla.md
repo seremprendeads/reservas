@@ -157,7 +157,7 @@ Crear una landing profesional, coherente y lista para publicar. La página debe 
 10. No agregues campos de tracking, píxeles ni scripts personalizados.
 11. Respetá el diseño de cabecera elegido por el cliente y las secciones marcadas como "sí". No agregues secciones que marcó como "no".
 12. El banner promocional es decorativo: no incluyas botón ni enlace (`button_text` y `button_url` no existen para `banner`).
-12. No incluyas CSS personalizado para lograr las texturas: las texturas solo se aplican con las clases predefinidas permitidas en `custom_class`, según las reglas de diseño.
+13. No incluyas CSS personalizado para lograr las texturas: las texturas solo se aplican con las clases predefinidas permitidas en `custom_class`, según las reglas de diseño.
 
 ### REGLAS DE DISEÑO
 
@@ -178,6 +178,9 @@ Crear una landing profesional, coherente y lista para publicar. La página debe 
 11. La landing debe funcionar bien en celular y en escritorio.
 12. Texturas de fondo: aplicá exactamente la textura que el cliente eligió para cada sección en los DATOS DEL CLIENTE. No elijas otras secciones ni otras texturas. Usala solo mediante el campo `custom_class` de la sección, con uno de estos valores exactos: `"bg-cuadricula"` (cuadrícula), `"bg-puntos"` (puntos) o `"bg-cuadricula bg-puntos"` (ambas). En las secciones marcadas como "sin textura", dejá `custom_class` vacío o no lo incluyas. Las texturas traen un fondo oscuro propio (#111111 o #1a1a1a): respetá la elección del cliente y ajustá los colores de texto de esa sección si hace falta para mantener buen contraste; evitá aplicarlas sobre secciones con imagen de fondo salvo que el cliente lo haya pedido expresamente.
 13. Degradados: activá degradados de fondo únicamente en las secciones donde el cliente eligió "degradado = sí" en los DATOS DEL CLIENTE. No actives degradados en las demás secciones ni elijas secciones extra. Usá solo las claves de degradado permitidas en `theme` o en `sections.hero`, elegí colores de la misma paleta y verificá que el texto mantenga contraste; si combinás una textura con un degradado en la misma sección, comprobá que el resultado no se vea recargado.
+14. Tamaños y pesos de texto: completá en `theme` las variantes de tipografía de cada sección visible para que la landing no use valores genéricos. Los tamaños van como string en px sin unidad (por ejemplo `"18"`, `"22"`, `"28"`) y los pesos como string (`"400"` a `"800"`, `"normal"` o `"bold"`). Referencias que funcionan bien: títulos de sección y hero con peso `"700"`; `banner_subtitle_size: "28"`, `banner_text_size: "22"`, `banner_text_weight: "600"`; `faq_question_size: "22"`, `faq_question_weight: "500"`, `faq_text_size: "18"`; `shop_invite_title_weight: "700"`, `shop_invite_subtitle_weight: "700"`, `shop_invite_text_size: "18"`, `shop_invite_text_weight: "600"`. Adaptá los valores al rubro, pero no dejes los textos clave sin tamaño y peso explícitos.
+15. Capas de fondo (overlay): siempre que una sección tenga imagen de fondo (`background_image`, o `image_url` en `banner`, `shop_invite`, `cta` y `popup`), definí la opacidad de la capa con un número de 0 a 100. Usá `overlay_opacity` en `hero` (sin color) y `overlay_opacity` + `overlay_color` en `banner`, `shop_invite`, `cta` y `popup`; en las demás secciones usá `background_overlay_opacity` + `background_overlay_color`. Referencias: hero 85, about_text 80, banner 80, shop_invite 60, cta 80. En fondos claros usá un overlay claro de la paleta (por ejemplo `#FCF8F6`) al 60–80; en fondos oscuros usá overlay oscuro al 60–85. No dejes el overlay por defecto cuando hay imagen de fondo; si la sección no tiene imagen de fondo, omití esas claves.
+16. El banner promocional es solo texto e imagen decorativa: no lleva botón; verificá que título, subtítulo y descripción se lean bien sobre el overlay.
 
 ### MAPEO DE IMÁGENES
 
@@ -309,9 +312,12 @@ También podés usar variantes por sección con estos sufijos:
 - `hero_primary_bg`, `hero_primary_color`, `hero_primary_size`
 - `hero_secondary_bg`, `hero_secondary_color`, `hero_secondary_size`
 - `cta_button_bg`, `cta_button_color`, `cta_button_size`
+- `shop_invite_button_bg`, `shop_invite_button_color`, `shop_invite_button_size`
 - `plans_title_color`, `plans_text_color`
 - `gallery_title_color`, `gallery_subtitle_color`, `gallery_text_color`
 - `footer_title_color`, `footer_subtitle_color`
+
+Las claves de tamaño, peso y color siguen el patrón `<seccion>_<elemento>_size`, `<seccion>_<elemento>_weight` y `<seccion>_<elemento>_color` (por ejemplo `hero_title_weight`, `banner_subtitle_size`, `banner_text_size`, `banner_text_weight`, `faq_question_size`, `faq_question_weight`, `faq_text_size`, `shop_invite_title_weight`, `shop_invite_subtitle_weight`, `shop_invite_text_size`, `shop_invite_text_weight`). Los valores de `_size` son strings numéricos en px sin unidad (por ejemplo `"18"`, `"22"`, `"28"`) y los `_weight` admiten `"100"` a `"900"`, `"normal"` o `"bold"`.
 
 Degradados de fondo en `theme`: activalos con `<base>_gradient_enabled: "1"` y definí `<base>_gradient_from` y `<base>_gradient_to` (HEX), con `<base>_gradient_mid` opcional (HEX) y `<base>_gradient_angle` (grados como string, de `"0"` a `"360"`). Las bases permitidas son: `header_bg`, `about_bg`, `about_text_bg`, `main_service_bg`, `secondary_services_bg`, `why_choose_us_bg`, `gallery_bg`, `banner_bg`, `shop_invite_bg`, `testimonials_bg`, `faq_bg`, `cta_bg`, `plans_bg`, `map_bg` y `footer_bg`.
 
