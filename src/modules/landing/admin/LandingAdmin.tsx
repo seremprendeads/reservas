@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { Eye, Save, Loader2, Globe, Download, FileJson, FileText, Upload } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { Card, CardContent } from '../../../components/ui/card';
@@ -31,6 +32,7 @@ import { SeoMarketingTab } from './tabs/SeoMarketingTab';
 import { AdvancedTab } from './tabs/AdvancedTab';
 import { parseLandingTemplateJson } from '../lib/template-security';
 import { parseDemoTemplateJson, validateTemplateBackgrounds, type DemoBlock } from '../lib/demo-template-security';
+import { buildStandaloneHtml, downloadHtmlFile } from '../lib/export-html';
 import { ClientFormPage } from './components/ClientFormPage';
 import { useDemoTemplate } from './hooks/useDemoTemplate';
 
@@ -63,6 +65,8 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
   const [localActiveTab, setLocalActiveTab] = useState<AdminTab | null>(null);
   const [appliedDemo, setAppliedDemo] = useState<DemoBlock | null>(null);
   const [presetFileName, setPresetFileName] = useState('');
+  const [exportingHtml, setExportingHtml] = useState(false);
+  const exportContainerRef = useRef<HTMLDivElement | null>(null);
   const presetFileInputRef = useRef<HTMLInputElement | null>(null);
   const activeTab = externalActiveTab !== undefined ? externalActiveTab : localActiveTab;
   const setActiveTab = externalSetActiveTab ?? setLocalActiveTab;
@@ -79,6 +83,27 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
   useEffect(() => {
     if (business?.id) refreshDemoState();
   }, [business?.id, refreshDemoState]);
+
+  useEffect(() => {
+    if (!exportingHtml) return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      if (cancelled) return;
+      const root = exportContainerRef.current?.querySelector<HTMLElement>('[data-landing-root]');
+      if (!root) {
+        alert('No se pudo generar la web final.');
+        setExportingHtml(false);
+        return;
+      }
+      const html = buildStandaloneHtml(root, business?.name || slug || 'Sitio web');
+      downloadHtmlFile(`web-final-${(slug || 'landing').replace(/[^a-z0-9-_]+/gi, '-')}.html`, html);
+      setExportingHtml(false);
+    }, 250);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [exportingHtml, business?.name, slug]);
 
   const handlePresetFileUpload = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -266,6 +291,10 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => setExportingHtml(true)} disabled={exportingHtml} className="gap-1.5">
+            {exportingHtml ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+            {exportingHtml ? 'Generando...' : 'Descargar web final'}
+          </Button>
           {slug && (
             <Button variant="outline" size="sm" asChild>
               {/* El negocio "bioweblink" es la web madre del producto: vive en
@@ -277,6 +306,13 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
           )}
         </div>
       </div>
+
+      {exportingHtml && createPortal(
+        <div ref={exportContainerRef} aria-hidden="true" style={{ position: 'fixed', left: '-10000px', top: 0, width: '1280px', pointerEvents: 'none' }}>
+          <PreviewPanel sections={sections} theme={theme} template={template} slug={slug} logoUrl={logoUrl} visibleSections={visibleSections} />
+        </div>,
+        document.body,
+      )}
 
       {activeTab === 'formulario_ia' ? (
         <ClientFormPage
@@ -437,6 +473,10 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                     <Button variant="outline" onClick={handleDownloadJson} className="w-full gap-1.5">
                       <Download className="h-4 w-4" />
                       Descargar JSON actual
+                    </Button>
+                    <Button variant="outline" onClick={() => setExportingHtml(true)} disabled={exportingHtml} className="w-full gap-1.5">
+                      {exportingHtml ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+                      {exportingHtml ? 'Generando web final...' : 'Descargar web final (HTML)'}
                     </Button>
                     {(demoLoading || demoState) && (
                       <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-foreground/70">
