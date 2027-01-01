@@ -46,7 +46,7 @@ export function useImageUpload({
 
   const handleFileChange = useCallback(async (
     e: React.ChangeEvent<HTMLInputElement>,
-    onSuccess: (url: string) => void,
+    onSuccess: (url: string) => void | Promise<void>,
     onError?: (msg: string) => void,
   ) => {
     const file = e.target.files?.[0];
@@ -56,7 +56,7 @@ export function useImageUpload({
     setUploading(true);
     try {
       const url = await uploadFile(file);
-      onSuccess(url);
+      await onSuccess(url);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Error al subir la imagen';
       setUploadError(msg);

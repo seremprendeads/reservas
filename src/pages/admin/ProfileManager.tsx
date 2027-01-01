@@ -100,6 +100,7 @@ export function ProfileManager({
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [removingAvatar, setRemovingAvatar] = useState(false);
   const [backingUp, setBackingUp] = useState(false);
   const [backupError, setBackupError] = useState('');
   const [restoreError, setRestoreError] = useState('');
@@ -120,18 +121,40 @@ export function ProfileManager({
   const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     setError('');
     handleFileChange(e, async (publicUrl) => {
-      const { error: saveError } = await authInvoke('admin-update-profile', {
+      const { data, error: saveError } = await authInvoke('admin-update-profile', {
         avatar_url: publicUrl,
       });
-      if (saveError) throw new Error(saveError.message || 'Error al guardar avatar');
+      if (saveError || data?.success === false) {
+        const message = data?.error
+          || (saveError ? await describeFunctionError(saveError, 'Error al guardar logo') : 'Error al guardar logo');
+        throw new Error(message);
+      }
       onAvatarChange(publicUrl);
-      showSuccess('Imagen de perfil actualizada');
+      onRefresh();
+      showSuccess('Logo actualizado en todo el sitio');
     }, (msg) => setError(msg));
   };
 
-  const removeAvatar = () => {
-    onAvatarChange('');
-    showSuccess('Imagen de perfil eliminada');
+  const removeAvatar = async () => {
+    setError('');
+    setRemovingAvatar(true);
+    try {
+      const { data, error: saveError } = await authInvoke('admin-update-profile', {
+        avatar_url: '',
+      });
+      if (saveError || data?.success === false) {
+        setError(data?.error
+          || (saveError ? await describeFunctionError(saveError, 'Error al eliminar logo') : 'Error al eliminar logo'));
+        return;
+      }
+      onAvatarChange('');
+      onRefresh();
+      showSuccess('Logo eliminado de todo el sitio');
+    } catch (err) {
+      setError(await describeFunctionError(err, 'Error al eliminar logo'));
+    } finally {
+      setRemovingAvatar(false);
+    }
   };
 
   const handleDownloadBackup = async () => {
@@ -351,20 +374,20 @@ export function ProfileManager({
               </div>
               <div className="text-center">
                 <p className="text-sm font-medium">{name || 'Admin'}</p>
-                <p className="text-xs text-muted-foreground">200×200px recomendado · Máx 2MB</p>
+                <p className="text-xs text-muted-foreground">Se usa como logo en página, bio, tienda y panel · 200×200px · Máx 2MB</p>
               </div>
               <div className="flex gap-3">
                 <Button
                   onClick={() => fileInputRef.current?.click()}
-                  disabled={uploading}
+                  disabled={uploading || removingAvatar}
                   variant="outline"
                   size="sm"
                 >
-                  {uploading ? 'Subiendo...' : avatarUrl ? 'Cambiar foto' : 'Subir foto'}
+                  {uploading ? 'Subiendo...' : avatarUrl ? 'Cambiar logo' : 'Subir logo'}
                 </Button>
                 {avatarUrl && (
-                  <Button onClick={removeAvatar} variant="ghost" size="sm" className="text-destructive">
-                    Eliminar
+                  <Button onClick={removeAvatar} disabled={uploading || removingAvatar} variant="ghost" size="sm" className="text-destructive">
+                    {removingAvatar ? 'Eliminando...' : 'Eliminar'}
                   </Button>
                 )}
               </div>

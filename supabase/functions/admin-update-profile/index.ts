@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { authenticateToken, createServiceClient, jsonSuccess, jsonError, jsonUnauthorized, jsonAccessDenied, checkBusinessAccess, checkBioAccess, corsHeaders } from "../_shared/auth.ts";
+import { normalizeBrandLogoUrl, syncBrandLogo } from "../_shared/brand-logo.ts";
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
@@ -60,8 +61,21 @@ Deno.serve(async (req: Request) => {
         updates.email = cleanNewEmail;
       }
 
+      let avatarUpdate: { next: string; previous: string } | null = null;
       if (avatar_url !== undefined && avatar_url !== null) {
-        updates.avatar_url = avatar_url;
+        const normalized = normalizeBrandLogoUrl(avatar_url);
+        if (!normalized.ok) return jsonError(normalized.error, 400);
+        const { data: currentAdmin, error: currentAdminError } = await supabase
+          .from("admin_users")
+          .select("avatar_url")
+          .eq("id", auth.admin.id)
+          .maybeSingle();
+        if (currentAdminError) throw currentAdminError;
+        avatarUpdate = {
+          next: normalized.url,
+          previous: typeof currentAdmin?.avatar_url === "string" ? currentAdmin.avatar_url : "",
+        };
+        updates.avatar_url = normalized.url;
       }
 
       if (Object.keys(updates).length > 0) {
@@ -71,6 +85,10 @@ Deno.serve(async (req: Request) => {
           .eq("id", auth.admin.id);
 
         if (updateError) throw updateError;
+      }
+
+      if (avatarUpdate) {
+        await syncBrandLogo(supabase, auth.businessId, avatarUpdate.next, avatarUpdate.previous);
       }
     }
 
