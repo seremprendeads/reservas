@@ -165,8 +165,6 @@ export const DEFAULT_SECTIONS: LandingSections = {
     title: 'Tu banner',
     subtitle: 'Texto del banner',
     description: '',
-    button_text: '',
-    button_url: '',
     image_url: null,
     overlay_color: '#111827',
     overlay_opacity: 60,

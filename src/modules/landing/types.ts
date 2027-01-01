@@ -264,8 +264,6 @@ export interface LandingSections {
     title: string;
     subtitle: string;
     description: string;
-    button_text?: string;
-    button_url?: string;
     image_url: string | null;
     overlay_color: string;
     overlay_opacity: number;

@@ -133,6 +133,7 @@ Crear una landing profesional, coherente y lista para publicar. La página debe 
 9. No incluyas scripts, HTML, CSS, iframes ni código ejecutable dentro del JSON.
 10. No agregues campos de tracking, píxeles ni scripts personalizados.
 11. Respetá el diseño de cabecera elegido por el cliente y las secciones marcadas como "sí". No agregues secciones que marcó como "no".
+12. El banner promocional es decorativo: no incluyas botón ni enlace (`button_text` y `button_url` no existen para `banner`).
 
 ### REGLAS DE DISEÑO
 
@@ -234,7 +235,7 @@ Usá únicamente estas secciones. No inventes nombres de secciones ni campos fue
 - `secondary_services`: `title`, `subtitle`, `items` (`icon`, `image_url`, `title`, `description`), `background_image`, `background_fixed`, `background_position`, `background_overlay_color`, `background_overlay_opacity`
 - `why_choose_us`: `title`, `subtitle`, `items` (`icon`, `title`, `subtitle`, `text`), `background_image`, `background_fixed`, `background_position`, `background_overlay_color`, `background_overlay_opacity`
 - `gallery`: `title`, `subtitle`, `images` (`url`, `title`, `description`), `overlay_color`, `background_image`, `background_fixed`, `background_position`, `background_overlay_color`, `background_overlay_opacity`
-- `banner`: `title`, `subtitle`, `description`, `button_text`, `button_url`, `image_url`, `overlay_color`, `overlay_opacity`, `background_fixed`, `background_position`
+- `banner`: `title`, `subtitle`, `description`, `image_url`, `overlay_color`, `overlay_opacity`, `background_fixed`, `background_position` (banner decorativo, sin botón ni enlace)
 - `shop_invite`: `title`, `subtitle`, `description`, `button_text`, `image_url`, `overlay_color`, `overlay_opacity`, `background_position`
 - `testimonials`: `title`, `subtitle`, `items` (`name`, `text`, `rating`, `image_url`), `google_review_url`, `background_image`, `background_fixed`, `background_position`, `background_overlay_color`, `background_overlay_opacity`
 - `faq`: `title`, `subtitle`, `items` (`question`, `answer`), `background_image`, `background_fixed`, `background_position`, `background_overlay_color`, `background_overlay_opacity`

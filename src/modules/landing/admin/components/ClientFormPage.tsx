@@ -460,6 +460,7 @@ function buildFormText(form: FormState): string {
     lines.push(`  - ${option.label}: ${form.sections[option.key] ? 'sí' : 'no'}`);
   }
   lines.push('  - Pie de página: sí (siempre)');
+  lines.push('  - El banner promocional es decorativo: no lleva botón ni enlace.');
   if (form.sections.map) {
     lines.push(`- Mapa: ${value(form.mapInfo, 'dejar vacío para cargarlo desde el constructor')}`);
   }

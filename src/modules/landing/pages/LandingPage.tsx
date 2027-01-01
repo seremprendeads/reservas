@@ -496,7 +496,7 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
       )}
 
       {/* ─── BANNER ─── */}
-      {hasSection('banner') && (s.banner.title || s.banner.subtitle || s.banner.description || s.banner.button_text || s.banner.image_url) && (
+      {hasSection('banner') && (s.banner.title || s.banner.subtitle || s.banner.description || s.banner.image_url) && (
         <section className={`${bannerCustomClass ? `${bannerCustomClass} ` : ''}relative py-32 sm:py-40 px-5 sm:px-8 lg:px-12 overflow-hidden`}>
           <ParallaxImage imageUrl={s.banner.image_url} backgroundPosition={s.banner.background_position} enabled={(s.banner.background_fixed ?? parallaxEnabled)}>
             {!bannerCustomClass && (s.banner.image_url ? (
@@ -520,18 +520,6 @@ export function LandingPage({ initialData, isPreview, slug }: { initialData?: La
               <p style={{ ...bodyStyle, color: theme.banner_text_color || 'rgba(255,255,255,0.5)', fontSize: fontSize(theme.banner_text_size), ...textStyleExtras(theme, 'banner_text') }} className="text-base max-w-2xl mx-auto leading-relaxed mt-4">
                 {s.banner.description}
               </p>
-            )}
-            {s.banner.button_text && s.banner.button_url && (
-              <a
-                href={s.banner.button_url}
-                className={`inline-flex items-center gap-2 mt-8 px-8 py-4 text-sm font-black uppercase tracking-wider text-white transition-all duration-200 hover:scale-[1.03] hover:shadow-xl active:scale-[0.98] ${ts.buttonRadius}`}
-                style={{
-                  backgroundColor: theme.button_color || theme.primary_color,
-                  fontSize: fontSize(theme.shop_invite_button_size),
-                }}
-              >
-                {s.banner.button_text}
-              </a>
             )}
           </div>
         </section>
