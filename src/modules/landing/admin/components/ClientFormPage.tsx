@@ -523,6 +523,34 @@ function buildFormText(form: FormState): string {
   return lines.join('\n');
 }
 
+function buildCombinedPromptText(formText: string, promptText: string): string {
+  const formBody = formText
+    .replace(/^# DATOS DEL CLIENTE\s*/i, '')
+    .replace(/^Compartí este formulario junto con el prompt de BioWebLink para generar la plantilla JSON\.\s*/i, '')
+    .trim();
+
+  const dataStart = promptText.indexOf('### DATOS DEL CLIENTE');
+  const objectiveStart = promptText.indexOf('### OBJETIVO', dataStart);
+  const promptStart = promptText.indexOf('## PROMPT');
+  if (dataStart === -1 || objectiveStart === -1 || promptStart === -1) {
+    return `${formText}\n\n---\n\n${promptText}`;
+  }
+
+  const title = promptText
+    .split(/\r?\n/)
+    .map(line => line.replace(/^\uFEFF/, '').trim())
+    .find(line => line.startsWith('# ')) || '';
+  const promptHead = promptText.slice(promptStart, dataStart).trim();
+  const promptRest = promptText.slice(objectiveStart).trim();
+
+  return [
+    title,
+    promptHead,
+    `### DATOS DEL CLIENTE\n\n${formBody}`,
+    promptRest,
+  ].filter(Boolean).join('\n\n');
+}
+
 function readLocalForm(storageKey: string, fallback: FormState): { form: FormState; hadSaved: boolean } {
   try {
     const raw = localStorage.getItem(storageKey);
@@ -727,16 +755,23 @@ export function ClientFormPage({ businessId, businessName, slug }: ClientFormPag
     setForm(prev => ({ ...prev, faqs: prev.faqs.filter((_, i) => i !== index) }));
   };
 
-  const handleDownload = () => {
-    const blob = new Blob([formText], { type: 'text/markdown;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `formulario-cliente-${(slug || 'landing').replace(/[^a-z0-9-_]+/gi, '-')}.md`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+  const handleDownload = async () => {
+    try {
+      const response = await fetch('/prompt-cliente-plantilla.md', { cache: 'force-cache' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const promptText = await response.text();
+      const blob = new Blob([buildCombinedPromptText(formText, promptText)], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `formulario-y-prompt-ia-${(slug || 'landing').replace(/[^a-z0-9-_]+/gi, '-')}.md`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch {
+      alert('No se pudo descargar el formulario.');
+    }
   };
 
   const inputClass = 'h-11 rounded-xl';
@@ -748,21 +783,12 @@ export function ClientFormPage({ businessId, businessName, slug }: ClientFormPag
           <FileText className="h-5 w-5 text-primary" />
           <h3 className="text-lg font-semibold font-display text-foreground">Formulario para generar la web con IA</h3>
         </div>
-        <p className="text-sm text-muted-foreground">
-          Completalo con tus datos, descargalo y compartilo con la IA junto con el prompt. Después pegá el JSON que te devuelva en Crear Plantilla.
-        </p>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <Button onClick={handleDownload} className="gap-1.5">
           <Download className="h-4 w-4" />
-          Descargar formulario completado
-        </Button>
-        <Button variant="outline" asChild className="gap-1.5">
-          <a href="/prompt-cliente-plantilla.md" download="prompt-cliente-plantilla.md">
-            <FileText className="h-4 w-4" />
-            Descargar prompt para IA
-          </a>
+          Descargar formulario + prompt IA
         </Button>
         <span className={`text-xs transition-opacity ${savedNotice ? 'opacity-100' : 'opacity-0'} text-muted-foreground`}>
           Guardado automático
@@ -1413,14 +1439,14 @@ export function ClientFormPage({ businessId, businessName, slug }: ClientFormPag
       </Card>
 
       <div className="rounded-lg border border-border bg-muted/30 p-4">
-        <p className="text-sm font-medium text-foreground mb-2">Vista previa de lo que se descarga</p>
+        <p className="text-sm font-medium text-foreground mb-2">Vista previa del formulario</p>
         <pre className="max-h-72 overflow-auto whitespace-pre-wrap text-xs font-mono text-foreground/80">{formText}</pre>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-2">
         <Button onClick={handleDownload} className="gap-1.5">
           <Download className="h-4 w-4" />
-          Descargar formulario completado
+          Descargar formulario + prompt IA
         </Button>
       </div>
     </div>

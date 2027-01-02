@@ -473,29 +473,10 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                         Pegá solo el JSON con <code className="text-xs bg-muted px-1 py-0.5 rounded">template</code>, <code className="text-xs bg-muted px-1 py-0.5 rounded">sections</code>, <code className="text-xs bg-muted px-1 py-0.5 rounded">theme</code>, <code className="text-xs bg-muted px-1 py-0.5 rounded">visible_sections</code> y, si viene completo, el bloque <code className="text-xs bg-muted px-1 py-0.5 rounded">demo</code> (branding, Bio, galería de 6 y 3 productos). Se aplica únicamente a este negocio.
                       </p>
                     </div>
-                    <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 space-y-3">
-                      <div className="flex items-start gap-3">
-                        <FileText className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                        <div className="space-y-1">
-                          <h4 className="text-sm font-medium text-foreground">¿No tenés el JSON listo?</h4>
-                          <p className="text-xs text-foreground/60">
-                            Completá el formulario, descargalo y compartilo con la IA junto con el prompt. Después pegá acá el JSON que te devuelva y aplicalo.
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <Button size="sm" onClick={() => setActiveTab('formulario_ia')} className="w-full gap-1.5">
-                          <FileText className="h-4 w-4" />
-                          Completar formulario con IA
-                        </Button>
-                        <Button variant="outline" size="sm" asChild className="w-full gap-1.5">
-                          <a href="/prompt-cliente-plantilla.md" download="prompt-cliente-plantilla.md">
-                            <FileText className="h-4 w-4" />
-                            Descargar prompt para IA
-                          </a>
-                        </Button>
-                      </div>
-                    </div>
+                    <Button size="sm" onClick={() => setActiveTab('formulario_ia')} className="w-full gap-1.5">
+                      <FileText className="h-4 w-4" />
+                      Completar formulario con IA
+                    </Button>
                     <div>
                       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-2">
                         <label htmlFor="preset-json-textarea" className="text-sm font-medium text-foreground">JSON de plantilla</label>
