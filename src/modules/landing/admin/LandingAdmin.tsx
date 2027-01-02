@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { Eye, Save, Loader2, Globe, Download, FileJson, FileText, Upload } from 'lucide-react';
+import { Eye, Save, Loader2, Globe, Download, FileJson, FileText, Upload, RotateCcw } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { Card, CardContent } from '../../../components/ui/card';
 import type { Business } from '../../../lib/supabase';
@@ -30,6 +30,7 @@ import { MaintenanceTab } from './tabs/MaintenanceTab';
 import { ShopInviteTab } from './tabs/ShopInviteTab';
 import { SeoMarketingTab } from './tabs/SeoMarketingTab';
 import { AdvancedTab } from './tabs/AdvancedTab';
+import { HERO_TEMPLATE_LABELS, migrateHeroData, type HeroData, type HeroTemplate } from '../sections/hero/types';
 import { parseLandingTemplateJson } from '../lib/template-security';
 import { parseDemoTemplateJson, validateTemplateBackgrounds, type DemoBlock } from '../lib/demo-template-security';
 import { ClientFormPage } from './components/ClientFormPage';
@@ -66,6 +67,23 @@ function saveHeroBaseline(businessId: string, hero: LandingSections['hero']) {
   }
 }
 
+function stableStringify(value: unknown): string {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? 'undefined';
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
+  const obj = value as Record<string, unknown>;
+  return `{${Object.keys(obj)
+    .filter(key => obj[key] !== undefined)
+    .sort()
+    .map(key => `${JSON.stringify(key)}:${stableStringify(obj[key])}`)
+    .join(',')}}`;
+}
+
+function getHeroData(sections: LandingSections): HeroData {
+  const h = sections.hero as Record<string, unknown>;
+  if (h.hero_template) return h as unknown as HeroData;
+  return migrateHeroData(h);
+}
+
 export function LandingAdmin({ business, activeTab: externalActiveTab, setActiveTab: externalSetActiveTab }: Props) {
   const {
     landing, sections, theme, template, visibleSections, logoUrl, slug,
@@ -95,6 +113,14 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
   const presetFileInputRef = useRef<HTMLInputElement | null>(null);
   const activeTab = externalActiveTab !== undefined ? externalActiveTab : localActiveTab;
   const setActiveTab = externalSetActiveTab ?? setLocalActiveTab;
+  const heroData = getHeroData(sections);
+  const originalTemplate = originalHero?.hero_template as HeroTemplate | undefined;
+  const originalTemplateLabel = originalTemplate && originalTemplate in HERO_TEMPLATE_LABELS
+    ? HERO_TEMPLATE_LABELS[originalTemplate]
+    : '';
+  const hasOriginalHeroChanges = Boolean(
+    originalHero && stableStringify(heroData) !== stableStringify(originalHero),
+  );
 
   useEffect(() => {
     if (activeTab !== 'cta') return;
@@ -436,8 +462,6 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                     uploadingImage={uploadingImage}
                     theme={theme}
                     updateTheme={updateTheme}
-                    originalHero={originalHero}
-                    onRestoreOriginal={originalHero ? () => updateSection('hero', originalHero) : undefined}
                   />
                 )}
                 {activeTab === 'about' && (
@@ -511,9 +535,35 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                         <h3 className="text-base font-medium text-foreground">Crear Plantilla</h3>
                       </div>
                       <p className="text-sm text-foreground/60">
+                        Usala para comenzar una landing desde cero o para resetearla y que todo vuelva a los estilos y branding originales de la plantilla.
+                      </p>
+                      <p className="text-sm text-foreground/60 mt-2">
                         Pegá solo el JSON con <code className="text-xs bg-muted px-1 py-0.5 rounded">template</code>, <code className="text-xs bg-muted px-1 py-0.5 rounded">sections</code>, <code className="text-xs bg-muted px-1 py-0.5 rounded">theme</code>, <code className="text-xs bg-muted px-1 py-0.5 rounded">visible_sections</code> y, si viene completo, el bloque <code className="text-xs bg-muted px-1 py-0.5 rounded">demo</code> (branding, Bio, galería de 6 y 3 productos). Se aplica únicamente a este negocio.
                       </p>
                     </div>
+                    {hasOriginalHeroChanges && originalHero && (
+                      <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 space-y-3">
+                        <div className="space-y-1">
+                          <p className="text-sm font-medium text-foreground">Volver a la cabecera original</p>
+                          <p className="text-xs text-muted-foreground">
+                            {originalTemplateLabel
+                              ? `La cabecera original traía el estilo "${originalTemplateLabel}".`
+                              : 'La cabecera original traía otra configuración.'}
+                            {' '}Podés restaurar el estilo y el contenido original de la cabecera.
+                          </p>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => updateSection('hero', originalHero)}
+                          className="w-full gap-1.5"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                          Volver al original
+                        </Button>
+                      </div>
+                    )}
                     <Button size="sm" onClick={() => setActiveTab('formulario_ia')} className="w-full gap-1.5">
                       <FileText className="h-4 w-4" />
                       Crear Plantilla con Formulario archivo .json
