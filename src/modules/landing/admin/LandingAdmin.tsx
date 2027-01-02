@@ -4,6 +4,7 @@ import { Eye, Save, Loader2, Globe, Download, FileJson, FileText, Upload } from 
 import { Button } from '../../../components/ui/button';
 import { Card, CardContent } from '../../../components/ui/card';
 import type { Business } from '../../../lib/supabase';
+import type { LandingSections } from '../types';
 import { ADMIN_TABS, type AdminTab } from './lib/constants';
 import { useLandingCrud } from './hooks/useLandingCrud';
 import { useLandingUpload } from './hooks/useLandingUpload';
@@ -42,6 +43,29 @@ interface Props {
   setActiveTab?: (tab: AdminTab | null) => void;
 }
 
+const HERO_BASELINE_PREFIX = 'landing-hero-original:';
+
+function readHeroBaseline(businessId: string): LandingSections['hero'] | null {
+  try {
+    const raw = localStorage.getItem(`${HERO_BASELINE_PREFIX}${businessId}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    if (typeof (parsed as { hero_template?: unknown }).hero_template !== 'string') return null;
+    return parsed as LandingSections['hero'];
+  } catch {
+    return null;
+  }
+}
+
+function saveHeroBaseline(businessId: string, hero: LandingSections['hero']) {
+  try {
+    localStorage.setItem(`${HERO_BASELINE_PREFIX}${businessId}`, JSON.stringify(hero));
+  } catch {
+    // Sin acceso a localStorage: el botón seguirá funcionando en esta sesión.
+  }
+}
+
 export function LandingAdmin({ business, activeTab: externalActiveTab, setActiveTab: externalSetActiveTab }: Props) {
   const {
     landing, sections, theme, template, visibleSections, logoUrl, slug,
@@ -64,6 +88,7 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
 
   const [localActiveTab, setLocalActiveTab] = useState<AdminTab | null>(null);
   const [appliedDemo, setAppliedDemo] = useState<DemoBlock | null>(null);
+  const [originalHero, setOriginalHero] = useState<LandingSections['hero'] | null>(null);
   const [presetFileName, setPresetFileName] = useState('');
   const [exportingHtml, setExportingHtml] = useState(false);
   const exportContainerRef = useRef<HTMLDivElement | null>(null);
@@ -83,6 +108,16 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
   useEffect(() => {
     if (business?.id) refreshDemoState();
   }, [business?.id, refreshDemoState]);
+
+  useEffect(() => {
+    setOriginalHero(business?.id ? readHeroBaseline(business.id) : null);
+  }, [business?.id]);
+
+  useEffect(() => {
+    if (!business?.id || !landing || landing.business_id !== business.id || originalHero) return;
+    const hero = landing.sections?.hero;
+    if (hero) setOriginalHero(hero);
+  }, [business?.id, landing, originalHero]);
 
   useEffect(() => {
     if (!exportingHtml) return;
@@ -174,6 +209,11 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
       }
 
       setAppliedDemo(demoResult.demo);
+      const templateHero = result.value.sections?.hero;
+      if (templateHero) {
+        setOriginalHero(templateHero);
+        saveHeroBaseline(business.id, templateHero);
+      }
       clearBrandingCache();
       await reloadLanding();
       if (ta) ta.value = '';
@@ -200,6 +240,11 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
     setAppliedDemo(null);
     if (result.value.template) setTemplate(result.value.template);
     if (result.value.sections) setSections(result.value.sections);
+    const templateHero = result.value.sections?.hero;
+    if (business?.id && templateHero) {
+      setOriginalHero(templateHero);
+      saveHeroBaseline(business.id, templateHero);
+    }
     if (result.value.theme) setTheme(result.value.theme);
     if (result.value.visible_sections) setVisibleSections(result.value.visible_sections);
     const templateLogo = result.value.sections?.header?.logo_image_url || '';
@@ -344,7 +389,16 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                   />
                 )}
                 {activeTab === 'hero' && (
-                  <HeroTab sections={sections} updateSection={updateSection} triggerUpload={triggerUpload} uploadingImage={uploadingImage} theme={theme} updateTheme={updateTheme} />
+                  <HeroTab
+                    sections={sections}
+                    updateSection={updateSection}
+                    triggerUpload={triggerUpload}
+                    uploadingImage={uploadingImage}
+                    theme={theme}
+                    updateTheme={updateTheme}
+                    originalHero={originalHero}
+                    onRestoreOriginal={originalHero ? () => updateSection('hero', originalHero) : undefined}
+                  />
                 )}
                 {activeTab === 'about' && (
                   <AboutTab sections={sections} updateSection={updateSection} triggerUpload={triggerUpload} uploadingImage={uploadingImage} theme={theme} updateTheme={updateTheme} />
