@@ -33,6 +33,8 @@ import { AdvancedTab } from './tabs/AdvancedTab';
 import { parseLandingTemplateJson } from '../lib/template-security';
 import { parseDemoTemplateJson, validateTemplateBackgrounds, type DemoBlock } from '../lib/demo-template-security';
 import { ClientFormPage } from './components/ClientFormPage';
+import { SpaDemoTemplatePicker } from './components/SpaDemoTemplatePicker';
+import type { SpaDemoTemplate } from './lib/spa-demo-templates';
 import { useDemoTemplate } from './hooks/useDemoTemplate';
 
 interface Props {
@@ -88,6 +90,7 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
   const [appliedDemo, setAppliedDemo] = useState<DemoBlock | null>(null);
   const [originalHero, setOriginalHero] = useState<LandingSections['hero'] | null>(null);
   const [presetFileName, setPresetFileName] = useState('');
+  const [applyingDemoTemplateId, setApplyingDemoTemplateId] = useState<string | null>(null);
   const presetFileInputRef = useRef<HTMLInputElement | null>(null);
   const activeTab = externalActiveTab !== undefined ? externalActiveTab : localActiveTab;
   const setActiveTab = externalSetActiveTab ?? setLocalActiveTab;
@@ -145,9 +148,7 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
     setActiveTab(null);
   };
 
-  const handleApplyTemplate = async () => {
-    const ta = document.getElementById('preset-json-textarea') as HTMLTextAreaElement | null;
-    const text = ta?.value || '';
+  const applyTemplateText = async (text: string, options?: { clearTextarea?: boolean }) => {
     const result = parseLandingTemplateJson(text);
     if (!result.ok) { alert(result.error); return; }
 
@@ -173,6 +174,13 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
       ? `\n\nAvisos de seguridad:\n${result.warnings.slice(0, 6).join('\n')}${result.warnings.length > 6 ? '\n…' : ''}`
       : '';
 
+    const clearForm = () => {
+      if (options?.clearTextarea === false) return;
+      const ta = document.getElementById('preset-json-textarea') as HTMLTextAreaElement | null;
+      if (ta) ta.value = '';
+      setPresetFileName('');
+    };
+
     if (demoResult.demo) {
       if (!business?.id) { alert('No hay un negocio activo.'); return; }
 
@@ -191,8 +199,7 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
       }
       clearBrandingCache();
       await reloadLanding();
-      if (ta) ta.value = '';
-      setPresetFileName('');
+      clearForm();
       alert(
         `Plantilla demo aplicada: la landing quedó publicada y se actualizaron branding, Bio, productos demo y planes.${warningText}`,
       );
@@ -240,8 +247,36 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
     const backgroundText = backgroundsApplied ? '\n\nFondos de Reservas y Bio actualizados.' : '';
 
     alert(`Plantilla aplicada correctamente. Guardá desde el constructor.${syncText}${backgroundText}${warningText}`);
-    if (ta) ta.value = '';
-    setPresetFileName('');
+    clearForm();
+  };
+
+  const handleApplyTemplate = async () => {
+    const ta = document.getElementById('preset-json-textarea') as HTMLTextAreaElement | null;
+    await applyTemplateText(ta?.value || '');
+  };
+
+  const handleApplyPresetTemplate = async (preset: SpaDemoTemplate) => {
+    if (!business?.id) {
+      alert('No hay un negocio activo.');
+      return;
+    }
+    if (demoApplying || applyingDemoTemplateId) return;
+
+    setApplyingDemoTemplateId(preset.id);
+    try {
+      let text = '';
+      try {
+        const response = await fetch(preset.templateUrl, { cache: 'force-cache' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        text = await response.text();
+      } catch {
+        alert('No se pudo cargar la plantilla demo. Intentá nuevamente.');
+        return;
+      }
+      await applyTemplateText(text, { clearTextarea: false });
+    } finally {
+      setApplyingDemoTemplateId(null);
+    }
   };
 
   const handleDownloadJson = () => {
@@ -423,6 +458,12 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                 )}
                 {activeTab === 'preset_json' && (
                   <div className="space-y-6">
+                    <SpaDemoTemplatePicker
+                      applyingId={applyingDemoTemplateId}
+                      disabled={demoApplying || applyingDemoTemplateId !== null}
+                      onApply={handleApplyPresetTemplate}
+                    />
+                    <div className="h-px bg-border" />
                     <div>
                       <div className="flex items-center gap-2 mb-2">
                         <FileJson className="h-5 w-5 text-primary" />

@@ -1,0 +1,765 @@
+{
+    "template":  "creative",
+    "sections":  {
+                     "header":  {
+                                    "menu_items":  [
+                                                       {
+                                                           "href":  "#inicio",
+                                                           "label":  "Inicio"
+                                                       },
+                                                       {
+                                                           "href":  "#nosotros",
+                                                           "label":  "Nosotros"
+                                                       },
+                                                       {
+                                                           "href":  "#servicios",
+                                                           "label":  "Servicios"
+                                                       },
+                                                       {
+                                                           "href":  "#planes",
+                                                           "label":  "Planes"
+                                                       },
+                                                       {
+                                                           "href":  "#galeria",
+                                                           "label":  "Galería"
+                                                       },
+                                                       {
+                                                           "href":  "#contacto",
+                                                           "label":  "Contacto"
+                                                       }
+                                                   ],
+                                    "cta_text":  "Reservar turno",
+                                    "logo_title":  "Spa de Belleza Uñas",
+                                    "logo_description":  "Spa y centro de belleza",
+                                    "logo_image_url":  null,
+                                    "logo_shape":  "circle",
+                                    "custom_class":  "",
+                                    "logo_size":  100
+                                },
+                     "hero":  {
+                                  "title":  "Spa y Centro de Belleza",
+                                  "cta_text":  "Reservar Turno",
+                                  "logo_url":  null,
+                                  "subtitle":  "Descubrí tu mejor versión",
+                                  "image_url":  null,
+                                  "video_url":  "https://youtu.be/Ja2zgnNSOnI?si=1nPwM6WzhC2rwO5t",
+                                  "logo_shape":  "square",
+                                  "title_size":  null,
+                                  "cover_image":  null,
+                                  "description":  "Tratamientos faciales, corporales, masajes relajantes y cuidado estético personalizado en San Martín.",
+                                  "custom_class":  "",
+                                  "logo_caption":  "BIENVENIDA",
+                                  "hero_template":  "video",
+                                  "subtitle_size":  null,
+                                  "overlay_opacity":  85,
+                                  "background_color":  "#FCF8F6",
+                                  "background_image":  "https://images.unsplash.com/photo-1652869122540-65ca34c3095f?q=80\u0026w=871\u0026auto=format\u0026fit=crop\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                  "description_size":  null,
+                                  "logo_caption_size":  null,
+                                  "cta_secondary_text":  "Conocer más",
+                                  "primary_button_url":  "#contacto",
+                                  "primary_button_text":  "Reservar turno",
+                                  "secondary_button_url":  "#servicios",
+                                  "secondary_button_text":  "Ver servicios",
+                                  "presentation_image_url":  null,
+                                  "background_gradient_angle":  90,
+                                  "background_gradient_enabled":  false,
+                                  "background_gradient_to_color":  "",
+                                  "background_gradient_mid_color":  "",
+                                  "background_gradient_from_color":  "",
+                                  "logo_caption_weight":  "700",
+                                  "title_color":  "#5C2435",
+                                  "description_color":  "#2A171C",
+                                  "subtitle_color":  "#2A171C",
+                                  "logo_caption_color":  "#8A3A4F"
+                              },
+                     "about":  {
+                                   "title":  "Un espacio pensado para vos",
+                                   "subtitle":  "Nosotros",
+                                   "description":  "Somos un spa y centro de belleza donde cada detalle está pensado para que puedas frenar, relajarte y sentirte bien. Combinamos tratamientos faciales y corporales, masajes y cuidado de uñas en un ambiente cálido, con atención adaptada a lo que tu piel y tu cuerpo necesitan.",
+                                   "image_url":  "https://images.unsplash.com/photo-1690749138086-7422f71dc159?q=80\u0026w=327\u0026auto=format\u0026fit=crop\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                   "alignment":  "left",
+                                   "image_position":  "right",
+                                   "custom_class":  "bg-cuadricula"
+                               },
+                     "about_text":  {
+                                        "title":  "Bienestar que se siente",
+                                        "subtitle":  "Nuestra filosofía",
+                                        "text":  "Creemos que cuidarte no es un lujo, sino una pausa necesaria. Por eso te escuchamos, te asesoramos y preparamos cada sesión a tu medida, para que salgas renovada y con ganas de volver.",
+                                        "alignment":  "center",
+                                        "image_url":  null,
+                                        "image_position":  "left",
+                                        "custom_class":  "",
+                                        "background_image":  "https://images.unsplash.com/photo-1652869122540-65ca34c3095f?q=80\u0026w=871\u0026auto=format\u0026fit=crop\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                        "background_overlay_color":  "#FCF8F6",
+                                        "background_overlay_opacity":  80
+                                    },
+                     "main_service":  {
+                                          "icon":  "Sparkles",
+                                          "title":  "Spa de Manos y Pies",
+                                          "subtitle":  "Nuestro servicio destacado",
+                                          "description":  "Una experiencia completa con exfoliación, hidratación, masaje y tratamiento de uñas. Ideal para mimarte durante la semana o prepararte para una ocasión especial.",
+                                          "image_url":  "https://plus.unsplash.com/premium_photo-1661290231745-15f1ed6fea88?q=80\u0026w=870\u0026auto=format\u0026fit=crop\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                          "custom_class":  "bg-cuadricula"
+                                      },
+                     "secondary_services":  {
+                                                "title":  "Servicios y tratamientos",
+                                                "subtitle":  "Elegí cómo querés cuidarte hoy",
+                                                "items":  [
+                                                              {
+                                                                  "icon":  "Sparkles",
+                                                                  "title":  "Limpieza Facial Profunda",
+                                                                  "image_url":  "https://plus.unsplash.com/premium_photo-1682089206277-7656ff7b58ce?q=80\u0026w=870\u0026auto=format\u0026fit=crop\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                                  "description":  "Elimina impurezas, células muertas y exceso de grasa para una piel fresca y luminosa."
+                                                              },
+                                                              {
+                                                                  "icon":  "Heart",
+                                                                  "title":  "Masajes Relajantes",
+                                                                  "image_url":  "https://plus.unsplash.com/premium_photo-1680348266819-fb2c8298382e?q=80\u0026w=870\u0026auto=format\u0026fit=crop\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                                  "description":  "Sesión para liberar tensiones, reducir el estrés y disfrutar de un momento de relajación."
+                                                              },
+                                                              {
+                                                                  "icon":  "Droplets",
+                                                                  "title":  "Hidratación Facial",
+                                                                  "image_url":  "https://images.unsplash.com/photo-1663229050118-1322c66a94bc?q=80\u0026w=387\u0026auto=format\u0026fit=crop\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                                  "description":  "Tratamiento nutritivo que devuelve suavidad, elasticidad y luminosidad a la piel."
+                                                              },
+                                                              {
+                                                                  "icon":  "Leaf",
+                                                                  "title":  "Exfoliación Corporal",
+                                                                  "image_url":  "https://images.unsplash.com/photo-1693776529571-552dbcf49d2e?q=80\u0026w=905\u0026auto=format\u0026fit=crop\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                                  "description":  "Renueva la piel eliminando células muertas y mejorando su textura y suavidad."
+                                                              },
+                                                              {
+                                                                  "icon":  "Gem",
+                                                                  "title":  "Tratamiento Antiage",
+                                                                  "image_url":  "https://images.unsplash.com/photo-1761718210089-ba3bb5ccb54f?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                                  "description":  "Cuidado facial personalizado para mejorar la apariencia de líneas de expresión y revitalizar la piel."
+                                                              },
+                                                              {
+                                                                  "icon":  "Star",
+                                                                  "title":  "Spa de Manos y Pies",
+                                                                  "image_url":  "https://plus.unsplash.com/premium_photo-1770613315294-c4a79b458f48?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                                  "description":  "Experiencia de belleza y cuidado con hidratación, exfoliación y tratamiento de uñas."
+                                                              }
+                                                          ],
+                                                "custom_class":  "bg-puntos"
+                                            },
+                     "why_choose_us":  {
+                                           "title":  "¿Por qué elegirnos?",
+                                           "subtitle":  "Cuidado en cada detalle",
+                                           "items":  [
+                                                         {
+                                                             "icon":  "Heart",
+                                                             "text":  "Tratamientos adaptados a cada necesidad.",
+                                                             "title":  "Atención personalizada",
+                                                             "subtitle":  "A tu medida"
+                                                         },
+                                                         {
+                                                             "icon":  "Award",
+                                                             "text":  "Seleccionamos productos adecuados para cada tipo de piel.",
+                                                             "title":  "Productos de primera calidad",
+                                                             "subtitle":  "Cuidado de tu piel"
+                                                         },
+                                                         {
+                                                             "icon":  "Users",
+                                                             "text":  "Un equipo que te asesora y acompaña en cada sesión.",
+                                                             "title":  "Profesionales especializados",
+                                                             "subtitle":  "Estética y bienestar"
+                                                         },
+                                                         {
+                                                             "icon":  "Clock",
+                                                             "text":  "Elegí el horario que mejor te quede en un ambiente exclusivo para relajarte.",
+                                                             "title":  "Turnos flexibles",
+                                                             "subtitle":  "Sin demoras"
+                                                         }
+                                                     ],
+                                           "custom_class":  "bg-cuadricula"
+                                       },
+                     "gallery":  {
+                                     "title":  "Galería",
+                                     "subtitle":  "Inspirate con nuestro trabajo",
+                                     "images":  [
+                                                    {
+                                                        "url":  "https://images.unsplash.com/photo-1586973762963-9c610b87803d?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                        "title":  "Manicura",
+                                                        "description":  "Uñas prolijas con terminación delicada."
+                                                    },
+                                                    {
+                                                        "url":  "https://images.unsplash.com/photo-1572743686183-729b40b9230e?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                        "title":  "Diseño de uñas",
+                                                        "description":  "Estilos pensados para cada ocasión."
+                                                    },
+                                                    {
+                                                        "url":  "https://images.unsplash.com/photo-1610992015734-080387c1f66f?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                        "title":  "Esmaltado",
+                                                        "description":  "Color y brillo que duran."
+                                                    },
+                                                    {
+                                                        "url":  "https://images.unsplash.com/photo-1753285311550-154917dab783?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                        "title":  "Detalles",
+                                                        "description":  "Cuidado en cada terminación."
+                                                    },
+                                                    {
+                                                        "url":  "https://images.unsplash.com/photo-1610992015732-2449b76344bc?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                        "title":  "Nail art",
+                                                        "description":  "Diseños personalizados."
+                                                    },
+                                                    {
+                                                        "url":  "https://images.unsplash.com/photo-1663229050118-1322c66a94bc?q=80\u0026w=387\u0026auto=format\u0026fit=crop\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                        "title":  "Bienestar",
+                                                        "description":  "Tu momento de relax."
+                                                    }
+                                                ],
+                                     "overlay_color":  "#fff5ff",
+                                     "custom_class":  "bg-puntos"
+                                 },
+                     "banner":  {
+                                    "title":  "Regalá un momento de relax",
+                                    "subtitle":  "Experiencias de spa para regalar",
+                                    "description":  "Sorprendé a alguien especial con uno de nuestros planes de belleza y bienestar.",
+                                    "image_url":  "https://images.unsplash.com/photo-1652869122540-65ca34c3095f?q=80\u0026w=871\u0026auto=format\u0026fit=crop\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                    "overlay_color":  "#FCF8F6",
+                                    "overlay_opacity":  80,
+                                    "custom_class":  "",
+                                    "button_url":  "#planes",
+                                    "button_text":  "Ver planes"
+                                },
+                     "shop_invite":  {
+                                         "title":  "Llevá el spa a tu casa",
+                                         "subtitle":  "Nuestra tienda",
+                                         "description":  "Productos para prolongar los resultados y cuidar tu piel, manos y uñas todos los días.",
+                                         "button_text":  "Visitar tienda",
+                                         "image_url":  "https://images.unsplash.com/photo-1631212170440-cba3bdf708cf?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                         "overlay_color":  "#FCF8F6",
+                                         "overlay_opacity":  60,
+                                         "custom_class":  ""
+                                     },
+                     "testimonials":  {
+                                          "title":  "Lo que dicen nuestras clientas",
+                                          "subtitle":  "Experiencias reales de bienestar",
+                                          "items":  [
+                                                        {
+                                                            "name":  "María González",
+                                                            "text":  "Una experiencia muy linda. El lugar es cálido, la atención excelente y los tratamientos realmente relajantes. ¡Volveré pronto!",
+                                                            "rating":  4,
+                                                            "image_url":  null
+                                                        },
+                                                        {
+                                                            "name":  "Carolina Fernández",
+                                                            "text":  "Me encantó la experiencia. La limpieza facial dejó mi piel hermosa y el masaje fue increíble. Excelente atención y ambiente.",
+                                                            "rating":  5,
+                                                            "image_url":  null
+                                                        },
+                                                        {
+                                                            "name":  "Lucía Martínez",
+                                                            "text":  "¡Superó todas mis expectativas! Un espacio hermoso, profesionales muy atentos y tratamientos de primera calidad. ¡Mi lugar favorito para desconectarme!",
+                                                            "rating":  5,
+                                                            "image_url":  null
+                                                        }
+                                                    ],
+                                          "google_review_url":  null,
+                                          "custom_class":  "bg-puntos"
+                                      },
+                     "faq":  {
+                                 "title":  "Preguntas frecuentes",
+                                 "subtitle":  "Todo lo que necesitás saber",
+                                 "items":  [
+                                               {
+                                                   "answer":  "Sí, recomendamos reservar con anticipación para garantizar tu lugar y brindarte una atención personalizada.",
+                                                   "question":  "¿Necesito reservar turno para realizar un tratamiento?"
+                                               },
+                                               {
+                                                   "answer":  "La duración depende del tratamiento elegido. Generalmente, las sesiones duran entre 30 y 90 minutos.",
+                                                   "question":  "¿Cuánto dura cada sesión?"
+                                               },
+                                               {
+                                                   "answer":  "¡Por supuesto! Contamos con planes y paquetes especiales para que disfrutes de varias experiencias de belleza y bienestar.",
+                                                   "question":  "¿Puedo combinar varios tratamientos?"
+                                               },
+                                               {
+                                                   "answer":  "Trabajamos con productos seleccionados de calidad, adecuados para cada tipo de piel y tratamiento.",
+                                                   "question":  "¿Qué productos utilizan?"
+                                               },
+                                               {
+                                                   "answer":  "¡Sí! Podés regalar nuestros tratamientos y paquetes para sorprender a alguien con un momento de relajación y cuidado personal.",
+                                                   "question":  "¿Puedo regalar una experiencia de spa?"
+                                               }
+                                           ],
+                                 "custom_class":  "bg-cuadricula"
+                             },
+                     "cta":  {
+                                 "title":  "Reservá tu momento",
+                                 "description":  "Elegí tu tratamiento y regalate el cuidado que merecés.",
+                                 "button_text":  "Reservar turno",
+                                 "button_action":  "booking",
+                                 "image_url":  "https://images.unsplash.com/photo-1652869122540-65ca34c3095f?q=80\u0026w=871\u0026auto=format\u0026fit=crop\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                 "overlay_color":  "#FCF8F6",
+                                 "overlay_opacity":  80,
+                                 "custom_class":  ""
+                             },
+                     "plans":  {
+                                   "title":  "Planes y paquetes",
+                                   "items":  [
+                                                 {
+                                                     "name":  "Plan Renovación Facial",
+                                                     "total":  "$32.000",
+                                                     "detail":  "Piel limpia, fresca e hidratada.",
+                                                     "bg_color":  "#FFFFFF",
+                                                     "features":  [
+                                                                      {
+                                                                          "icon":  "CheckCircle",
+                                                                          "text":  "Limpieza Facial Profunda",
+                                                                          "price":  ""
+                                                                      },
+                                                                      {
+                                                                          "icon":  "CheckCircle",
+                                                                          "text":  "Hidratación Facial",
+                                                                          "price":  ""
+                                                                      }
+                                                                  ],
+                                                     "image_url":  "https://images.unsplash.com/photo-1761718210089-ba3bb5ccb54f?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                     "text_color":  "#2A171C",
+                                                     "button_text":  "Reservar plan",
+                                                     "button_color":  "#8A3A4F"
+                                                 },
+                                                 {
+                                                     "name":  "Plan Relax Total",
+                                                     "total":  "$45.000",
+                                                     "detail":  "Una pausa completa para cuerpo, manos y pies.",
+                                                     "bg_color":  "#FFFFFF",
+                                                     "features":  [
+                                                                      {
+                                                                          "icon":  "CheckCircle",
+                                                                          "text":  "Masajes Relajantes",
+                                                                          "price":  ""
+                                                                      },
+                                                                      {
+                                                                          "icon":  "CheckCircle",
+                                                                          "text":  "Exfoliación Corporal",
+                                                                          "price":  ""
+                                                                      },
+                                                                      {
+                                                                          "icon":  "CheckCircle",
+                                                                          "text":  "Spa de Manos y Pies",
+                                                                          "price":  ""
+                                                                      }
+                                                                  ],
+                                                     "image_url":  "https://images.unsplash.com/photo-1745327883508-b6cd32e5dde5?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                     "text_color":  "#2A171C",
+                                                     "button_text":  "Reservar plan",
+                                                     "button_color":  "#8A3A4F"
+                                                 },
+                                                 {
+                                                     "name":  "Plan Belleza Premium",
+                                                     "total":  "$75.000",
+                                                     "detail":  "La experiencia más completa del spa.",
+                                                     "bg_color":  "#ffdaec",
+                                                     "features":  [
+                                                                      {
+                                                                          "icon":  "CheckCircle",
+                                                                          "text":  "Limpieza Facial Profunda",
+                                                                          "price":  ""
+                                                                      },
+                                                                      {
+                                                                          "icon":  "CheckCircle",
+                                                                          "text":  "Hidratación Facial",
+                                                                          "price":  ""
+                                                                      },
+                                                                      {
+                                                                          "icon":  "CheckCircle",
+                                                                          "text":  "Tratamiento Antiage",
+                                                                          "price":  ""
+                                                                      },
+                                                                      {
+                                                                          "icon":  "CheckCircle",
+                                                                          "text":  "Masajes Relajantes",
+                                                                          "price":  ""
+                                                                      },
+                                                                      {
+                                                                          "icon":  "CheckCircle",
+                                                                          "text":  "Spa de Manos y Pies",
+                                                                          "price":  ""
+                                                                      }
+                                                                  ],
+                                                     "image_url":  "https://images.unsplash.com/photo-1690749138086-7422f71dc159?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                     "text_color":  "#312c2b",
+                                                     "button_text":  "Reservar plan",
+                                                     "button_color":  "#8A3A4F"
+                                                 }
+                                             ],
+                                   "custom_class":  "bg-cuadricula"
+                               },
+                     "map":  {
+                                 "title":  "Dónde estamos",
+                                 "subtitle":  "Ubicación de ejemplo",
+                                 "address":  "San Martín, Buenos Aires, Argentina",
+                                 "map_url":  "https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d52647.25662907413!2d-58.565821150000005!3d-34.440633299999995!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1ses!2sar!4v1798744674264!5m2!1ses!2sar",
+                                 "custom_class":  ""
+                             },
+                     "popup":  {
+                                   "enabled":  false,
+                                   "title":  "",
+                                   "subtitle":  "",
+                                   "description":  "",
+                                   "button_text":  "Ver oferta",
+                                   "button_url":  "#contacto",
+                                   "image_url":  null,
+                                   "overlay_color":  "#111827",
+                                   "overlay_opacity":  80,
+                                   "custom_class":  ""
+                               },
+                     "maintenance":  {
+                                         "enabled":  false,
+                                         "mode":  "maintenance",
+                                         "title":  "Estamos trabajando en nuestro sitio",
+                                         "message":  "Muy pronto vas a poder ver nuestra nueva web. Gracias por tu paciencia.",
+                                         "image_url":  null,
+                                         "bg_color":  "#111827",
+                                         "text_color":  "#ffffff",
+                                         "accent_color":  "#10b981",
+                                         "show_logo":  false,
+                                         "show_contact":  true,
+                                         "extra_text":  ""
+                                     },
+                     "seo_marketing":  {
+                                           "general":  {
+                                                           "meta_title":  "",
+                                                           "meta_description":  "",
+                                                           "keywords":  "Uñas, spa, masajes manos pies, masajes cuerpo",
+                                                           "canonical_url":  "",
+                                                           "robots":  "index, follow",
+                                                           "og_title":  "",
+                                                           "og_description":  "",
+                                                           "og_image":  null,
+                                                           "og_type":  "website",
+                                                           "og_locale":  "es_AR",
+                                                           "og_site_name":  ""
+                                                       },
+                                           "social":  {
+                                                          "twitter_card":  "summary_large_image",
+                                                          "twitter_site":  "",
+                                                          "twitter_creator":  "",
+                                                          "twitter_title":  "",
+                                                          "twitter_description":  "",
+                                                          "twitter_image":  null,
+                                                          "fb_app_id":  "",
+                                                          "fb_page_url":  "",
+                                                          "pinterest_description":  "",
+                                                          "linkedin_title":  "",
+                                                          "linkedin_description":  ""
+                                                      },
+                                           "pixel_analytics":  {
+                                                                   "google_analytics_id":  "",
+                                                                   "google_tag_manager_id":  "",
+                                                                   "facebook_pixel_id":  "",
+                                                                   "tiktok_pixel_id":  "",
+                                                                   "hotjar_id":  "",
+                                                                   "custom_head_scripts":  "",
+                                                                   "custom_body_scripts":  ""
+                                                               },
+                                           "schema":  {
+                                                          "enabled":  false,
+                                                          "business_type":  "LocalBusiness",
+                                                          "business_name":  "",
+                                                          "business_description":  "",
+                                                          "business_logo":  null,
+                                                          "business_url":  "",
+                                                          "business_phone":  "",
+                                                          "business_email":  "",
+                                                          "street_address":  "",
+                                                          "address_locality":  "",
+                                                          "address_region":  "",
+                                                          "postal_code":  "",
+                                                          "address_country":  "AR",
+                                                          "price_range":  "",
+                                                          "opening_hours":  "",
+                                                          "social_profiles":  ""
+                                                      },
+                                           "sitemap":  {
+                                                           "auto_generate":  true,
+                                                           "include_pages":  "",
+                                                           "change_freq":  "weekly",
+                                                           "priority":  "0.8",
+                                                           "lastmod":  "",
+                                                           "custom_robots_rules":  ""
+                                                       },
+                                           "verification":  {
+                                                                "google_search_console":  "",
+                                                                "bing_webmaster":  "",
+                                                                "yandex_webmaster":  "",
+                                                                "pinterest_verification":  "",
+                                                                "facebook_domain_verification":  "",
+                                                                "nordic_maze":  ""
+                                                            },
+                                           "performance":  {
+                                                               "lazy_loading_images":  true,
+                                                               "preload_critical":  true,
+                                                               "minify_html":  false,
+                                                               "defer_js":  false,
+                                                               "image_quality":  80,
+                                                               "max_image_width":  1920,
+                                                               "cache_ttl":  "1h",
+                                                               "cdn_enabled":  false
+                                                           }
+                                       },
+                     "footer":  {
+                                    "address":  "San Martín, Buenos Aires, Argentina",
+                                    "phone":  "",
+                                    "whatsapp":  "",
+                                    "whatsapp_floating_enabled":  true,
+                                    "email":  "",
+                                    "instagram":  "",
+                                    "facebook":  "",
+                                    "tiktok":  "",
+                                    "x":  "",
+                                    "linkedin":  "",
+                                    "youtube":  "",
+                                    "copyright":  "© 2027 Spa de Belleza Uñas",
+                                    "logo_title":  "Spa de Belleza Uñas",
+                                    "logo_description":  "Spa y centro de belleza",
+                                    "frases":  "Belleza y bienestar, a tu ritmo.",
+                                    "custom_class":  ""
+                                },
+                     "advanced":  {
+                                      "custom_css":  "",
+                                      "custom_css_url":  "",
+                                      "pattern_grid_color":  "#8A3A4F",
+                                      "pattern_dots_color":  "#2A171C",
+                                      "pattern_grid_bg_color":  "#FCF8F6",
+                                      "pattern_dots_bg_color":  "#F2E4E1"
+                                  },
+                     "dividers":  {
+                                      "hero_about":  {
+                                                         "enabled":  true,
+                                                         "shape":  "wave_soft",
+                                                         "height":  80,
+                                                         "flip":  false
+                                                     },
+                                      "cta_footer":  {
+                                                         "enabled":  true,
+                                                         "shape":  "wave_soft",
+                                                         "height":  80,
+                                                         "flip":  false
+                                                     }
+                                  }
+                 },
+    "theme":  {
+                  "primary_color":  "#8A3A4F",
+                  "secondary_color":  "#5C2435",
+                  "bg_color":  "#FCF8F6",
+                  "text_color":  "#2A171C",
+                  "button_color":  "#8A3A4F",
+                  "footer_bg_color":  "#2A171C",
+                  "footer_text_color":  "#FCF8F6",
+                  "social_icon_color":  "#E3C58F",
+                  "service_icon_color":  "#8A3A4F",
+                  "main_service_icon_color":  "#8A3A4F",
+                  "main_service_icon_size":  "",
+                  "button_border_radius":  "rounded-full",
+                  "font_heading":  "Cormorant Garamond",
+                  "font_body":  "Manrope",
+                  "font_heading_tracking":  "",
+                  "font_heading_line_height":  "",
+                  "font_body_tracking":  "",
+                  "font_body_line_height":  "",
+                  "about_bg_color":  "#FCF8F6",
+                  "about_text_bg_color":  "#F2E4E1",
+                  "main_service_bg_color":  "#F2E4E1",
+                  "secondary_services_bg_color":  "#FCF8F6",
+                  "secondary_services_card_bg_color":  "#FFFFFF",
+                  "why_choose_us_bg_color":  "#F2E4E1",
+                  "why_choose_us_card_bg_color":  "#FFFFFF",
+                  "why_choose_us_icon_color":  "#8A3A4F",
+                  "gallery_bg_color":  "#FCF8F6",
+                  "testimonials_bg_color":  "#F2E4E1",
+                  "testimonials_card_bg_color":  "#FFFFFF",
+                  "testimonials_star_color":  "#C9A57B",
+                  "testimonials_star_empty_color":  "#F2E4E1",
+                  "testimonials_avatar_bg_color":  "#B76E79",
+                  "testimonials_avatar_gradient_from":  "",
+                  "testimonials_avatar_gradient_to":  "",
+                  "testimonials_avatar_text_color":  "#2A171C",
+                  "faq_bg_color":  "#FCF8F6",
+                  "faq_item_bg_color":  "#FFFFFF",
+                  "map_bg_color":  "#FCF8F6",
+                  "cta_bg_color":  "#F2E4E1",
+                  "plans_bg_color":  "#F2E4E1",
+                  "plans_card_bg_color":  "#FFFFFF",
+                  "divider_hero_about_color":  "",
+                  "divider_cta_footer_color":  "#2A171C",
+                  "hero_title_gradient_enabled":  "",
+                  "hero_title_gradient_from":  "",
+                  "hero_title_gradient_mid":  "",
+                  "hero_title_gradient_to":  "",
+                  "hero_title_gradient_angle":  "",
+                  "cta_button_bg":  "#8A3A4F",
+                  "faq_text_size":  "18",
+                  "header_cta_bg":  "#8A3A4F",
+                  "cta_text_color":  "#2A171C",
+                  "faq_text_color":  "#2A171C",
+                  "cta_text_weight":  "400",
+                  "cta_title_color":  "#5C2435",
+                  "faq_title_color":  "#5C2435",
+                  "hero_primary_bg":  "#8A3A4F",
+                  "about_text_color":  "#2A171C",
+                  "banner_text_size":  "22",
+                  "cta_button_color":  "#FFFFFF",
+                  "header_cta_color":  "#FFFFFF",
+                  "plans_text_color":  "#2A171C",
+                  "about_title_color":  "#5C2435",
+                  "banner_text_color":  "#2A171C",
+                  "faq_question_size":  "22",
+                  "header_text_color":  "#2b2525",
+                  "hero_secondary_bg":  "#FFFFFF",
+                  "hero_title_weight":  "700",
+                  "plans_title_color":  "#5C2435",
+                  "banner_text_weight":  "600",
+                  "banner_title_color":  "#5C2435",
+                  "cta_subtitle_color":  "#5C2435",
+                  "faq_subtitle_color":  "#5C2435",
+                  "gallery_text_color":  "#2A171C",
+                  "header_title_color":  "#3c3434",
+                  "hero_primary_color":  "#FFFFFF",
+                  "gallery_title_color":  "#5C2435",
+                  "about_subtitle_color":  "#5C2435",
+                  "banner_subtitle_size":  "28",
+                  "gallery_title_weight":  "700",
+                  "hero_secondary_color":  "#2A171C",
+                  "plans_subtitle_color":  "#5C2435",
+                  "about_text_text_color":  "#2A171C",
+                  "banner_subtitle_color":  "#5C2435",
+                  "header_subtitle_color":  "#231f1f",
+                  "shop_invite_text_size":  "18",
+                  "about_text_text_weight":  "400",
+                  "about_text_title_color":  "#5C2435",
+                  "gallery_subtitle_color":  "#5C2435",
+                  "shop_invite_text_color":  "#2A171C",
+                  "about_text_title_weight":  "700",
+                  "gallery_subtitle_weight":  "400",
+                  "main_service_text_color":  "#2A171C",
+                  "shop_invite_text_weight":  "600",
+                  "shop_invite_title_color":  "#5C2435",
+                  "testimonials_text_color":  "#2A171C",
+                  "main_service_title_color":  "#5C2435",
+                  "shop_invite_title_weight":  "700",
+                  "testimonials_title_color":  "#5C2435",
+                  "why_choose_us_text_color":  "#2A171C",
+                  "about_text_subtitle_color":  "#5C2435",
+                  "why_choose_us_title_color":  "#5C2435",
+                  "about_text_subtitle_weight":  "600",
+                  "shop_invite_bg_gradient_to":  "",
+                  "shop_invite_subtitle_color":  "#5C2435",
+                  "main_service_subtitle_color":  "#5C2435",
+                  "shop_invite_bg_gradient_mid":  "",
+                  "shop_invite_subtitle_weight":  "700",
+                  "testimonials_subtitle_color":  "#5C2435",
+                  "shop_invite_bg_gradient_from":  "",
+                  "why_choose_us_subtitle_color":  "#5C2435",
+                  "secondary_services_text_color":  "#2A171C",
+                  "shop_invite_bg_gradient_angle":  "",
+                  "secondary_services_title_color":  "#5C2435",
+                  "shop_invite_bg_gradient_enabled":  "",
+                  "secondary_services_subtitle_color":  "#5C2435"
+              },
+    "visible_sections":  [
+                             "header",
+                             "hero",
+                             "about",
+                             "about_text",
+                             "main_service",
+                             "secondary_services",
+                             "why_choose_us",
+                             "gallery",
+                             "banner",
+                             "plans",
+                             "testimonials",
+                             "shop_invite",
+                             "faq",
+                             "map",
+                             "cta",
+                             "seo_marketing",
+                             "footer"
+                         ],
+    "demo":  {
+                 "landing":  {
+                                 "logo_url":  null,
+                                 "background_image_url":  "https://images.unsplash.com/photo-1652869122540-65ca34c3095f?q=80\u0026w=871\u0026auto=format\u0026fit=crop\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                 "gallery":  [
+                                                 {
+                                                     "url":  "https://images.unsplash.com/photo-1586973762963-9c610b87803d?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                     "title":  "Uñas con estilo",
+                                                     "description":  ""
+                                                 },
+                                                 {
+                                                     "url":  "https://images.unsplash.com/photo-1572743686183-729b40b9230e?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                     "title":  "Cuidado de manos",
+                                                     "description":  ""
+                                                 },
+                                                 {
+                                                     "url":  "https://images.unsplash.com/photo-1610992015734-080387c1f66f?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                     "title":  "Detalles que enamoran",
+                                                     "description":  ""
+                                                 },
+                                                 {
+                                                     "url":  "https://images.unsplash.com/photo-1753285311550-154917dab783?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                     "title":  "Color y diseño",
+                                                     "description":  ""
+                                                 },
+                                                 {
+                                                     "url":  "https://images.unsplash.com/photo-1610992015732-2449b76344bc?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                     "title":  "Momento de spa",
+                                                     "description":  ""
+                                                 },
+                                                 {
+                                                     "url":  "https://images.unsplash.com/photo-1693776529571-552dbcf49d2e?q=80\u0026w=905\u0026auto=format\u0026fit=crop\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                     "title":  "Bienestar integral",
+                                                     "description":  ""
+                                                 }
+                                             ]
+                             },
+                 "branding":  {
+                                  "logo_url":  "https://images.unsplash.com/photo-1652869122540-65ca34c3095f?q=80\u0026w=871\u0026auto=format\u0026fit=crop\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                  "background_image_url":  "https://images.unsplash.com/photo-1652869122540-65ca34c3095f?q=80\u0026w=871\u0026auto=format\u0026fit=crop\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D"
+                              },
+                 "bio":  {
+                             "avatar_url":  "https://images.unsplash.com/photo-1652869122540-65ca34c3095f?q=80\u0026w=871\u0026auto=format\u0026fit=crop\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                             "bg_image_url":  "https://images.unsplash.com/photo-1652869122540-65ca34c3095f?q=80\u0026w=871\u0026auto=format\u0026fit=crop\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D"
+                         },
+                 "products":  [
+                                  {
+                                      "demo_key":  "demo-1",
+                                      "name":  "Aceite nutritivo para cutículas",
+                                      "description":  "Hidrata y suaviza las cutículas para unas manos cuidadas.",
+                                      "price":  6500,
+                                      "image":  "https://images.unsplash.com/photo-1621468644467-37e6df96e446?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                      "images":  [
+                                                     "https://images.unsplash.com/photo-1590439471364-192aa70c0b53?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                     "https://images.unsplash.com/photo-1669093234697-b28cee17fbfb?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                     "https://images.unsplash.com/photo-1768483018807-bd0b9ab86539?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D"
+                                                 ]
+                                  },
+                                  {
+                                      "demo_key":  "demo-2",
+                                      "name":  "Crema de manos y pies",
+                                      "description":  "Textura suave de rápida absorción para el cuidado diario.",
+                                      "price":  8900,
+                                      "image":  "https://images.unsplash.com/photo-1768483018807-bd0b9ab86539?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                      "images":  [
+                                                     "https://images.unsplash.com/photo-1590439471364-192aa70c0b53?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                                     "https://images.unsplash.com/photo-1669093234697-b28cee17fbfb?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D"
+                                                 ]
+                                  },
+                                  {
+                                      "demo_key":  "demo-3",
+                                      "name":  "Kit de cuidado de uñas",
+                                      "description":  "Básicos para mantener tus uñas prolijas entre turnos.",
+                                      "price":  14500,
+                                      "image":  "https://images.unsplash.com/photo-1669093234697-b28cee17fbfb?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D",
+                                      "images":  [
+                                                     "https://images.unsplash.com/photo-1590439471364-192aa70c0b53?w=600\u0026auto=format\u0026fit=crop\u0026q=60\u0026ixlib=rb-4.1.0\u0026ixid=NHwxMjA3fDA%3D"
+                                                 ]
+                                  }
+                              ]
+             }
+}
