@@ -172,7 +172,13 @@ export function TenantRestorePanel({
         return;
       }
       copyClientFormFromSource(sourceBusinessId, tenant.id);
-      setSuccess(`Setup demo restaurado en ${tenant.name}.`);
+      const logoWarning = typeof data.logo_warning === 'string' ? data.logo_warning : '';
+      if (logoWarning) setError(logoWarning);
+      setSuccess(
+        data.logo_uploaded === true
+          ? `Setup demo restaurado en ${tenant.name} con el logo subido en todos los perfiles.`
+          : `Setup demo restaurado en ${tenant.name}.`,
+      );
       onRestored?.();
     } catch {
       setPendingRestore(null);
@@ -282,7 +288,7 @@ export function TenantRestorePanel({
                   </p>
                   <p>
                     No se restauran reservas, pedidos, clientes, estadísticas, usuarios/contraseñas
-                    ni conexiones de pago. Las imágenes siguen apuntando a las URLs del backup original.
+                    ni conexiones de pago. El logo del backup se sube al almacenamiento de este negocio y se aplica en todos los perfiles; las demás imágenes externas mantienen sus URLs originales.
                   </p>
                 </AlertDescription>
               </Alert>

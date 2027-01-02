@@ -15,6 +15,7 @@ import {
   isObject,
   mapRpcError,
 } from "../_shared/restore-backup.ts";
+import { applyRestoredBackupLogo } from "../_shared/backup-logo-restore.ts";
 
 // ============================================================================
 // master-restore-backup
@@ -112,6 +113,16 @@ Deno.serve(async (req: Request) => {
       return jsonError(mapped.error, mapped.status);
     }
 
+    const logoResult = await applyRestoredBackupLogo(
+      supabase,
+      businessId,
+      body.backup,
+      payload,
+    );
+    if (logoResult.warning) {
+      console.warn("master-restore-backup logo warning:", logoResult.warning);
+    }
+
     if (isObject(payload.client_form)) {
       const { error: formError } = await supabase
         .from("landing_client_forms")
@@ -136,6 +147,8 @@ Deno.serve(async (req: Request) => {
       business_id: businessId,
       business_name: business.name,
       restored: isObject(rpcResult) ? rpcResult.restored : {},
+      logo_uploaded: logoResult.uploaded,
+      logo_warning: logoResult.warning ?? null,
     });
   } catch (err) {
     if (err instanceof BackupError) {

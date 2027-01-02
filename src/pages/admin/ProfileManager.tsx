@@ -265,7 +265,13 @@ export function ProfileManager({
       setPendingRestore(null);
       refreshBusiness();
       onRefresh();
-      showSuccess('Backup restaurado correctamente');
+      const logoWarning = typeof data.logo_warning === 'string' ? data.logo_warning : '';
+      if (logoWarning) setRestoreError(logoWarning);
+      showSuccess(
+        data.logo_uploaded === true
+          ? 'Backup restaurado y logo subido en todos los perfiles'
+          : 'Backup restaurado correctamente',
+      );
     } catch (err) {
       setPendingRestore(null);
       setRestoreError(await describeFunctionError(err, 'Error al restaurar el backup'));
@@ -571,7 +577,8 @@ export function ProfileManager({
                   </p>
                   <p>
                     No se restauran reservas, pedidos, clientes, estadísticas ni usuarios/contraseñas.
-                    Las imágenes siguen apuntando a las URLs del backup original.
+                    El logo del backup se sube al almacenamiento de este negocio y se aplica en todos
+                    los perfiles; las demás imágenes externas mantienen sus URLs originales.
                   </p>
                 </AlertDescription>
               </Alert>
