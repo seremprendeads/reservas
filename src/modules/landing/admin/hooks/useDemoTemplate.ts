@@ -79,6 +79,7 @@ export function useDemoTemplate() {
   const [state, setState] = useState<DemoTemplateState | null>(null);
   const [loading, setLoading] = useState(false);
   const [applying, setApplying] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async (): Promise<DemoTemplateState | null> => {
@@ -212,14 +213,52 @@ export function useDemoTemplate() {
     return applyBackgrounds(backgrounds, true);
   }, [applyBackgrounds]);
 
+  const resetAccount = useCallback(async (): Promise<DemoApplyResult> => {
+    setResetting(true);
+    setError(null);
+    try {
+      const { data, error: fnError } = await authInvoke('admin-demo-template', {
+        action: 'reset',
+        confirm_reset: true,
+      });
+
+      if (fnError || !data?.success) {
+        const body = await readFunctionErrorBody(fnError);
+        const payload = body ?? ((data as Record<string, unknown> | undefined) ?? {});
+        const message = typeof payload.error === 'string'
+          ? payload.error
+          : await describeFunctionError(fnError, 'No se pudo resetear la cuenta.');
+
+        setError(message);
+        return { ok: false, message };
+      }
+
+      const nextState = (data as { state?: DemoTemplateState }).state;
+      setState(prev => nextState ?? prev);
+      return {
+        ok: true,
+        result: (data as { result?: Record<string, unknown> }).result,
+        state: nextState,
+      };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'No se pudo resetear la cuenta.';
+      setError(message);
+      return { ok: false, message };
+    } finally {
+      setResetting(false);
+    }
+  }, []);
+
   return {
     state,
     loading,
     applying,
+    resetting,
     error,
     refresh,
     applyWithConfirmation,
     applyBackgroundsWithConfirmation,
+    resetAccount,
     setError,
   };
 }

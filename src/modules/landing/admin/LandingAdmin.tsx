@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { createPortal } from 'react-dom';
-import { Eye, Save, Loader2, Globe, Download, FileJson, FileText, Upload } from 'lucide-react';
+import { Eye, Save, Loader2, Globe, Download, FileJson, FileText, Upload, RotateCcw } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { Card, CardContent } from '../../../components/ui/card';
 import type { Business } from '../../../lib/supabase';
@@ -33,7 +32,6 @@ import { SeoMarketingTab } from './tabs/SeoMarketingTab';
 import { AdvancedTab } from './tabs/AdvancedTab';
 import { parseLandingTemplateJson } from '../lib/template-security';
 import { parseDemoTemplateJson, validateTemplateBackgrounds, type DemoBlock } from '../lib/demo-template-security';
-import { buildStandaloneHtml, downloadHtmlFile } from '../lib/export-html';
 import { ClientFormPage } from './components/ClientFormPage';
 import { useDemoTemplate } from './hooks/useDemoTemplate';
 
@@ -81,17 +79,17 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
     state: demoState,
     loading: demoLoading,
     applying: demoApplying,
+    resetting: demoResetting,
     refresh: refreshDemoState,
     applyWithConfirmation: applyDemoWithConfirmation,
     applyBackgroundsWithConfirmation: applyTemplateBackgroundsWithConfirmation,
+    resetAccount,
   } = useDemoTemplate();
 
   const [localActiveTab, setLocalActiveTab] = useState<AdminTab | null>(null);
   const [appliedDemo, setAppliedDemo] = useState<DemoBlock | null>(null);
   const [originalHero, setOriginalHero] = useState<LandingSections['hero'] | null>(null);
   const [presetFileName, setPresetFileName] = useState('');
-  const [exportingHtml, setExportingHtml] = useState(false);
-  const exportContainerRef = useRef<HTMLDivElement | null>(null);
   const presetFileInputRef = useRef<HTMLInputElement | null>(null);
   const activeTab = externalActiveTab !== undefined ? externalActiveTab : localActiveTab;
   const setActiveTab = externalSetActiveTab ?? setLocalActiveTab;
@@ -118,27 +116,6 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
     const hero = landing.sections?.hero;
     if (hero) setOriginalHero(hero);
   }, [business?.id, landing, originalHero]);
-
-  useEffect(() => {
-    if (!exportingHtml) return;
-    let cancelled = false;
-    const timer = window.setTimeout(() => {
-      if (cancelled) return;
-      const root = exportContainerRef.current?.querySelector<HTMLElement>('[data-landing-root]');
-      if (!root) {
-        alert('No se pudo generar la web final.');
-        setExportingHtml(false);
-        return;
-      }
-      const html = buildStandaloneHtml(root, business?.name || slug || 'Sitio web');
-      downloadHtmlFile(`web-final-${(slug || 'landing').replace(/[^a-z0-9-_]+/gi, '-')}.html`, html);
-      setExportingHtml(false);
-    }, 250);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [exportingHtml, business?.name, slug]);
 
   const handlePresetFileUpload = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -288,6 +265,34 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
     URL.revokeObjectURL(url);
   };
 
+  const handleResetAccount = async () => {
+    if (!business?.id) { alert('No hay un negocio activo.'); return; }
+    const confirmed = window.confirm(
+      'Esto borrará de forma permanente: la landing y el JSON pegado en el constructor, formularios, Bio, servicios y planes, productos, categorías, pedidos, inventario, promociones, reservas, lista de espera, disponibilidad, fechas bloqueadas y legales.\n\nBranding y configuración vuelven a sus valores iniciales.\n\nSe conservan: acceso, usuarios, plan, logo del perfil, medios de pago y dominios personalizados.\n\n¿Resetear la cuenta a cero?',
+    );
+    if (!confirmed) return;
+
+    const result = await resetAccount();
+    if (!result.ok) {
+      alert(result.message || 'No se pudo resetear la cuenta.');
+      return;
+    }
+
+    try {
+      localStorage.removeItem(`${HERO_BASELINE_PREFIX}${business.id}`);
+    } catch {
+      // Sin acceso a localStorage: no es bloqueante.
+    }
+    setOriginalHero(null);
+    setAppliedDemo(null);
+    setPresetFileName('');
+    const ta = document.getElementById('preset-json-textarea') as HTMLTextAreaElement | null;
+    if (ta) ta.value = '';
+    clearBrandingCache();
+    await reloadLanding();
+    alert('Cuenta reseteada a cero. El JSON y todo el contenido fueron eliminados.');
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -336,10 +341,6 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => setExportingHtml(true)} disabled={exportingHtml} className="gap-1.5">
-            {exportingHtml ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-            {exportingHtml ? 'Generando...' : 'Descargar web final'}
-          </Button>
           {slug && (
             <Button variant="outline" size="sm" asChild>
               {/* El negocio "bioweblink" es la web madre del producto: vive en
@@ -351,13 +352,6 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
           )}
         </div>
       </div>
-
-      {exportingHtml && createPortal(
-        <div ref={exportContainerRef} aria-hidden="true" style={{ position: 'fixed', left: '-10000px', top: 0, width: '1280px', pointerEvents: 'none' }}>
-          <PreviewPanel sections={sections} theme={theme} template={template} slug={slug} logoUrl={logoUrl} visibleSections={visibleSections} />
-        </div>,
-        document.body,
-      )}
 
       {activeTab === 'formulario_ia' ? (
         <ClientFormPage
@@ -528,10 +522,6 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                       <Download className="h-4 w-4" />
                       Descargar JSON actual
                     </Button>
-                    <Button variant="outline" onClick={() => setExportingHtml(true)} disabled={exportingHtml} className="w-full gap-1.5">
-                      {exportingHtml ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-                      {exportingHtml ? 'Generando web final...' : 'Descargar web final (HTML)'}
-                    </Button>
                     {(demoLoading || demoState) && (
                       <div className="rounded-lg border border-border bg-muted/30 p-3 text-xs text-foreground/70">
                         {demoLoading ? (
@@ -543,10 +533,27 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                         ) : null}
                       </div>
                     )}
-                    <Button onClick={handleApplyTemplate} disabled={demoApplying} className="w-full gap-1.5">
+                    <Button onClick={handleApplyTemplate} disabled={demoApplying || demoResetting} className="w-full gap-1.5">
                       {demoApplying && <Loader2 className="h-4 w-4 animate-spin" />}
                       Aplicar a esta landing
                     </Button>
+                    <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 space-y-3">
+                      <div>
+                        <h4 className="text-sm font-medium text-destructive">Resetear cuenta a cero</h4>
+                        <p className="text-xs text-foreground/60 mt-1">
+                          Borra el contenido y el JSON del constructor, y devuelve branding y configuración a sus valores iniciales. Se conservan acceso, usuarios, plan, logo del perfil, medios de pago y dominios personalizados.
+                        </p>
+                      </div>
+                      <Button
+                        variant="destructive"
+                        onClick={handleResetAccount}
+                        disabled={demoResetting || demoApplying}
+                        className="w-full gap-1.5"
+                      >
+                        {demoResetting ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />}
+                        {demoResetting ? 'Reseteando cuenta...' : 'Resetear todo a cero'}
+                      </Button>
+                    </div>
                     <div className="text-xs text-foreground/50 space-y-1">
                       <p>• La descarga incluye plantilla, secciones, tema, secciones visibles y el bloque demo si se aplicó en esta sesión</p>
                       <p>• Las imágenes se guardan como URLs de Unsplash o Pexels en el bloque demo; no se suben archivos</p>

@@ -25,6 +25,8 @@ import { validateDemoTemplate, validateTemplateBackgrounds } from "../_shared/de
 //                    cliente.
 // apply_backgrounds → aplica solo los fondos de Reservas/Bio del template, sin exigir
 //                    el bloque demo completo.
+// reset            → borra el contenido/configuración del negocio y restaura valores
+//                    iniciales mediante la RPC atómica public.reset_business_account().
 // ============================================================================
 
 const DEFAULT_PRODUCT_LIMIT = 12;
@@ -108,6 +110,13 @@ function mapRpcError(message: string): Response | null {
     const detail = raw.split("demo_invalid:")[1] || "datos inválidos";
     return jsonErrorWith(`La plantilla demo no es válida: ${detail}`, 400, {
       code: "demo_invalid",
+    });
+  }
+
+  if (raw.includes("reset_invalid")) {
+    const detail = raw.split("reset_invalid:")[1] || "datos inválidos";
+    return jsonErrorWith(`No se pudo resetear la cuenta: ${detail}`, 400, {
+      code: "reset_invalid",
     });
   }
 
@@ -204,6 +213,7 @@ Deno.serve(async (req: Request) => {
       template?: unknown;
       template_json?: string;
       confirm_overwrite?: boolean;
+      confirm_reset?: boolean;
     };
     const action = body.action || "get";
     const supabase = createServiceClient();
@@ -211,6 +221,26 @@ Deno.serve(async (req: Request) => {
     if (action === "get") {
       const state = await buildState(supabase, businessId);
       return jsonSuccess({ success: true, state });
+    }
+
+    if (action === "reset") {
+      if (body.confirm_reset !== true) {
+        return jsonError("Confirmá que querés resetear la cuenta.", 400);
+      }
+
+      const { data, error } = await supabase.rpc("reset_business_account", {
+        p_business_id: businessId,
+        p_admin_email: auth.admin.email,
+      });
+
+      if (error) {
+        const mapped = mapRpcError(error.message || String(error));
+        if (mapped) return mapped;
+        throw error;
+      }
+
+      const state = await buildState(supabase, businessId);
+      return jsonSuccess({ success: true, result: data, state });
     }
 
     if (action === "apply_backgrounds") {
