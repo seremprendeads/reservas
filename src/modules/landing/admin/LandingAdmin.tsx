@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { Eye, Save, Loader2, Globe, Download, FileJson, FileText, Upload, RotateCcw } from 'lucide-react';
+import { Eye, Save, Loader2, Globe, Download, FileJson, FileText, Upload } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { Card, CardContent } from '../../../components/ui/card';
 import type { Business } from '../../../lib/supabase';
@@ -79,11 +79,9 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
     state: demoState,
     loading: demoLoading,
     applying: demoApplying,
-    resetting: demoResetting,
     refresh: refreshDemoState,
     applyWithConfirmation: applyDemoWithConfirmation,
     applyBackgroundsWithConfirmation: applyTemplateBackgroundsWithConfirmation,
-    resetAccount,
   } = useDemoTemplate();
 
   const [localActiveTab, setLocalActiveTab] = useState<AdminTab | null>(null);
@@ -263,34 +261,6 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-  };
-
-  const handleResetAccount = async () => {
-    if (!business?.id) { alert('No hay un negocio activo.'); return; }
-    const confirmed = window.confirm(
-      'Esto borrará de forma permanente: la landing y el JSON pegado en el constructor, formularios, Bio, servicios y planes, productos, categorías, pedidos, inventario, promociones, reservas, lista de espera, disponibilidad, fechas bloqueadas y legales.\n\nBranding y configuración vuelven a sus valores iniciales.\n\nSe conservan: acceso, usuarios, plan, logo del perfil, medios de pago y dominios personalizados.\n\n¿Resetear la cuenta a cero?',
-    );
-    if (!confirmed) return;
-
-    const result = await resetAccount();
-    if (!result.ok) {
-      alert(result.message || 'No se pudo resetear la cuenta.');
-      return;
-    }
-
-    try {
-      localStorage.removeItem(`${HERO_BASELINE_PREFIX}${business.id}`);
-    } catch {
-      // Sin acceso a localStorage: no es bloqueante.
-    }
-    setOriginalHero(null);
-    setAppliedDemo(null);
-    setPresetFileName('');
-    const ta = document.getElementById('preset-json-textarea') as HTMLTextAreaElement | null;
-    if (ta) ta.value = '';
-    clearBrandingCache();
-    await reloadLanding();
-    alert('Cuenta reseteada a cero. El JSON y todo el contenido fueron eliminados.');
   };
 
   if (loading) {
@@ -533,27 +503,10 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                         ) : null}
                       </div>
                     )}
-                    <Button onClick={handleApplyTemplate} disabled={demoApplying || demoResetting} className="w-full gap-1.5">
+                    <Button onClick={handleApplyTemplate} disabled={demoApplying} className="w-full gap-1.5">
                       {demoApplying && <Loader2 className="h-4 w-4 animate-spin" />}
                       Aplicar a esta landing
                     </Button>
-                    <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 space-y-3">
-                      <div>
-                        <h4 className="text-sm font-medium text-destructive">Resetear cuenta a cero</h4>
-                        <p className="text-xs text-foreground/60 mt-1">
-                          Borra el contenido y el JSON del constructor, y devuelve branding y configuración a sus valores iniciales. Se conservan acceso, usuarios, plan, logo del perfil, medios de pago y dominios personalizados.
-                        </p>
-                      </div>
-                      <Button
-                        variant="destructive"
-                        onClick={handleResetAccount}
-                        disabled={demoResetting || demoApplying}
-                        className="w-full gap-1.5"
-                      >
-                        {demoResetting ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />}
-                        {demoResetting ? 'Reseteando cuenta...' : 'Resetear todo a cero'}
-                      </Button>
-                    </div>
                     <div className="text-xs text-foreground/50 space-y-1">
                       <p>• La descarga incluye plantilla, secciones, tema, secciones visibles y el bloque demo si se aplicó en esta sesión</p>
                       <p>• Las imágenes se guardan como URLs de Unsplash o Pexels en el bloque demo; no se suben archivos</p>

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { XCircle, Eye, EyeOff, Camera, Save, Loader2, Download, Upload, AlertTriangle } from 'lucide-react';
+import { XCircle, Eye, EyeOff, Camera, Save, Loader2, Download, Upload, AlertTriangle, RotateCcw } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../components/ui/card';
@@ -104,8 +104,10 @@ export function ProfileManager({
   const [backingUp, setBackingUp] = useState(false);
   const [backupError, setBackupError] = useState('');
   const [restoreError, setRestoreError] = useState('');
+  const [resetError, setResetError] = useState('');
   const [pendingRestore, setPendingRestore] = useState<PendingRestore | null>(null);
   const [restoring, setRestoring] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const restoreInputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState('');
   const { uploading, fileInputRef, handleFileChange } = useImageUpload({
@@ -159,6 +161,8 @@ export function ProfileManager({
 
   const handleDownloadBackup = async () => {
     setBackupError('');
+    setRestoreError('');
+    setResetError('');
     setBackingUp(true);
     try {
       const { data, error: fnError } = await authInvoke('admin-backup');
@@ -193,6 +197,8 @@ export function ProfileManager({
     const file = e.target.files?.[0];
     e.target.value = '';
     setRestoreError('');
+    setBackupError('');
+    setResetError('');
     if (!file) return;
 
     if (file.size > MAX_BACKUP_MB * 1024 * 1024) {
@@ -277,6 +283,52 @@ export function ProfileManager({
       setRestoreError(await describeFunctionError(err, 'Error al restaurar el backup'));
     } finally {
       setRestoring(false);
+    }
+  };
+
+  const handleResetAccount = async () => {
+    if (!business?.id) {
+      setResetError('No hay un negocio activo.');
+      return;
+    }
+    const confirmed = window.confirm(
+      'Esto borrará de forma permanente: la landing y el JSON del constructor, formularios, Bio, servicios y planes, productos, categorías, pedidos, inventario, promociones, reservas, lista de espera, disponibilidad, fechas bloqueadas y legales.\n\nBranding y configuración vuelven a sus valores iniciales.\n\nSe conservan: acceso, usuarios, plan, logo del perfil, medios de pago y dominios personalizados.\n\n¿Resetear la cuenta a cero?',
+    );
+    if (!confirmed) return;
+
+    setBackupError('');
+    setRestoreError('');
+    setResetError('');
+    setResetting(true);
+    try {
+      const { data, error: fnError } = await authInvoke('admin-reset-account', {
+        confirm_reset: true,
+      });
+      if (fnError || !data?.success) {
+        const message = fnError
+          ? await describeFunctionError(fnError, 'No se pudo resetear la cuenta')
+          : (data?.error || 'No se pudo resetear la cuenta');
+        setResetError(message);
+        return;
+      }
+
+      try {
+        localStorage.removeItem(`landing-hero-original:${business.id}`);
+        localStorage.removeItem(`bioweblink_client_form_v1_${business.id}`);
+        for (const key of Object.keys(localStorage)) {
+          if (key.startsWith('reservas_branding_')) localStorage.removeItem(key);
+        }
+      } catch {
+        // Sin acceso a localStorage: no es bloqueante.
+      }
+
+      refreshBusiness();
+      onRefresh();
+      showSuccess('Cuenta reseteada a cero');
+    } catch (err) {
+      setResetError(await describeFunctionError(err, 'Error al resetear la cuenta'));
+    } finally {
+      setResetting(false);
     }
   };
 
@@ -480,16 +532,16 @@ export function ProfileManager({
             en este negocio. Se reemplazan los datos de configuración actuales; no se restauran
             reservas, pedidos, clientes, estadísticas ni usuarios.
           </p>
-          {(backupError || restoreError) && (
+          {(backupError || restoreError || resetError) && (
             <Alert variant="destructive">
               <XCircle className="h-4 w-4" />
-              <AlertDescription>{backupError || restoreError}</AlertDescription>
+              <AlertDescription>{backupError || restoreError || resetError}</AlertDescription>
             </Alert>
           )}
           <div className="grid gap-3 sm:grid-cols-2">
             <Button
               onClick={handleDownloadBackup}
-              disabled={backingUp || restoring}
+              disabled={backingUp || restoring || resetting}
               variant="outline"
               size="lg"
               className="w-full gap-1.5"
@@ -499,7 +551,7 @@ export function ProfileManager({
             </Button>
             <Button
               onClick={() => restoreInputRef.current?.click()}
-              disabled={backingUp || restoring}
+              disabled={backingUp || restoring || resetting}
               variant="outline"
               size="lg"
               className="w-full gap-1.5"
@@ -514,6 +566,25 @@ export function ProfileManager({
               className="hidden"
               onChange={handleRestoreFile}
             />
+          </div>
+          <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 space-y-3">
+            <div>
+              <h4 className="text-sm font-medium text-destructive">Resetear cuenta a cero</h4>
+              <p className="text-xs text-foreground/60 mt-1">
+                Borra el contenido y el JSON del constructor, y devuelve branding y configuración a
+                sus valores iniciales. Se conservan acceso, usuarios, plan, logo del perfil, medios
+                de pago y dominios personalizados.
+              </p>
+            </div>
+            <Button
+              variant="destructive"
+              onClick={handleResetAccount}
+              disabled={resetting || backingUp || restoring}
+              className="w-full gap-1.5"
+            >
+              {resetting ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />}
+              {resetting ? 'Reseteando cuenta...' : 'Resetear todo a cero'}
+            </Button>
           </div>
         </CardContent>
       </Card>

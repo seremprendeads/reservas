@@ -25,8 +25,9 @@ import { validateDemoTemplate, validateTemplateBackgrounds } from "../_shared/de
 //                    cliente.
 // apply_backgrounds → aplica solo los fondos de Reservas/Bio del template, sin exigir
 //                    el bloque demo completo.
-// reset            → borra el contenido/configuración del negocio y restaura valores
-//                    iniciales mediante la RPC atómica public.reset_business_account().
+// reset            → compatibilidad con el frontend anterior; el nuevo usa
+//                    admin-reset-account. Borra el contenido/configuración y restaura
+//                    valores iniciales mediante public.reset_business_account().
 // ============================================================================
 
 const DEFAULT_PRODUCT_LIMIT = 12;
