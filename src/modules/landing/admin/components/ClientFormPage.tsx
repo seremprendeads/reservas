@@ -2,16 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Download, FileText, Plus, Trash2 } from 'lucide-react';
 import { Button } from '../../../../components/ui/button';
 import { Card, CardContent } from '../../../../components/ui/card';
-import { ColorField } from '../../../../components/ui/color-field';
 import { Input } from '../../../../components/ui/input';
 import { authInvoke } from '../../../../pages/admin/helpers';
 import { DIVIDER_SHAPES, DIVIDER_VIEWBOX, type DividerShapeId } from '../../lib/dividers';
-import {
-  DEFAULT_PATTERN_DOTS_BG_COLOR,
-  DEFAULT_PATTERN_DOTS_COLOR,
-  DEFAULT_PATTERN_GRID_BG_COLOR,
-  DEFAULT_PATTERN_GRID_COLOR,
-} from '../../lib/patterns';
 
 type HeaderDesign = 'centered' | 'image' | 'video' | 'auto';
 type DividerChoice = DividerShapeId | '';
@@ -83,10 +76,6 @@ interface FormState {
   tone: string;
   palette: string;
   visualStyle: string;
-  patternGridColor: string;
-  patternDotsColor: string;
-  patternGridBgColor: string;
-  patternDotsBgColor: string;
   headerDesign: HeaderDesign;
   decor: DecorState;
   dividers: {
@@ -295,10 +284,6 @@ function createDefaultForm(businessName?: string): FormState {
     tone: '',
     palette: '',
     visualStyle: '',
-    patternGridColor: '',
-    patternDotsColor: '',
-    patternGridBgColor: '',
-    patternDotsBgColor: '',
     headerDesign: 'auto',
     decor: createDefaultDecor(),
     dividers: {
@@ -401,10 +386,6 @@ function buildFormText(form: FormState): string {
   lines.push(`- Estilo visual deseado: ${value(form.visualStyle, 'elegir automáticamente')}`);
   const headerLabel = HEADER_OPTIONS.find(option => option.value === form.headerDesign)?.title || 'Automático';
   lines.push(`- Diseño de cabecera: ${headerLabel}`);
-  lines.push(`- Color de líneas de cuadrícula (sections.advanced.pattern_grid_color): ${value(form.patternGridColor, 'elegir automáticamente')}`);
-  lines.push(`- Color de puntos (sections.advanced.pattern_dots_color): ${value(form.patternDotsColor, 'elegir automáticamente')}`);
-  lines.push(`- Fondo de cuadrícula (sections.advanced.pattern_grid_bg_color): ${value(form.patternGridBgColor, 'elegir automáticamente')}`);
-  lines.push(`- Fondo de puntos (sections.advanced.pattern_dots_bg_color): ${value(form.patternDotsBgColor, 'elegir automáticamente')}`);
   lines.push('- Texturas de fondo (cuadrícula y/o puntos) y degradados, sección por sección (el cliente ya eligió; respetar exactamente y no agregar en otras secciones):');
   for (const option of DECOR_SECTION_OPTIONS) {
     const decor = form.decor[option.key];
@@ -916,64 +897,6 @@ export function ClientFormPage({ businessId, businessName, slug }: ClientFormPag
             <p className="text-xs text-muted-foreground mt-1">
               Elegí sección por sección si querés cuadrícula, puntos o ambos, y si aplicás degradado de fondo.
             </p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label className="text-sm font-medium text-foreground">Color de líneas de cuadrícula</label>
-              <div className="mt-1.5">
-                <ColorField
-                  value={form.patternGridColor}
-                  fallback={DEFAULT_PATTERN_GRID_COLOR}
-                  placeholder={DEFAULT_PATTERN_GRID_COLOR}
-                  onChange={value => update('patternGridColor', value)}
-                  swatchClassName="h-9 w-9"
-                  inputClassName="h-9 w-32 font-mono text-xs"
-                  ariaLabel="Color de líneas de cuadrícula"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="text-sm font-medium text-foreground">Color de puntos</label>
-              <div className="mt-1.5">
-                <ColorField
-                  value={form.patternDotsColor}
-                  fallback={DEFAULT_PATTERN_DOTS_COLOR}
-                  placeholder={DEFAULT_PATTERN_DOTS_COLOR}
-                  onChange={value => update('patternDotsColor', value)}
-                  swatchClassName="h-9 w-9"
-                  inputClassName="h-9 w-32 font-mono text-xs"
-                  ariaLabel="Color de puntos"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="text-sm font-medium text-foreground">Fondo de cuadrícula</label>
-              <div className="mt-1.5">
-                <ColorField
-                  value={form.patternGridBgColor}
-                  fallback={DEFAULT_PATTERN_GRID_BG_COLOR}
-                  placeholder={DEFAULT_PATTERN_GRID_BG_COLOR}
-                  onChange={value => update('patternGridBgColor', value)}
-                  swatchClassName="h-9 w-9"
-                  inputClassName="h-9 w-32 font-mono text-xs"
-                  ariaLabel="Fondo de cuadrícula"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="text-sm font-medium text-foreground">Fondo de puntos</label>
-              <div className="mt-1.5">
-                <ColorField
-                  value={form.patternDotsBgColor}
-                  fallback={DEFAULT_PATTERN_DOTS_BG_COLOR}
-                  placeholder={DEFAULT_PATTERN_DOTS_BG_COLOR}
-                  onChange={value => update('patternDotsBgColor', value)}
-                  swatchClassName="h-9 w-9"
-                  inputClassName="h-9 w-32 font-mono text-xs"
-                  ariaLabel="Fondo de puntos"
-                />
-              </div>
-            </div>
           </div>
           <div className="hidden sm:grid sm:grid-cols-[minmax(0,1fr)_190px_120px] gap-3 px-3 text-xs font-medium text-muted-foreground">
             <span>Sección</span>
