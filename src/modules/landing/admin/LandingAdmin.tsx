@@ -91,6 +91,7 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
   const [originalHero, setOriginalHero] = useState<LandingSections['hero'] | null>(null);
   const [presetFileName, setPresetFileName] = useState('');
   const [applyingDemoTemplateId, setApplyingDemoTemplateId] = useState<string | null>(null);
+  const [savingPreset, setSavingPreset] = useState(false);
   const presetFileInputRef = useRef<HTMLInputElement | null>(null);
   const activeTab = externalActiveTab !== undefined ? externalActiveTab : localActiveTab;
   const setActiveTab = externalSetActiveTab ?? setLocalActiveTab;
@@ -143,28 +144,26 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
     }
   };
 
-  const handleSaveAndClose = async () => {
-    await handleSave();
-    setActiveTab(null);
-  };
-
-  const applyTemplateText = async (text: string, options?: { clearTextarea?: boolean }) => {
+  const applyTemplateText = async (
+    text: string,
+    options?: { clearTextarea?: boolean; saveAfterApply?: boolean },
+  ): Promise<boolean> => {
     const result = parseLandingTemplateJson(text);
-    if (!result.ok) { alert(result.error); return; }
+    if (!result.ok) { alert(result.error); return false; }
 
     const demoResult = parseDemoTemplateJson(text);
-    if (!demoResult.ok) { alert(demoResult.error); return; }
+    if (!demoResult.ok) { alert(demoResult.error); return false; }
 
     let rawTemplate: unknown;
     try {
       rawTemplate = JSON.parse(text);
     } catch {
       alert('JSON inválido.');
-      return;
+      return false;
     }
 
     const backgroundsResult = validateTemplateBackgrounds(rawTemplate);
-    if (!backgroundsResult.ok) { alert(backgroundsResult.error); return; }
+    if (!backgroundsResult.ok) { alert(backgroundsResult.error); return false; }
     const backgrounds = backgroundsResult.value;
     const hasBackgrounds = Boolean(
       backgrounds.branding_background_url || backgrounds.bio_background_url,
@@ -182,13 +181,13 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
     };
 
     if (demoResult.demo) {
-      if (!business?.id) { alert('No hay un negocio activo.'); return; }
+      if (!business?.id) { alert('No hay un negocio activo.'); return false; }
 
       const applied = await applyDemoWithConfirmation(rawTemplate);
-      if (applied.cancelled) return;
+      if (applied.cancelled) return false;
       if (!applied.ok) {
         alert(applied.message || 'No se pudo aplicar la plantilla demo.');
-        return;
+        return false;
       }
 
       setAppliedDemo(demoResult.demo);
@@ -200,20 +199,27 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
       clearBrandingCache();
       await reloadLanding();
       clearForm();
-      alert(
-        `Plantilla demo aplicada: la landing quedó publicada y se actualizaron branding, Bio, productos demo y planes.${warningText}`,
-      );
-      return;
+      if (options?.saveAfterApply) {
+        setSaveMessage({
+          type: 'success',
+          text: `Plantilla demo aplicada y publicada.${warningText}`,
+        });
+      } else {
+        alert(
+          `Plantilla demo aplicada: la landing quedó publicada y se actualizaron branding, Bio, productos demo y planes.${warningText}`,
+        );
+      }
+      return true;
     }
 
     let backgroundsApplied = false;
     if (hasBackgrounds) {
-      if (!business?.id) { alert('No hay un negocio activo.'); return; }
+      if (!business?.id) { alert('No hay un negocio activo.'); return false; }
       const appliedBackgrounds = await applyTemplateBackgroundsWithConfirmation(backgrounds);
-      if (appliedBackgrounds.cancelled) return;
+      if (appliedBackgrounds.cancelled) return false;
       if (!appliedBackgrounds.ok) {
         alert(appliedBackgrounds.message || 'No se pudieron aplicar los fondos.');
-        return;
+        return false;
       }
       backgroundsApplied = true;
       clearBrandingCache();
@@ -232,6 +238,24 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
     const templateLogo = result.value.sections?.header?.logo_image_url || '';
     if (templateLogo) setLogoUrl(templateLogo);
 
+    if (options?.saveAfterApply) {
+      const saved = await handleSave({
+        ...(result.value.template ? { template: result.value.template } : {}),
+        ...(result.value.sections ? { sections: result.value.sections } : {}),
+        ...(result.value.theme ? { theme: result.value.theme } : {}),
+        ...(result.value.visible_sections ? { visible_sections: result.value.visible_sections } : {}),
+        ...(templateLogo ? { logo_url: templateLogo } : {}),
+      });
+      if (!saved) return false;
+      const backgroundText = backgroundsApplied ? ' Fondos de Reservas y Bio actualizados.' : '';
+      setSaveMessage({
+        type: 'success',
+        text: `Plantilla aplicada, guardada y publicada.${backgroundText}${warningText}`,
+      });
+      clearForm();
+      return true;
+    }
+
     let syncText = '';
     if (result.value.theme || result.value.sections) {
       const synced = await syncThemeToModules(
@@ -248,11 +272,7 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
 
     alert(`Plantilla aplicada correctamente. Guardá desde el constructor.${syncText}${backgroundText}${warningText}`);
     clearForm();
-  };
-
-  const handleApplyTemplate = async () => {
-    const ta = document.getElementById('preset-json-textarea') as HTMLTextAreaElement | null;
-    await applyTemplateText(ta?.value || '');
+    return true;
   };
 
   const handleApplyPresetTemplate = async (preset: SpaDemoTemplate) => {
@@ -277,6 +297,27 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
     } finally {
       setApplyingDemoTemplateId(null);
     }
+  };
+
+  const handleSaveAndClose = async () => {
+    if (activeTab === 'preset_json') {
+      const ta = document.getElementById('preset-json-textarea') as HTMLTextAreaElement | null;
+      const text = ta?.value.trim() || '';
+      if (text) {
+        if (saving || savingPreset || demoApplying) return;
+        setSavingPreset(true);
+        try {
+          const applied = await applyTemplateText(text, { saveAfterApply: true });
+          if (applied) setActiveTab(null);
+        } finally {
+          setSavingPreset(false);
+        }
+        return;
+      }
+    }
+
+    const saved = await handleSave();
+    if (saved) setActiveTab(null);
   };
 
   const handleDownloadJson = () => {
@@ -475,7 +516,7 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                     </div>
                     <Button size="sm" onClick={() => setActiveTab('formulario_ia')} className="w-full gap-1.5">
                       <FileText className="h-4 w-4" />
-                      Completar formulario con IA
+                      Crear Plantilla con Formulario archivo .json
                     </Button>
                     <div>
                       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-2">
@@ -525,16 +566,12 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                         ) : null}
                       </div>
                     )}
-                    <Button onClick={handleApplyTemplate} disabled={demoApplying} className="w-full gap-1.5">
-                      {demoApplying && <Loader2 className="h-4 w-4 animate-spin" />}
-                      Aplicar a esta landing
-                    </Button>
                     <div className="text-xs text-foreground/50 space-y-1">
                       <p>• La descarga incluye plantilla, secciones, tema, secciones visibles y el bloque demo si se aplicó en esta sesión</p>
                       <p>• Las imágenes se guardan como URLs de Unsplash o Pexels en el bloque demo; no se suben archivos</p>
                       <p>• Solo afecta este negocio, no a otros</p>
                       <p>• Con <code>demo</code> completo se publica la landing y se actualizan branding, Bio, productos demo y planes de forma atómica</p>
-                      <p>• Sin <code>demo</code> se mantiene el flujo anterior: aplicar, revisar y guardar desde el constructor</p>
+                      <p>• Sin <code>demo</code>, al guardar cambios se publica la landing con la plantilla pegada</p>
                       <p>• Si ya tenías imágenes propias, te pide confirmación antes de reemplazarlas</p>
                     </div>
                   </div>
@@ -557,8 +594,8 @@ export function LandingAdmin({ business, activeTab: externalActiveTab, setActive
                   </span>
                 )}
               </p>
-              <Button onClick={handleSaveAndClose} disabled={saving} className="w-full gap-1.5">
-                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+              <Button onClick={handleSaveAndClose} disabled={saving || savingPreset || demoApplying} className="w-full gap-1.5">
+                {saving || savingPreset ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                 Guardar cambios
               </Button>
             </div>

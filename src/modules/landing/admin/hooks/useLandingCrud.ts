@@ -9,6 +9,14 @@ interface UseLandingCrudOptions {
   business: Business | null;
 }
 
+interface LandingSaveOverrides {
+  sections?: LandingSections;
+  theme?: LandingTheme;
+  template?: LandingTemplate;
+  visible_sections?: string[];
+  logo_url?: string | null;
+}
+
 interface UseLandingCrudResult {
   landing: LandingPage | null;
   sections: LandingSections;
@@ -29,7 +37,7 @@ interface UseLandingCrudResult {
   updateSection: (key: string, value: unknown) => void;
   updateTheme: (key: string, value: string) => void;
   toggleVisibleSection: (key: string) => void;
-  handleSave: () => Promise<string | null>;
+  handleSave: (overrides?: LandingSaveOverrides) => Promise<string | null>;
   handlePublish: () => Promise<void>;
   syncThemeToModules: (
     theme: LandingTheme,
@@ -119,19 +127,26 @@ export function useLandingCrud({ business }: UseLandingCrudOptions): UseLandingC
     );
   }, []);
 
-  const handleSave = useCallback(async (): Promise<string | null> => {
+  const handleSave = useCallback(async (overrides?: LandingSaveOverrides): Promise<string | null> => {
     if (!business?.id) return null;
     setSaving(true);
     setSaveMessage(null);
     try {
+      const nextSections = overrides?.sections ?? sections;
+      const nextTheme = overrides?.theme ?? theme;
+      const nextTemplate = overrides?.template ?? template;
+      const nextVisibleSections = overrides?.visible_sections ?? visibleSections;
+      const nextLogoUrl = overrides?.logo_url !== undefined ? overrides.logo_url : logoUrl;
       // Guardar publica directo: no hay borrador ni boton aparte. Cada cambio
       // queda online al instante. La funcion decide sola si crea o actualiza,
       // buscando la landing por negocio, asi que el panel no manda ningun id.
       const { data: res, error } = await authInvoke('admin-manage-landing', {
         action: 'publish',
-        sections, theme, template,
-        visible_sections: visibleSections,
-        logo_url: logoUrl || null,
+        sections: nextSections,
+        theme: nextTheme,
+        template: nextTemplate,
+        visible_sections: nextVisibleSections,
+        logo_url: nextLogoUrl || null,
       });
 
       if (error || !res?.success) {
